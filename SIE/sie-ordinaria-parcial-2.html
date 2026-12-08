@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIE · Examen ordinaria 2.º parcial (08/01/2026)</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+
+<style>
+.ex .ex-text p { margin: 0 0 10px; }
+.ex .ex-text ul, .ex .ex-text ol { margin: 0 0 10px; padding-left: 22px; }
+.ex .ex-text pre, .sol pre { margin: 10px 0; overflow-x: auto; font-size: .82rem; }
+.sol { border-top: 1px dashed var(--border); padding-top: 12px; }
+.sol p, .sol ul, .sol ol { margin: 0 0 10px; }
+.sol ul, .sol ol { padding-left: 22px; }
+.sol h4 { margin: 14px 0 6px; font-size: .98rem; }
+.ex table.tbl { margin: 8px 0; }
+.tbl td.ok { color: var(--ok); font-weight: 700; }
+.tbl td.ko { color: var(--ko); font-weight: 700; }
+</style>
+
+</head>
+<body data-crumb="SIE · Ordinaria 2.º parcial">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Soluciones Informáticas para la Empresa · Segundo parcial</span>
+  <h1>Examen de la ordinaria · 2.º parcial (08/01/2026)</h1>
+  <p class="lead">Examen real del segundo parcial (curso 2025-26), con una solución razonada de cada pregunta basada en las diapositivas de los temas 4 y 5.</p>
+  <div class="actions-row"><a class="btn" href="sie-tema-4-resumen.html">Resumen Tema 4</a><a class="btn" href="sie-tema-5-1-resumen.html">Resumen Tema 5.1</a><a class="btn" href="sie-tema-5-2-resumen.html">Resumen Tema 5.2</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc"><a href="#p1">P1 · Tabla de WEKA (3 pts)</a><a href="#p2">P2 · Entrenamiento y prueba (2 pts)</a><a href="#p3">P3 · Data Warehouse (3 pts)</a><a href="#p4">P4 · SCD (2 pts)</a></nav>
+<div class="toolbar"><button class="btn" type="button" onclick="toggleAll(true)">Mostrar todas las soluciones</button><button class="btn" type="button" onclick="toggleAll(false)">Ocultar todas</button></div>
+<div class="note"><b>Estructura</b>: 4 preguntas, <b>10 puntos</b>. Dos son de minería de datos con WEKA (Tema 5) y dos de Data Warehouse (Tema 4). Intenta resolverlo en papel antes de abrir cada solución. Las soluciones no son un solucionario oficial: están razonadas a partir de las diapositivas.</div>
+
+<section class="cat" id="p1"><h2 class="cat-title">Pregunta 1 · Salida del Experimenter de WEKA (3 puntos)</h2>
+<div class="ex"><div class="num">Enunciado</div><div class="ex-text"><p>De acuerdo con la tabla de resultados (<i>Test output</i>), conteste a las preguntas que se formulan a continuación:</p>
+<pre>Tester:     weka.experiment.PairedCorrectedTTester -G 4,5,6 -D 1 -R 2 -S 0.05 -result-matrix
+Analysing:  Root_mean_squared_error
+Datasets:   4
+Resultsets: 5
+Confidence: 0.05 (two-tailed)
+Date:       12/12/24, 11:08 AM
+
+Dataset                   (1) rule | (2) func  (3) func  (4) bayes  (5) tree
+---------------------------------------------------------------------------
+Basic (100)                   9.41 |   7.11 *    9.80      9.55       9.64
+Normalize (100)               8.47 |   9.31 v    8.80      7.94 *     9.63 v
+Standarize (100)              9.41 |   9.11      9.61      7.95 *     9.64
+AttributeSelection (100)      6.27 |   2.87 *    6.17      2.19 *     7.63 v
+---------------------------------------------------------------------------
+                           (v/ /*) |  (1/1/2)   (0/4/0)   (0/1/3)    (2/2/0)
+
+Key:
+(1) rules.ZeroR
+(2) functions.Logistic
+(3) functions.SMO
+(4) bayes.NaiveBayes
+(5) trees.J48 '-C 0.25 -M 2'</pre></div></div>
+
+<div class="ex"><div class="num">Apartado a · 0,5 puntos</div><div class="ex-text">¿Qué problema se está tratando de resolver?</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol1" onclick="toggleSol(1, this)">Ver solución</button></div><div class="sol" id="sol1">
+<p>Es un <b>problema de clasificación</b> (predecir una variable objetivo <b>nominal</b>): todos los algoritmos comparados son clasificadores. <code>functions.Logistic</code> es regresión logística que, aunque se llame «regresión», en WEKA se usa para clasificar (lo avisan las diapositivas del Titanic); <code>functions.SMO</code> es la SVM de clasificación (la de regresión es <code>SMOreg</code>); <code>NaiveBayes</code> y <code>J48</code> (C4.5) también son clasificadores. Si fuera regresión, veríamos algoritmos como <code>LinearRegression</code>, <code>SMOreg</code>, <code>IBk</code> o <code>REPTree</code>, como en el ejemplo de Boston.</p>
+<p>Concretamente, en el <b>Experimenter</b> se está buscando <b>qué algoritmo y qué preparación de los datos predicen mejor la clase</b>: se comparan 4 algoritmos frente a la línea base <b>ZeroR</b> (columna 1, el <i>Test base</i>) sobre <b>4 vistas del mismo conjunto</b> (original, normalizado, estandarizado y con selección de atributos), usando como campo de comparación el <b>RMSE</b> (raíz del error cuadrático medio; WEKA también lo calcula en clasificación a partir de las probabilidades de clase). Cada celda es la media de <b>100 resultados</b> (10 repeticiones × validación cruzada de 10 pliegues) y la comparación se hace con un <b>t-test pareado corregido</b> al 0,05.</p>
+<div class="key">Idea clave para puntuar: <b>clasificación</b> + <b>comparación de algoritmos y preprocesados frente a ZeroR</b> con el Experimenter.</div>
+</div></div>
+
+<div class="ex"><div class="num">Apartado b · 0,5 puntos</div><div class="ex-text">¿Qué significan las v’s y los asteriscos que acompañan a los resultados en la tabla central?</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol2" onclick="toggleSol(2, this)">Ver solución</button></div><div class="sol" id="sol2">
+<p>Son las marcas del <b>contraste de significación estadística</b> (t-test pareado corregido, nivel 0,05, dos colas) de cada algoritmo frente al de referencia (<b>ZeroR</b>, columna 1):</p>
+<ul><li><b>v</b>: el valor del algoritmo es <b>significativamente mayor</b> que el de la base.</li><li><b>*</b>: el valor es <b>significativamente menor</b> que el de la base.</li><li><b>Sin marca</b>: la diferencia <b>no es estadísticamente significativa</b> (puede deberse al azar).</li></ul>
+<p>Como aquí se analiza un <b>error (RMSE, cuanto más bajo mejor)</b>, <b>* significa que el algoritmo es significativamente mejor</b> que ZeroR y <b>v que es significativamente peor</b>. La última fila <b>(v/ /*)</b> cuenta, para cada algoritmo, en cuántos datasets ha sido significativamente mayor / sin diferencia / significativamente menor; por ejemplo, Logistic (1/1/2): 1 «v», 1 empate y 2 «*».</p>
+<div class="warn"><b>Ojo con las diapositivas</b>: la diapositiva 55 lo resume como «v si la diferencia es estadísticamente mejor, * si es peor». Eso es cierto con la precisión (<i>Percent_correct</i>), donde más es mejor, pero con un error es al revés: en la propia captura de la diapositiva 58 (Boston, RMSE) todos los algoritmos tienen mucho menos error que ZeroR (4,41–4,95 frente a 9,11) y llevan <b>*</b>, con resumen (0/0/4). En el examen conviene explicar las dos cosas: qué indica la marca (mayor/menor y significativo) y qué implica según la métrica.</div>
+</div></div>
+
+<div class="ex"><div class="num">Apartado c · 0,5 puntos</div><div class="ex-text">¿Qué algoritmo, en general, parece mejor? ¿Por qué?</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol3" onclick="toggleSol(3, this)">Ver solución</button></div><div class="sol" id="sol3">
+<p><b>Naïve Bayes (bayes.NaiveBayes)</b>. Con RMSE, lo bueno es tener el error más bajo y un «*»:</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Algoritmo</th><th>(v/ /*)</th><th>Lectura</th></tr>
+<tr><td><b>NaiveBayes</b></td><td class="ok">(0/1/3)</td><td>Significativamente mejor que ZeroR en 3 de 4 datasets y nunca peor. Tiene el error más bajo en Normalize (7,94), Standarize (7,95) y AttributeSelection (2,19, el mínimo de toda la tabla).</td></tr>
+<tr><td>Logistic</td><td>(1/1/2)</td><td>Segundo: mejor en Basic (7,11 *) y AttributeSelection (2,87 *), pero significativamente peor en Normalize (9,31 v).</td></tr>
+<tr><td>SMO</td><td>(0/4/0)</td><td>No se diferencia significativamente de ZeroR en ningún dataset: no aporta nada.</td></tr>
+<tr><td>J48</td><td class="ko">(2/2/0)</td><td>El peor: nunca mejora a ZeroR y es significativamente peor en Normalize y AttributeSelection.</td></tr></table></div>
+<p>Matiz: en el dataset original (Basic) el mejor es Logistic (7,11 *), y Naïve Bayes no se distingue de ZeroR; pero «en general», considerando las cuatro vistas, gana Naïve Bayes.</p>
+</div></div>
+
+<div class="ex"><div class="num">Apartado d · 0,5 puntos</div><div class="ex-text">¿Hay algún Dataset que tenga un comportamiento destacado? ¿Por qué?</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol4" onclick="toggleSol(4, this)">Ver solución</button></div><div class="sol" id="sol4">
+<p>Sí: <b>AttributeSelection</b> (el conjunto tras aplicar <b>selección de atributos</b>). Es donde todos los errores son más bajos y donde aparecen las mejoras más grandes: Naïve Bayes baja a <b>2,19</b> y Logistic a <b>2,87</b>, frente a 6,27 de ZeroR (y frente a ~8–9,5 en las otras vistas).</p>
+<p>Por qué: la selección de atributos se queda con los atributos <b>relevantes</b> para predecir la clase y quita los <b>irrelevantes o redundantes</b>, que añaden ruido. Naïve Bayes lo agradece especialmente, porque supone independencia entre atributos y los redundantes la rompen. En cambio, <b>Normalize</b> y <b>Standarize</b> apenas cambian los resultados respecto a Basic (igual que concluyen las diapositivas de Boston: «no parece haber un beneficio muy grande» al normalizar o estandarizar), salvo en Naïve Bayes.</p>
+<div class="note">Observación que puede sumar: ZeroR ignora los atributos (predice siempre la clase mayoritaria), así que en un experimento real su error no debería cambiar con la selección de atributos; aquí cambia (6,27), lo que hace que AttributeSelection destaque también en la línea base. J48, en cambio, empeora en esa vista (7,63 v).</div>
+</div></div>
+
+<div class="ex"><div class="num">Apartado e · 1 punto</div><div class="ex-text">Con los datos obtenidos, ¿cuál sería el siguiente paso a ejecutar en WEKA? Justifica tu respuesta.</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol5" onclick="toggleSol(5, this)">Ver solución</button></div><div class="sol" id="sol5">
+<p>El mismo procedimiento que siguen las diapositivas (Boston con IBk y Titanic con J48):</p>
+<ol>
+<li><b>Cambiar el algoritmo de referencia</b>: en la pestaña <b>Analyse</b>, botón <b>Select</b> de <b>Test base</b> → elegir <code>bayes.NaiveBayes</code> (el que aparentemente es mejor) y pulsar <b>Perform test</b>. <i>Justificación</i>: hasta ahora solo sabemos que cada algoritmo es mejor o peor que ZeroR; para saber si Naïve Bayes es <b>significativamente</b> mejor que Logistic (sobre todo en AttributeSelection: 2,19 frente a 2,87) hay que compararlos directamente entre sí.</li>
+<li><b>Ajustar los algoritmos prometedores</b> (Naïve Bayes y Logistic) con un nuevo experimento en el Experimenter, probando distintos valores de sus parámetros, sobre el dataset <b>AttributeSelection</b>, que es el que mejor funciona. SMO y J48 se pueden descartar.</li>
+<li><b>Evaluación final</b>: comparar las mejores configuraciones, marcar <b>Show std. deviations</b> y quedarse con el mejor modelo, describiendo su error esperado (media ± 2 desviaciones).</li>
+<li><b>Modelo final</b>: en el <b>Explorer</b>, cargar el dataset con selección de atributos, elegir el algoritmo ganador, en <i>Test options</i> «Use training set» para entrenarlo con todos los datos, <b>Start</b> y <b>Save model</b>; después, evaluarlo con el conjunto de prueba («Supplied test set») y desplegarlo.</li>
+</ol>
+<div class="key">Para el punto completo basta con el paso 1 bien justificado, más mencionar que después se ajustan parámetros y se genera y guarda el modelo final.</div>
+</div></div>
+</section>
+
+<section class="cat" id="p2"><h2 class="cat-title">Pregunta 2 · Datos de entrenamiento y de prueba (2 puntos)</h2>
+<div class="ex"><div class="num">Pregunta 2 · 2 puntos</div><div class="ex-text">Indica dos métodos diferentes para obtener datos de entrenamiento y datos de pruebas en WEKA (de los tres vistos en clase). ¿Cuál obtiene mejores resultados? Justifique su respuesta.</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol6" onclick="toggleSol(6, this)">Ver solución</button></div><div class="sol" id="sol6">
+<p>Los datos de entrenamiento y de prueba <b>deben ser diferentes</b>. Por eso usar el propio conjunto de entrenamiento para evaluar («Use training set») está <b>prohibido</b>: da una precisión engañosa y el clasificador no generaliza. Los tres métodos válidos son:</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Método (opción en WEKA)</th><th>Cómo funciona</th><th>Ventajas / inconvenientes</th></tr>
+<tr><td><b>1. Archivo de prueba aparte</b> (<i>Supplied test set</i>)</td><td>Los datos de prueba vienen dados en otro fichero (p. ej. <code>train.csv</code> y <code>test.csv</code> del Titanic).</td><td>Supone que ambos se han obtenido por muestreo aleatorio de la población, así que son datos distintos. Depende de tener ese segundo fichero.</td></tr>
+<tr><td><b>2. Hold-out</b> (<i>Percentage split</i>)</td><td>Se divide el conjunto en dos, normalmente <b>80 % entrenamiento / 20 % prueba</b>, indicando la <b>semilla</b> para que sea reproducible.</td><td>Rápido (una sola ejecución), pero la precisión <b>depende de dónde se haga la partición</b>: con J48 y <code>segment-challenge</code>, cambiando solo la semilla, la precisión va del 92,0 % al 96,7 %.</td></tr>
+<tr><td><b>3. Validación cruzada en k pliegues</b> (<i>Cross-validation</i>)</td><td>Se divide en <b>k</b> pliegues (normalmente 5 o 10); se entrena k veces usando cada vez un pliegue distinto como prueba y el resto como entrenamiento, y se <b>promedian</b> los k resultados. Después WEKA entrena una vez más con el 100 % para obtener el modelo final.</td><td>Más fiable, pero más costosa: ejecuta el algoritmo k veces (+1).</td></tr></table></div>
+<p><b>¿Cuál obtiene mejores resultados?</b> La <b>validación cruzada</b>. Es la técnica usada de facto en ML porque:</p>
+<ul><li><b>Reduce el sesgo y la varianza</b> de la estimación de la precisión: todas las instancias se usan para probar una vez y para entrenar k−1 veces.</li><li>Hace que el resultado sea <b>independiente de la partición</b> entre entrenamiento y prueba, que es justo el problema del hold-out.</li><li>Es mejor incluso que repetir el hold-out con varias semillas. Con la variante <b>estratificada</b> (misma proporción de cada clase en cada pliegue) la varianza baja aún más.</li></ul>
+<p>Su único inconveniente es el <b>coste computacional</b> (k ejecuciones), así que con conjuntos muy grandes o pocos recursos puede no ser aplicable. En ese caso se usaría el hold-out.</p>
+<div class="warn">«Mejores resultados» significa una <b>estimación más fiable</b> del rendimiento con datos nuevos, no una precisión más alta. La precisión más alta la daría evaluar con los datos de entrenamiento, que es justamente la opción prohibida.</div>
+</div></div>
+</section>
+
+<section class="cat" id="p3"><h2 class="cat-title">Pregunta 3 · Diseño de un Data Warehouse (3 puntos)</h2>
+<div class="ex"><div class="num">Pregunta 3 · 3 puntos</div><div class="ex-text"><p>Una empresa de movilidad colaborativa de compartición de vehículo (tipo BlaBlaCar) desea analizar de forma histórica la información relacionada con las reservas de viajes realizadas a través de su plataforma, con el objetivo de mejorar la ocupación de los vehículos, la rentabilidad, la experiencia de usuario y la planificación de rutas.</p><p>Para ello quiere construir un Data Warehouse que permita responder a preguntas estratégicas sobre reservas, trayectos, conductores, pasajeros, pagos, cancelaciones y valoraciones a lo largo del tiempo.</p><p>Tu tarea consiste en diseñar el modelo dimensional, utilizando un esquema en estrella o copo de nieve, cumpliendo los siguientes requisitos:</p><ul><li>Una única tabla de hechos, que represente el evento principal.</li><li>Al menos cuatro dimensiones.</li><li>Atributos adecuados en la tabla de hechos y en las dimensiones para permitir el análisis solicitado.</li><li>Indica claramente el <b>grano</b> de la tabla de hechos (qué representa exactamente cada fila) y las <b>claves foráneas</b> utilizadas.</li></ul><p>El Data Warehouse debe ser capaz de responder, como mínimo, a las siguientes preguntas:</p><ol><li>¿Cuántas reservas se han realizado para una ruta concreta en una fecha determinada?</li><li>¿Cuántas plazas reservadas y plazas ofertadas existen por trayecto y periodo?</li><li>¿Cuál es el importe total y el precio medio por plaza generado por ruta, ciudad o mes?</li><li>¿Cuántas reservas acumula un conductor y cuál es su tasa de cancelación?</li><li>¿Qué rutas presentan mayor demanda (número de reservas)?</li><li>¿Cómo ha evolucionado el importe medio por reserva a lo largo del tiempo?</li><li>¿Qué métodos de pago se utilizan con mayor frecuencia y qué volumen económico representan?</li><li>¿Qué franjas horarias concentran más reservas?</li><li>¿Qué ciudades o regiones generan mayor número de reservas y mayor facturación?</li><li>¿Qué conductores o rutas obtienen mejores valoraciones medias asociadas a las reservas?</li></ol></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol7" onclick="toggleSol(7, this)">Ver solución</button></div><div class="sol" id="sol7">
+<h4>1. Evento principal y grano</h4>
+<p><b>Tabla de hechos: HECHO_RESERVA</b>, del tipo <i>transaction fact table</i> (un evento que ocurre en un momento y lugar concretos).</p>
+<div class="key"><b>Grano</b>: <b>cada fila es una reserva</b> que hace <b>un pasajero</b> en <b>un viaje concreto</b> (trayecto ofertado por un conductor en una fecha y hora), con su pago, su estado (confirmada o cancelada) y, si existe, la valoración asociada.</div>
+
+<h4>2. Esquema en estrella</h4>
+<div class="figure"><svg viewBox="0 0 720 566" role="img" aria-label="Esquema en estrella: tabla de hechos RESERVA en el centro con siete dimensiones: Fecha, Hora, Pasajero, Ruta, Conductor, Método de pago y Viaje"><title>Esquema en estrella de las reservas</title><path class="arrow" d="M198 66 L245 150"/><path class="arrow" d="M198 236 L245 236"/><path class="arrow" d="M198 406 L245 395"/><path class="arrow" d="M522 66 L475 150"/><path class="arrow" d="M522 236 L475 236"/><path class="arrow" d="M522 406 L475 395"/><path class="arrow" d="M360 446 L360 424"/><rect class="box" x="8" y="10" width="190" height="112" rx="8"/><text x="103.0" y="32" text-anchor="middle" style="font-size:13px;font-weight:700">FECHA</text><text class="small" x="18" y="52" style="font-size:11.5px">id_fecha (PK)</text><text class="small" x="18" y="69" style="font-size:11.5px">fecha, día, día de la semana</text><text class="small" x="18" y="86" style="font-size:11.5px">mes, trimestre, año</text><text class="small" x="18" y="103" style="font-size:11.5px">festivo (sí/no)</text><rect class="box" x="8" y="180" width="190" height="112" rx="8"/><text x="103.0" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">HORA</text><text class="small" x="18" y="222" style="font-size:11.5px">id_hora (PK)</text><text class="small" x="18" y="239" style="font-size:11.5px">hora, minuto</text><text class="small" x="18" y="256" style="font-size:11.5px">franja (madrugada, mañana,</text><text class="small" x="18" y="273" style="font-size:11.5px">tarde, noche)</text><rect class="box" x="8" y="350" width="190" height="112" rx="8"/><text x="103.0" y="372" text-anchor="middle" style="font-size:13px;font-weight:700">PASAJERO</text><text class="small" x="18" y="392" style="font-size:11.5px">id_pasajero (PK)</text><text class="small" x="18" y="409" style="font-size:11.5px">nombre, edad, sexo</text><text class="small" x="18" y="426" style="font-size:11.5px">ciudad, región</text><text class="small" x="18" y="443" style="font-size:11.5px">fecha de alta</text><rect class="box" x="522" y="10" width="190" height="112" rx="8"/><text x="617.0" y="32" text-anchor="middle" style="font-size:13px;font-weight:700">RUTA</text><text class="small" x="532" y="52" style="font-size:11.5px">id_ruta (PK)</text><text class="small" x="532" y="69" style="font-size:11.5px">ciudad y región de origen</text><text class="small" x="532" y="86" style="font-size:11.5px">ciudad y región de destino</text><text class="small" x="532" y="103" style="font-size:11.5px">distancia (km)</text><rect class="box" x="522" y="180" width="190" height="112" rx="8"/><text x="617.0" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">CONDUCTOR</text><text class="small" x="532" y="222" style="font-size:11.5px">id_conductor (PK)</text><text class="small" x="532" y="239" style="font-size:11.5px">nombre, edad, antigüedad</text><text class="small" x="532" y="256" style="font-size:11.5px">ciudad, región</text><text class="small" x="532" y="273" style="font-size:11.5px">vehículo (marca, plazas)</text><rect class="box" x="522" y="350" width="190" height="112" rx="8"/><text x="617.0" y="372" text-anchor="middle" style="font-size:13px;font-weight:700">MÉTODO_PAGO</text><text class="small" x="532" y="392" style="font-size:11.5px">id_metodo_pago (PK)</text><text class="small" x="532" y="409" style="font-size:11.5px">método (tarjeta, PayPal,</text><text class="small" x="532" y="426" style="font-size:11.5px">Bizum, monedero…)</text><text class="small" x="532" y="443" style="font-size:11.5px">tipo (online / efectivo)</text><rect class="box" x="265" y="446" width="190" height="112" rx="8"/><text x="360.0" y="468" text-anchor="middle" style="font-size:13px;font-weight:700">VIAJE (trayecto ofertado)</text><text class="small" x="275" y="488" style="font-size:11.5px">id_viaje (PK)</text><text class="small" x="275" y="505" style="font-size:11.5px">fecha y hora de salida</text><text class="small" x="275" y="522" style="font-size:11.5px">plazas_ofertadas</text><text class="small" x="275" y="539" style="font-size:11.5px">precio por plaza publicado</text><rect class="box-accent" x="245" y="118" width="230" height="306" rx="8"/><text x="360.0" y="140" text-anchor="middle" style="font-size:13px;font-weight:700">HECHO_RESERVA</text><text class="small" x="255" y="160" style="font-size:11.5px">id_reserva (nº de reserva)</text><text class="small" x="255" y="177" style="font-size:11.5px">FK id_fecha_reserva → FECHA</text><text class="small" x="255" y="194" style="font-size:11.5px">FK id_fecha_viaje → FECHA</text><text class="small" x="255" y="211" style="font-size:11.5px">FK id_hora_salida → HORA</text><text class="small" x="255" y="228" style="font-size:11.5px">FK id_ruta → RUTA</text><text class="small" x="255" y="245" style="font-size:11.5px">FK id_viaje → VIAJE</text><text class="small" x="255" y="262" style="font-size:11.5px">FK id_conductor → CONDUCTOR</text><text class="small" x="255" y="279" style="font-size:11.5px">FK id_pasajero → PASAJERO</text><text class="small" x="255" y="296" style="font-size:11.5px">FK id_metodo_pago → MÉTODO_PAGO</text><text class="small" x="255" y="313" style="font-size:11.5px">plazas_reservadas</text><text class="small" x="255" y="330" style="font-size:11.5px">importe_total</text><text class="small" x="255" y="347" style="font-size:11.5px">precio_plaza</text><text class="small" x="255" y="364" style="font-size:11.5px">es_cancelada (0/1)</text><text class="small" x="255" y="381" style="font-size:11.5px">valoracion (1–5; nula si no hay)</text><text class="small" x="255" y="398" style="font-size:11.5px">num_reservas (= 1)</text></svg></div>
+<p class="figcaption">Esquema en estrella: una tabla de hechos con 9 claves foráneas hacia 7 dimensiones (FECHA se usa dos veces: <i>role-playing</i>).</p>
+
+<h4>3. Tabla de hechos: claves foráneas y medidas</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Atributo</th><th>Tipo</th><th>Para qué sirve</th></tr>
+<tr><td>id_reserva</td><td>Nº de reserva (identificador)</td><td>Identifica la reserva sin crear una tabla aparte (Kimball lo llama dimensión degenerada; en las diapositivas, «degenerada» es otra cosa: un atributo de baja cardinalidad, como el sexo)</td></tr>
+<tr><td>id_fecha_reserva → FECHA</td><td>FK</td><td>Cuándo se reservó (evolución temporal, por mes)</td></tr>
+<tr><td>id_fecha_viaje → FECHA</td><td>FK (FECHA en otro papel: <i>role-playing</i>)</td><td>Cuándo sale el viaje (reservas de una ruta en una fecha)</td></tr>
+<tr><td>id_hora_salida → HORA</td><td>FK</td><td>Franja horaria</td></tr>
+<tr><td>id_ruta → RUTA</td><td>FK</td><td>Origen y destino (ciudad y región)</td></tr>
+<tr><td>id_viaje → VIAJE</td><td>FK</td><td>Trayecto concreto ofertado y sus plazas</td></tr>
+<tr><td>id_conductor → CONDUCTOR</td><td>FK</td><td>Quién conduce</td></tr>
+<tr><td>id_pasajero → PASAJERO</td><td>FK</td><td>Quién reserva</td></tr>
+<tr><td>id_metodo_pago → MÉTODO_PAGO</td><td>FK</td><td>Cómo se paga</td></tr>
+<tr><td>plazas_reservadas</td><td>Medida aditiva</td><td>Ocupación</td></tr>
+<tr><td>importe_total</td><td>Medida aditiva</td><td>Facturación</td></tr>
+<tr><td>precio_plaza</td><td>Medida no aditiva (se promedia)</td><td>Precio medio por plaza</td></tr>
+<tr><td>es_cancelada (0/1)</td><td>Indicador</td><td>Su suma da las cancelaciones y su media, la tasa de cancelación</td></tr>
+<tr><td>valoracion (1–5, nula si no hay)</td><td>Medida no aditiva (se promedia)</td><td>Valoración media de conductores y rutas</td></tr>
+<tr><td>num_reservas (= 1)</td><td>Medida aditiva</td><td>Contar reservas sumando</td></tr></table></div>
+<div class="note"><b>Plazas ofertadas</b>: son un dato del viaje, no de la reserva. Si se copiaran en cada fila de reservas, al sumar se contarían tantas veces como reservas tenga el viaje. Por eso van en la dimensión <b>VIAJE</b> y se suman <b>una vez por viaje</b> (<code>SUM</code> sobre los viajes distintos). Otra opción válida: guardarlas en el hecho y agregarlas con <code>MAX</code> por viaje.</div>
+
+<h4>4. Cómo responde a cada pregunta</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>Cálculo</th></tr>
+<tr><td>1</td><td><code>COUNT(*)</code> filtrando por RUTA y FECHA (de viaje o de reserva)</td></tr>
+<tr><td>2</td><td><code>SUM(plazas_reservadas)</code> y <code>SUM(VIAJE.plazas_ofertadas)</code> de los viajes distintos, por VIAJE/RUTA y periodo de FECHA. La ocupación es su cociente.</td></tr>
+<tr><td>3</td><td><code>SUM(importe_total)</code> y <code>AVG(precio_plaza)</code> (o importe / plazas) agrupando por RUTA, ciudad de RUTA o FECHA.mes</td></tr>
+<tr><td>4</td><td><code>COUNT(*)</code> y <code>AVG(es_cancelada)</code> agrupando por CONDUCTOR</td></tr>
+<tr><td>5</td><td><code>COUNT(*)</code> por RUTA, ordenado de mayor a menor</td></tr>
+<tr><td>6</td><td><code>AVG(importe_total)</code> por FECHA.año/mes (de reserva)</td></tr>
+<tr><td>7</td><td><code>COUNT(*)</code> y <code>SUM(importe_total)</code> por MÉTODO_PAGO</td></tr>
+<tr><td>8</td><td><code>COUNT(*)</code> por HORA.franja</td></tr>
+<tr><td>9</td><td><code>COUNT(*)</code> y <code>SUM(importe_total)</code> por RUTA.ciudad/región de origen (o de PASAJERO)</td></tr>
+<tr><td>10</td><td><code>AVG(valoracion)</code> por CONDUCTOR o RUTA, ignorando las nulas</td></tr></table></div>
+<pre>-- Ejemplo (pregunta 4): reservas y tasa de cancelación por conductor
+SELECT c.nombre, COUNT(*) AS reservas, AVG(h.es_cancelada) AS tasa_cancelacion
+FROM   HECHO_RESERVA h JOIN CONDUCTOR c ON h.id_conductor = c.id_conductor
+GROUP  BY c.nombre;</pre>
+<h4>5. Variante en copo de nieve (opcional)</h4>
+<p>Si se normalizan las jerarquías de las dimensiones, se obtiene un <b>copo de nieve</b>: RUTA → CIUDAD (origen y destino) → REGIÓN; CONDUCTOR → VEHÍCULO; FECHA → MES → AÑO. Así se ahorra espacio y se evitan redundancias, pero hacen falta <b>más joins</b> y las consultas son más lentas que en la estrella. Para este análisis basta con la estrella.</p>
+<div class="key"><b>Qué mira el corrector</b>: una sola tabla de hechos con el evento (la reserva); grano explícito; ≥ 4 dimensiones con atributos útiles (tiempo, ruta/ciudad, conductor, pasajero, pago); FK señaladas; medidas que cubren las 10 preguntas (contar, importe, plazas, cancelación, valoración); y la franja horaria y la región disponibles para agrupar.</div>
+</div></div>
+</section>
+
+<section class="cat" id="p4"><h2 class="cat-title">Pregunta 4 · Gestión histórica del cambio, SCD (2 puntos)</h2>
+<div class="ex"><div class="num">Pregunta 4 · 2 puntos</div><div class="ex-text">Supongamos que tenemos una dimensión USUARIO en la que tenemos como clave ID_USUARIO y una serie de atributos, entre ellos la ciudad donde reside dicho usuario. Este valor puede cambiar, pero por las características de nuestro Data Warehouse interesa conocer los valores anteriores. ¿Qué estrategia de Gestión histórica del cambio (SCD) utilizarías si necesitas conocer tanto la ciudad de residencia anterior y la actual con tiempos de respuesta bajos (resultado de la consulta rápido)? ¿Y qué estrategia utilizarías si necesitas conocer todas las ciudades de residencia que ha tenido cada usuario, esta vez sin importar los tiempos de respuesta, pero sí conociendo el momento de cada cambio? Justifica tu respuesta detallando cómo se quedarían cada una de las tablas.</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol8" onclick="toggleSol(8, this)">Ver solución</button></div><div class="sol" id="sol8">
+<p>Ejemplo para las dos tablas: la usuaria 1001 vivía en Murcia, se mudó a Madrid el 15/03/2024 y a Valencia el 01/09/2025.</p>
+<h4>Caso 1: ciudad anterior y actual, consultas rápidas → SCD Tipo 3</h4>
+<p>En el Tipo 3, <b>se crean nuevas columnas con los valores antiguos</b> y los actuales se sustituyen por los nuevos. Cada usuario sigue teniendo <b>una sola fila</b>: la ciudad actual y la anterior están en el mismo registro, así que no hay que buscar entre varias versiones ni filtrar por fechas. Por eso la consulta es rápida.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>ID_USUARIO (PK)</th><th>NOMBRE</th><th>CIUDAD_ACTUAL</th><th>CIUDAD_ANTERIOR</th><th>FECHA_CAMBIO (opcional)</th></tr>
+<tr><td>1001</td><td>Ana</td><td>Valencia</td><td>Madrid</td><td>01/09/2025</td></tr></table></div>
+<p>Con cada cambio, CIUDAD_ACTUAL pasa a CIUDAD_ANTERIOR y se escribe la nueva. <b>Limitación</b>: solo guarda un valor anterior (Murcia se ha perdido). Es justo lo que pide el enunciado.</p>
+
+<h4>Caso 2: todas las ciudades y el momento de cada cambio → SCD Tipo 2</h4>
+<p>En el Tipo 2, <b>toda la información histórica se guarda</b>: con cada cambio se crea <b>una nueva fila con fecha y <i>surrogate key</i></b> (clave subrogada). La nueva versión es la que usan los hechos futuros y los antiguos siguen apuntando a la versión anterior. ID_USUARIO pasa a ser la clave natural (se repite) y la PK es la subrogada.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>SK_USUARIO (PK)</th><th>ID_USUARIO</th><th>NOMBRE</th><th>CIUDAD</th><th>FECHA_INICIO</th><th>FECHA_FIN</th><th>ACTUAL</th></tr>
+<tr><td>1</td><td>1001</td><td>Ana</td><td>Murcia</td><td>10/01/2022</td><td>14/03/2024</td><td>N</td></tr>
+<tr><td>2</td><td>1001</td><td>Ana</td><td>Madrid</td><td>15/03/2024</td><td>31/08/2025</td><td>N</td></tr>
+<tr><td>3</td><td>1001</td><td>Ana</td><td>Valencia</td><td>01/09/2025</td><td>(nula / 31/12/9999)</td><td>S</td></tr></table></div>
+<p>Guarda <b>todas</b> las ciudades y <b>cuándo</b> cambió cada una. A cambio, la tabla crece una fila por cambio y las consultas son más lentas: hay que agrupar o filtrar por ID_USUARIO y por fechas. Como en este caso el tiempo de respuesta no importa, es la opción adecuada. La tabla de hechos guarda <b>SK_USUARIO</b>, así que cada hecho queda asociado a la ciudad que tenía el usuario en ese momento.</p>
+<div class="note"><b>Alternativa también válida: SCD Tipo 4</b> (tablas históricas). USUARIO conserva solo el valor actual y una tabla <b>USUARIO_HISTORICO</b> (ID_USUARIO, CIUDAD, FECHA_INICIO, FECHA_FIN) guarda los cambios. Si la respuesta es el Tipo 4, justifícala igual: el histórico completo con fechas sigue disponible.</div>
+<div class="warn">No vale el <b>Tipo 1</b> (sobrescribe y no guarda historia) ni el <b>Tipo 0</b> (nunca cambia el valor). El <b>Tipo 6 / híbrido</b> (Tipo 1 + columnas de rango de validez) es más complejo de lo necesario para estos dos casos.</div>
+</div></div>
+</section>
+
+<footer class="page-foot">Examen real del segundo parcial de SIE (ordinaria, 08/01/2026). Soluciones elaboradas a partir de las diapositivas de los temas 4 (Business Intelligence) y 5 (Minería de datos); no son un solucionario oficial.</footer>
+</main>
+
+<script>
+function toggleSol(n, btn){
+  var el = document.getElementById('sol'+n);
+  var open = el.classList.toggle('show');
+  if (btn) { btn.textContent = open ? 'Ocultar solución' : 'Ver solución'; btn.setAttribute('aria-expanded', open); }
+}
+function toggleAll(show){
+  document.querySelectorAll('.sol').forEach(function(d){ d.classList.toggle('show', show); });
+  document.querySelectorAll('[aria-controls^="sol"]').forEach(function(b){ b.textContent = show ? 'Ocultar solución' : 'Ver solución'; b.setAttribute('aria-expanded', show); });
+}
+</script>
+
+</body>
+</html>

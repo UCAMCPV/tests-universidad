@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen SIE Tema 5.2 · Minería de datos: clasificación</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="SIE · Tema 5.2 · Resumen">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Soluciones Informáticas para la Empresa · Tema 5 · Parte 2</span>
+  <h1>Resumen: clasificación con WEKA</h1>
+  <p class="lead">La tarea de clasificación con el conjunto del Titanic: cómo obtener datos de entrenamiento y prueba (fichero de test, hold-out y validación cruzada), limpieza y exploración, selección y transformación de atributos, tasa de precisión y matriz de confusión, comparación de algoritmos en el Experimenter, ajuste de parámetros, algoritmos conjuntos y modelo final (apartados 4 y 5, diapositivas 94–194).</p>
+  <div class="actions-row"><a class="btn primary" href="sie-tema-5-2.html">Hacer el test</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc"><a href="#sec0">1. Clasificación</a><a href="#sec1">2. Entrenamiento y prueba</a><a href="#sec2">3. Validación cruzada</a><a href="#sec3">4. Limpieza y exploración</a><a href="#sec4">5. Atributos y valores perdidos</a><a href="#sec5">6. Precisión y matriz</a><a href="#sec6">7. Otras métricas</a><a href="#sec7">8. Experimenter</a><a href="#sec8">9. Ajuste y modelo final</a><a href="#sec9">10. Bibliografía</a></nav>
+
+<section class="cat" id="sec0"><h2 class="cat-title">1. La tarea de clasificación y el conjunto del Titanic (4)</h2>
+<div class="bloque"><h4>Qué es clasificar</h4>
+<p><b>Tarea de clasificación</b>: predecir el valor de una <b>variable objetivo categórica o nominal</b> para nuevas instancias en función de otros atributos (diap. 95).</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Regresión (parte 1 del tema)</th><th>Clasificación (esta parte)</th></tr><tr><td>Predice <b>cantidades</b> (variable numérica)</td><td>Predice <b>categorías o clases</b>; la variable objetivo puede tener <b>2 o más clases</b></td></tr><tr><td>Se evalúa con <b>medidas de error</b> (RMSE, MAE…)</td><td>Se evalúa con la <b>tasa de precisión</b> (<i>accuracy</i>) y, si las clases están desequilibradas, otras medidas (F-score…)</td></tr></table></div>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Término</th><th>Qué es (diap. 98)</th></tr><tr><td><b>Clasificador</b></td><td>La <b>función</b> que asigna instancias de un conjunto de datos a una clase de la variable objetivo</td></tr><tr><td><b>Algoritmo</b></td><td>El <b>conjunto de reglas o instrucciones</b> para construir el clasificador</td></tr><tr><td><b>Modelo</b></td><td>El <b>marco matemático-estadístico</b> necesario para construir el clasificador</td></tr></table></div>
+<div class="note">En ocasiones se usan los tres términos de forma indistinta.</div></div>
+<div class="bloque"><h4>El conjunto de datos del Titanic</h4>
+<ul><li>Fuente principal: la <b>Enciclopedia Titánica</b>; se descarga de <b>Kaggle</b> (kaggle.com/c/titanic/data). Cada instancia es un <b>pasajero</b> del trasatlántico británico hundido el <b>15 de abril de 1912</b>.</li>
+<li>Dos archivos: <b>train.csv</b> (entrenamiento, 890 instancias según la diap. 96) y <b>test.csv</b> (prueba, <b>418</b> instancias). En total, <b>1.308</b> pasajeros.</li>
+<li><b>12 atributos</b>; la variable objetivo es <b>Survival/Survived</b>, binaria (1 = sobrevivió, 0 = no sobrevivió).</li></ul>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Nº</th><th>Atributo</th><th>Descripción</th><th>Tipo</th></tr>
+<tr><td>1</td><td><b>PassengerId</b></td><td>Número identificativo del pasajero</td><td>Nominal</td></tr>
+<tr><td>2</td><td><b>Survival</b></td><td>Si sobrevivió (1) o no (0): <b>variable objetivo</b></td><td>Nominal (binaria)</td></tr>
+<tr><td>3</td><td><b>Pclass</b></td><td>Clase del pasaje (1, 2, 3)</td><td>Nominal</td></tr>
+<tr><td>4</td><td><b>Name</b></td><td>Nombre del pasajero</td><td>Cadena de texto</td></tr>
+<tr><td>5</td><td><b>Sex</b></td><td>male / female</td><td>Nominal</td></tr>
+<tr><td>6</td><td><b>Age</b></td><td>Edad en años</td><td>Continua</td></tr>
+<tr><td>7</td><td><b>SibSp</b></td><td>Nº de hermanos/esposas a bordo</td><td>Discreta</td></tr>
+<tr><td>8</td><td><b>Parch</b></td><td>Nº de padres/hijos a bordo</td><td>Discreta</td></tr>
+<tr><td>9</td><td><b>Ticket</b></td><td>Número del pasaje</td><td>Cadena de texto</td></tr>
+<tr><td>10</td><td><b>Fare</b></td><td>Precio del pasaje</td><td>Continua</td></tr>
+<tr><td>11</td><td><b>Cabin</b></td><td>Número del camarote</td><td>Nominal</td></tr>
+<tr><td>12</td><td><b>Embarked</b></td><td>Puerto de embarque: C = Cherbourg, Q = Queenstown, S = Southampton</td><td>Nominal</td></tr></table></div>
+<div class="note">Las diapositivas posteriores trabajan con <b>891</b> instancias de entrenamiento (342 supervivientes + 549 fallecidos; Age con 177 perdidos = 20 % de 891).</div></div>
+</section>
+
+<section class="cat" id="sec1"><h2 class="cat-title">2. Datos de entrenamiento y de prueba</h2>
+<div class="bloque"><h4>Por qué hace falta un conjunto de prueba</h4>
+<p>En la parte de regresión (Boston House Price) se generó un modelo con Random Forest, <b>pero no se evaluó su rendimiento con instancias nuevas</b>. Para hacerlo se necesita un <b>conjunto de datos independiente</b>: el <b>conjunto de prueba o evaluación</b> (<i>test dataset</i>) (diap. 97).</p>
+<div class="figure"><svg viewBox="0 0 640 104" role="img" aria-label="Datos de entrenamiento, algoritmo de ML, clasificador, datos de prueba, resultados de evaluación y despliegue"><title>Datos de entrenamiento, algoritmo de ML, clasificador, datos de prueba, resultados de evaluación y despliegue</title><defs><marker id="t52ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><rect class="box-accent" x="8" y="10" width="92" height="50" rx="8"/><text x="54.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Datos de</text><text x="54.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">entrenamiento</text><path class="arrow" d="M101 35.0 H112" marker-end="url(#t52ah1)"/><rect class="box" x="113" y="10" width="92" height="50" rx="8"/><text x="159.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Algoritmo</text><text x="159.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">de ML</text><path class="arrow" d="M206 35.0 H217" marker-end="url(#t52ah1)"/><rect class="box" x="218" y="10" width="92" height="50" rx="8"/><text x="264.0" y="39.0" text-anchor="middle" style="font-size:11px;font-weight:600">Clasificador</text><path class="arrow" d="M311 35.0 H322" marker-end="url(#t52ah1)"/><rect class="box-accent" x="323" y="10" width="92" height="50" rx="8"/><text x="369.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Datos de</text><text x="369.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">prueba</text><path class="arrow" d="M416 35.0 H427" marker-end="url(#t52ah1)"/><rect class="box" x="428" y="10" width="92" height="50" rx="8"/><text x="474.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Resultados de</text><text x="474.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">evaluación</text><path class="arrow" d="M521 35.0 H532" marker-end="url(#t52ah1)"/><rect class="box" x="533" y="10" width="92" height="50" rx="8"/><text x="579.0" y="39.0" text-anchor="middle" style="font-size:11px;font-weight:600">Despliegue</text><path class="frame" d="M54 62 V80 H369 V62"/><text x="211.5" y="96" text-anchor="middle" class="small">¡Deben ser diferentes!</text></svg></div>
+<div class="figcaption">Proceso de trabajo normal en Machine Learning (Figura 31, Witten 2016): los datos de entrenamiento y los de prueba <b>deben ser diferentes</b>.</div></div>
+<div class="bloque"><h4>Formas de obtener los datos de entrenamiento y prueba en WEKA (diap. 99 y 102)</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Forma</th><th>En el Explorer (Test options)</th><th>Qué dicen las diapositivas</th><th>Valoración</th></tr>
+<tr><td><b>1. Archivo adicional con los datos de prueba</b> (vienen dados)</td><td><i>Supplied test set</i></td><td>Asunción básica: entrenamiento y prueba se han obtenido por <b>muestreo aleatorio de una población infinita</b>, es decir, <b>son datos diferentes</b>.</td><td>Válida. Es también la forma de <b>reevaluar</b> un clasificador ya desplegado: basta con darle un archivo con nuevos datos de prueba (diap. 107).</td></tr>
+<tr><td><b>2. Usar los propios datos de entrenamiento</b> para evaluar</td><td><i>Use training set</i></td><td><b>«¡Prohibidooooo!»</b>: la precisión obtenida es <b>engañosa</b>; el clasificador <b>no generalizará</b> correctamente.</td><td>No válida: mide lo bien que memoriza, no cómo predice instancias nuevas.</td></tr>
+<tr><td><b>3. Dividir el conjunto en dos (hold-out)</b></td><td><i>Percentage split</i></td><td>Depende del problema, pero normalmente <b>80-20 %</b> (entrenamiento-prueba). Importante <b>indicar la semilla (seed)</b> para la reproducibilidad.</td><td>Válida y barata (una sola ejecución), pero la precisión <b>depende de dónde se haga la partición</b>: no es del todo fiable.</td></tr>
+<tr><td><b>4. Validación cruzada en k pliegues</b></td><td><i>Cross-validation</i> (Folds)</td><td>Divide todo el conjunto en k pliegues; k ejecuciones, cada vez un pliegue distinto de prueba; media de las k estimaciones.</td><td><b>La más fiable</b>: reduce sesgo y varianza; resultados independientes de la partición. Más costosa (k ejecuciones).</td></tr></table></div>
+<div class="note">Las diapositivas numeran cuatro formas, pero la segunda está prohibida: por eso se habla de <b>tres métodos válidos</b> (fichero de test, hold-out y validación cruzada). La diap. 102 presenta la validación cruzada como «una cuarta forma».</div>
+<div class="key"><b>Respuesta tipo examen.</b> «Dos métodos para obtener datos de entrenamiento y prueba en WEKA»: (1) <b>hold-out</b> (<i>Percentage split</i>): se reserva, p. ej., el 80 % para entrenar y el 20 % para probar, fijando la semilla; (2) <b>validación cruzada en k pliegues</b> (<i>Cross-validation</i>, típicamente k = 10): k ejecuciones rotando el pliegue de prueba y media de resultados (también vale el <b>fichero de test aparte</b>, <i>Supplied test set</i>). <b>¿Cuál da mejores resultados?</b> La <b>validación cruzada</b>: no depende de una única partición afortunada o desafortunada, <b>reduce el sesgo y la varianza</b> de la estimación de la precisión (diap. 102) y por eso es la técnica usada <b>de facto</b> en ML. Ejemplo de la diap. 108: hold-out repetido → media 74,8 % con σ = 4,6; validación cruzada de 10 pliegues → media 74,5 % con σ = 0,9. Su único inconveniente es el coste: ejecuta el algoritmo k veces (diap. 103).</div></div>
+<div class="bloque"><h4>Hold-out en WEKA (diap. 100–101)</h4>
+<div class="figure"><svg viewBox="0 0 640 108" role="img" aria-label="Hold-out: partición única en entrenamiento (80 %) y prueba (20 %)"><title>Hold-out: partición única en entrenamiento (80 %) y prueba (20 %)</title><defs><marker id="t52ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><text x="320" y="14" text-anchor="middle" class="small">Conjunto de datos disponible (una sola partición, elegida al azar con una semilla)</text><rect class="box" x="8" y="22" width="496" height="42" rx="8"/><text x="256" y="48" text-anchor="middle" style="font-size:13px;font-weight:600">Entrenamiento ≈ 80 %</text><rect class="box-accent" x="506" y="22" width="126" height="42" rx="8"/><text x="569" y="48" text-anchor="middle" style="font-size:13px;font-weight:600">Prueba ≈ 20 %</text><path class="arrow" d="M256 66 V84" marker-end="url(#t52ah2)"/><path class="arrow" d="M569 66 V84" marker-end="url(#t52ah2)"/><text x="256" y="100" text-anchor="middle" class="small">construye el clasificador</text><text x="569" y="100" text-anchor="middle" class="small">mide la precisión</text></svg></div>
+<ol><li>Abrir <code>segment-challenge.arff</code> y seleccionar <b>J48</b>.</li>
+<li>Opciones de prueba → <b>Percentage split</b> con <b>90 %</b> para entrenamiento → ejecutar. Precisión: <b>96,67 %</b>.</li>
+<li><b>More options…</b> → se configura la salida (p. ej. <b>imprimir las predicciones</b>) y se cambia la <b>semilla aleatoria</b> (<i>random seed</i>) de la partición, p. ej. a 2. La precisión cambia (0,940 con semilla 2).</li></ol>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Semilla</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><td><b>Precisión</b></td><td>0,967</td><td>0,940</td><td>0,940</td><td>0,967</td><td>0,953</td><td>0,967</td><td>0,920</td><td>0,947</td><td>0,933</td><td>0,947</td></tr></table></div>
+<p>Repitiendo con 10 semillas: <b>media x̄ = 0,949</b> y <b>desviación típica σ = 0,018</b> (media x̄ = Σxᵢ/n; varianza σ² = Σ(xᵢ − x̄)²/(n − 1); σ = raíz de la varianza).</p>
+<div class="warn">Con hold-out, la precisión de un clasificador <b>no es una medida del todo fiable</b>, porque <b>depende de dónde se haga la partición</b> en entrenamiento y prueba (diap. 101). Repetir con varias semillas y promediar ayuda, pero la validación cruzada es mejor que el hold-out repetido.</div></div>
+</section>
+
+<section class="cat" id="sec2"><h2 class="cat-title">3. Validación cruzada en k pliegues</h2>
+<div class="bloque"><h4>Cómo funciona (diap. 102–104)</h4>
+<ul><li>Se divide <b>la totalidad</b> de los datos en <b>k pliegues</b> (porciones). Se ejecuta el algoritmo <b>k veces</b>, cada vez con un pliegue distinto como prueba y el resto como entrenamiento, y se calcula la <b>media de las k estimaciones</b>.</li>
+<li>Es <b>mejor que el hold-out repetido</b>: <b>reduce el sesgo y la varianza</b> de la estimación de la precisión y garantiza que los resultados son <b>independientes de la partición</b>.</li>
+<li>Técnica usada <b>de facto</b> en ML, pero <b>más exigente en recursos</b> (k ejecuciones en vez de una): según el tamaño de los datos y los recursos, puede no ser aplicable.</li>
+<li><b>Validación cruzada estratificada</b>: asegura en cada pliegue una <b>proporción similar de los valores de la clase</b>; ayuda a reducir la varianza.</li>
+<li>Se suelen usar <b>5 o 10 pliegues</b>.</li></ul>
+<div class="figure"><svg viewBox="0 0 640 218" role="img" aria-label="Validación cruzada en 5 pliegues: en cada ejecución un pliegue distinto es el de test"><title>Validación cruzada en 5 pliegues: en cada ejecución un pliegue distinto es el de test</title><defs><marker id="t52ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><text x="173" y="26" text-anchor="middle" style="font-size:12px;font-weight:600">Ejecución 1</text><text x="275" y="26" text-anchor="middle" style="font-size:12px;font-weight:600">Ejecución 2</text><text x="377" y="26" text-anchor="middle" style="font-size:12px;font-weight:600">Ejecución 3</text><text x="479" y="26" text-anchor="middle" style="font-size:12px;font-weight:600">Ejecución 4</text><text x="581" y="26" text-anchor="middle" style="font-size:12px;font-weight:600">Ejecución 5</text><text x="20" y="57" style="font-size:12px;font-weight:600">Pliegue 1</text><rect class="box-accent" x="124" y="38" width="98" height="28" rx="6"/><text x="173" y="57" text-anchor="middle" style="font-size:12px;font-weight:600">Test</text><rect class="box" x="226" y="38" width="98" height="28" rx="6"/><text x="275" y="57" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="328" y="38" width="98" height="28" rx="6"/><text x="377" y="57" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="430" y="38" width="98" height="28" rx="6"/><text x="479" y="57" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="532" y="38" width="98" height="28" rx="6"/><text x="581" y="57" text-anchor="middle" style="font-size:12px;">Training</text><text x="20" y="89" style="font-size:12px;font-weight:600">Pliegue 2</text><rect class="box" x="124" y="70" width="98" height="28" rx="6"/><text x="173" y="89" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box-accent" x="226" y="70" width="98" height="28" rx="6"/><text x="275" y="89" text-anchor="middle" style="font-size:12px;font-weight:600">Test</text><rect class="box" x="328" y="70" width="98" height="28" rx="6"/><text x="377" y="89" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="430" y="70" width="98" height="28" rx="6"/><text x="479" y="89" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="532" y="70" width="98" height="28" rx="6"/><text x="581" y="89" text-anchor="middle" style="font-size:12px;">Training</text><text x="20" y="121" style="font-size:12px;font-weight:600">Pliegue 3</text><rect class="box" x="124" y="102" width="98" height="28" rx="6"/><text x="173" y="121" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="226" y="102" width="98" height="28" rx="6"/><text x="275" y="121" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box-accent" x="328" y="102" width="98" height="28" rx="6"/><text x="377" y="121" text-anchor="middle" style="font-size:12px;font-weight:600">Test</text><rect class="box" x="430" y="102" width="98" height="28" rx="6"/><text x="479" y="121" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="532" y="102" width="98" height="28" rx="6"/><text x="581" y="121" text-anchor="middle" style="font-size:12px;">Training</text><text x="20" y="153" style="font-size:12px;font-weight:600">Pliegue 4</text><rect class="box" x="124" y="134" width="98" height="28" rx="6"/><text x="173" y="153" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="226" y="134" width="98" height="28" rx="6"/><text x="275" y="153" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="328" y="134" width="98" height="28" rx="6"/><text x="377" y="153" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box-accent" x="430" y="134" width="98" height="28" rx="6"/><text x="479" y="153" text-anchor="middle" style="font-size:12px;font-weight:600">Test</text><rect class="box" x="532" y="134" width="98" height="28" rx="6"/><text x="581" y="153" text-anchor="middle" style="font-size:12px;">Training</text><text x="20" y="185" style="font-size:12px;font-weight:600">Pliegue 5</text><rect class="box" x="124" y="166" width="98" height="28" rx="6"/><text x="173" y="185" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="226" y="166" width="98" height="28" rx="6"/><text x="275" y="185" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="328" y="166" width="98" height="28" rx="6"/><text x="377" y="185" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box" x="430" y="166" width="98" height="28" rx="6"/><text x="479" y="185" text-anchor="middle" style="font-size:12px;">Training</text><rect class="box-accent" x="532" y="166" width="98" height="28" rx="6"/><text x="581" y="185" text-anchor="middle" style="font-size:12px;font-weight:600">Test</text><text x="320" y="210" text-anchor="middle" class="small">Cada pliegue hace de prueba una vez; WEKA promedia las k estimaciones</text></svg></div></div>
+<div class="bloque"><h4>Qué hace WEKA exactamente (diap. 105–106)</h4>
+<div class="figure"><svg viewBox="0 0 640 180" role="img" aria-label="Validación cruzada en WEKA: k ejecuciones para estimar la precisión y una más con el 100 % de los datos para el clasificador final"><title>Validación cruzada en WEKA: k ejecuciones para estimar la precisión y una más con el 100 % de los datos para el clasificador final</title><defs><marker id="t52ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><text x="8" y="22" style="font-size:12px;font-weight:600">× k veces</text><rect class="box-accent" x="308" y="4" width="180" height="32" rx="8"/><text x="398.0" y="24.0" text-anchor="middle" style="font-size:12px;font-weight:600">10 % de los datos (prueba)</text><path class="arrow" d="M398 37 V49" marker-end="url(#t52ah4)"/><rect class="box" x="8" y="50" width="140" height="42" rx="8"/><text x="78.0" y="68.0" text-anchor="middle" style="font-size:11px;font-weight:600">90 % de los datos</text><text x="78.0" y="82.0" text-anchor="middle" style="font-size:11px;font-weight:600">(entrenamiento)</text><path class="arrow" d="M149 71 H167" marker-end="url(#t52ah4)"/><rect class="box" x="168" y="50" width="140" height="42" rx="8"/><text x="238.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:600">Algoritmo de ML</text><path class="arrow" d="M309 71 H327" marker-end="url(#t52ah4)"/><rect class="box" x="328" y="50" width="140" height="42" rx="8"/><text x="398.0" y="75.0" text-anchor="middle" style="font-size:12px;font-weight:600">Clasificador</text><path class="arrow" d="M469 71 H487" marker-end="url(#t52ah4)"/><rect class="box" x="488" y="50" width="140" height="42" rx="8"/><text x="558.0" y="68.0" text-anchor="middle" style="font-size:11px;font-weight:600">Resultados de</text><text x="558.0" y="82.0" text-anchor="middle" style="font-size:11px;font-weight:600">evaluación (media)</text><text x="8" y="122" style="font-size:12px;font-weight:600">(k+1)ª vez</text><rect class="box" x="8" y="130" width="140" height="42" rx="8"/><text x="78.0" y="155.0" text-anchor="middle" style="font-size:12px;font-weight:600">100 % de los datos</text><path class="arrow" d="M149 151 H167" marker-end="url(#t52ah4)"/><rect class="box" x="168" y="130" width="140" height="42" rx="8"/><text x="238.0" y="155.0" text-anchor="middle" style="font-size:12px;font-weight:600">Algoritmo de ML</text><path class="arrow" d="M309 151 H327" marker-end="url(#t52ah4)"/><rect class="box" x="328" y="130" width="140" height="42" rx="8"/><text x="398.0" y="155.0" text-anchor="middle" style="font-size:12px;font-weight:600">Clasificador final</text><path class="arrow" d="M469 151 H487" marker-end="url(#t52ah4)"/><rect class="box-accent" x="488" y="130" width="140" height="42" rx="8"/><text x="558.0" y="155.0" text-anchor="middle" style="font-size:12px;font-weight:600">Despliegue</text></svg></div>
+<ul><li>Tras las k ejecuciones, WEKA obtiene la <b>media de los resultados</b>: así se estima la precisión y otros indicadores de manera más fiable.</li>
+<li>Después ejecuta el algoritmo <b>una vez más con el 100 % de los datos</b> para obtener el <b>clasificador que se despliega</b> y se usa con datos nuevos (con 5 pliegues, 6 ejecuciones en total).</li></ul>
+<div class="note">La figura 106 se titula «validación cruzada en 5 pliegues» pero rotula 90 % / 10 %, que corresponde a 10 pliegues (con 5 pliegues sería 80 % / 20 %).</div></div>
+<div class="bloque"><h4>Hold-out frente a validación cruzada (diap. 107–108)</h4>
+<p>Ejercicio: abrir <code>diabetes.arff</code>, ejecutar J48 con hold-out (90 % entrenamiento) aumentando la semilla en 1 en cada iteración, y repetir con validación cruzada de 10 pliegues.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Método (Witten, 2016)</th><th>10 resultados</th><th>Media</th><th>Desviación típica</th></tr><tr><td><b>Hold-out</b> (10 % de prueba)</td><td>75,3 · 77,9 · 80,5 · 74,0 · 71,4 · 70,1 · 79,2 · 71,4 · 80,5 · 67,5</td><td>74,8</td><td><b>4,6</b></td></tr><tr><td><b>Validación cruzada</b> (10 pliegues)</td><td>73,8 · 75,0 · 75,5 · 75,5 · 74,4 · 75,6 · 73,6 · 74,0 · 74,5 · 73,0</td><td>74,5</td><td><b>0,9</b></td></tr></table></div>
+<div class="key">La media es casi la misma, pero la validación cruzada tiene una <b>dispersión mucho menor</b> (0,9 frente a 4,6): eso es «reducir la varianza de la estimación». Una vez testado el clasificador y corroborada su precisión, se <b>despliega</b>; para reevaluarlo más tarde basta con un <b>archivo con nuevos datos de prueba</b>.</div></div>
+</section>
+
+<section class="cat" id="sec3"><h2 class="cat-title">4. Limpieza, carga y análisis exploratorio (4.1–4.2)</h2>
+<div class="bloque"><h4>Limpieza de train.csv para abrirlo en WEKA (diap. 110–112)</h4>
+<ol><li><b>Excel</b>: seleccionar la primera columna → Datos / <b>Texto en columnas</b> / Delimitado → delimitador <b>coma</b>. Deben verse las 12 columnas.</li>
+<li>Mover <b>Survived</b> a la <b>última columna</b> para que WEKA la reconozca como variable objetivo.</li>
+<li>Sustituir las <b>celdas en blanco por «?»</b> (valor perdido en WEKA): Editar / Ir a… → Especial → Celdas en blanco → escribir <code>?</code> y pulsar <b>Ctrl + Enter</b>. Guardar como CSV.</li>
+<li>En <b>Notepad++</b>: comprobar que el separador es ahora el <b>punto y coma</b> (el nombre contiene comas que no separan columnas).</li>
+<li>WEKA no acepta <b>comillas (") ni apóstrofes (')</b> en los nombres: o se elimina la columna, o se <b>reemplazan por nada</b> (opción elegida). Guardar como <code>titanic-preprocessed.csv</code>.</li>
+<li>WEKA <b>Explorer</b> → Preprocess → Open file… marcando <b>«Invoke options dialog»</b> → <code>fieldSeparator</code> = <code>;</code>. Guardar con <b>Save…</b> como <code>titanic-original.arff</code>.</li></ol></div>
+<div class="bloque"><h4>Revisión de los tipos en el ARFF (diap. 114–116)</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Atributo</th><th>Cómo lo registra WEKA</th><th>Decisión</th></tr>
+<tr><td>PassengerId</td><td>Numérico</td><td>En realidad nominal y sin información útil. Se podría quitar con <b>Remove</b>, pero se deja que la <b>selección automática de atributos</b> lo descarte</td></tr>
+<tr><td>Pclass</td><td>Numérico</td><td>Cambiar a <code>@attribute Pclass {1,2,3}</code></td></tr>
+<tr><td>Name</td><td>Cadena</td><td>Correcto. Los títulos (Lady, Countess, Capt, Col, Dr, Rev, Sir…) podrían influir, pero «sería hilar muy fino»: se considera irrelevante</td></tr>
+<tr><td>Sex, Age, SibSp, Parch, Fare</td><td>Nominal {male,female} / numéricos</td><td>Correctamente registrados</td></tr>
+<tr><td>Ticket</td><td>Cadena</td><td>Sin información útil aparente; patrones heterogéneos («STON/O 2. 3101286», «A/5 3902»…)</td></tr>
+<tr><td>Cabin</td><td>Nominal, <b>147 categorías</b></td><td>Se deja categórica (varias familias podían compartir camarote)</td></tr>
+<tr><td>Embarked</td><td>Nominal {S,C,Q}</td><td>Correcto</td></tr>
+<tr><td>Survived</td><td>Numérico</td><td>Cambiar a nominal: <code>@attribute Survived {1,0}</code></td></tr></table></div></div>
+<div class="bloque"><h4>Análisis exploratorio (diap. 117–124)</h4>
+<ul><li>Preprocess → elegir <b>Survived</b> como clase junto a <b>«Visualize All»</b> → pulsar. Para atributos <b>numéricos</b> WEKA dibuja <b>histogramas</b>; para <b>nominales</b>, <b>diagramas de barras</b>. Al ser clasificación, se colorean por clase.</li>
+<li>Conclusiones: en <b>tercera clase</b> murió una proporción mayor; murieron <b>muchos más hombres</b> (en absoluto y en relativo); <b>Age</b> parece seguir una <b>distribución gaussiana</b>; las clases están <b>algo desequilibradas</b> (<b>342 supervivientes frente a 549 fallecidos</b>), así que conviene probar medidas alternativas a la tasa de precisión.</li>
+<li><b>Diagramas de dispersión</b> (pestaña <b>Visualize</b>): Colour = Survived, <b>PlotSize 50</b>, <b>PointSize 3</b>, botón <b>Update</b>. En clasificación interesa que las clases (colores) <b>se separen nítidamente</b>.</li></ul>
+<div class="warn">En el Titanic las clases <b>no se separan</b> nítidamente. Probablemente habrá que usar <b>algoritmos no lineales</b> (regresión logística, SVM con kernel de grado superior, redes neuronales…) y <b>dedicar tiempo a afinar parámetros</b> de algoritmos y conjuntos de algoritmos.</div></div>
+</section>
+
+<section class="cat" id="sec4"><h2 class="cat-title">5. Selección y transformación de atributos y valores perdidos (4.3)</h2>
+<div class="bloque"><h4>Selección automática de atributos (diap. 125–132)</h4>
+<p>En la pestaña <b>Select attributes</b> del Explorer hay que elegir un <b>evaluador de atributos</b> (<i>Attribute Evaluator</i>: evalúa cada atributo frente a la clase) y un <b>método de búsqueda</b> (<i>Search Method</i>: prueba combinaciones hasta la selección final; algunos evaluadores exigen un método concreto). Se parte de <code>titanic-original.arff</code>.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Método</th><th>Evaluador + búsqueda</th><th>Cómo funciona</th><th>Resultado en el Titanic</th></tr>
+<tr><td><b>Basado en correlaciones</b></td><td>CorrelationAttributeEval + <b>Ranker</b></td><td>Pearson de −1 (relación negativa extrema) a 1 (positiva extrema); 0 = sin correlación con la clase</td><td>Se omitirían Embarked, Parch, Age, Ticket, SibSp, Name y PassengerId (coeficiente &lt; 0,2)</td></tr>
+<tr><td><b>Ganancia de información</b></td><td>InfoGainAttributeEval + <b>Ranker</b> (Threshold 0,05)</td><td>Entropía: de 0 (no aporta información) a 1 (información máxima)</td><td>Name 0,9607, Ticket 0,8259, Sex 0,2177, Fare 0,0962, Pclass 0,0838. <b>Favorece los atributos de tipo cadena</b>: no parece adecuado</td></tr>
+<tr><td><b>Basado en el aprendiz</b> (wrapper)</td><td>WrapperSubsetEval (Classifier: <b>trees.J48</b>) + <b>BestFirst</b> (más rápido) o GreedyStepwise</td><td>Toma un algoritmo de referencia y prueba su precisión con distintos subconjuntos; debe ser <b>potente y rápido</b>, no necesariamente el definitivo</td><td><b>No selecciona ningún atributo</b>: no parece adecuado aquí</td></tr></table></div>
+<ul><li>Elegidos por la mayoría de métodos: <b>Sex</b> y <b>Pclass</b>. Solo por algunos: Cabin, Embarked y, sorprendentemente, Name y Ticket. Claramente desechable: <b>PassengerId</b>.</li>
+<li>Decisión: criterio de correlaciones pero con un umbral <b>menos estricto</b> que 0,2 → se eliminan <b>Name, Ticket y PassengerId</b> → <code>titanic-base.arff</code>.</li></ul></div>
+<div class="bloque"><h4>Atributos derivados (diap. 133–148)</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Atributo</th><th>Idea</th><th>Cómo en WEKA / Excel</th><th>Vista guardada</th></tr>
+<tr><td><b>Grupos de edad</b></td><td>Un numérico convertido en nominal puede predecir mejor. Niños (&lt;18), adultos (18-49), senior (≥50)</td><td>Filtro <b>unsupervised.attribute.MathExpression</b>: <code>ifelse(A&lt;18,1,ifelse(A&gt;50,3,2))</code>, <b>IgnoreRange 3</b> (posición de Age), <b>InverseSelection True</b> (si no, se aplicaría a todos menos a Age) → Apply</td><td><code>titanic-age-groups.arff</code></td></tr>
+<tr><td><b>Alone</b></td><td>Hipótesis: quien viajaba en familia pudo recibir ayuda y sobrevivir más</td><td><b>AddExpression</b>: <code>a4+a5</code> (SibSp + Parch), Name = Alone. <b>Reorder</b> <code>1,2,3,4,5,6,7,8,10,9</code> para que Survived siga la última. Quitar SibSp y Parch. MathExpression <code>ifelse(A&lt;1,0,1)</code>, IgnoreRange 7, InverseSelection True → binario</td><td><code>titanic-alone.arff</code></td></tr>
+<tr><td><b>CabinLetter / CabinNo</b></td><td>147 categorías informan poco; la letra indica la cubierta y algunos camarotes estaban <b>más cerca de los botes</b> (choque a las 23:40, hundimiento a las 2:20: muchos dormían)</td><td>Excel: <code>=IZQUIERDA(J2)</code>, <code>=DERECHA(J2;LARGO(J2)-1)</code>, <code>=SI(L2="";"?";…)</code>; corregir a mano; guardar XLSX y luego CSV; en WEKA quitar Name, Ticket, PassengerId; Pclass y Survived a nominal; CabinLetter nominal y CabinNo numérico</td><td><code>titanic-sep-cabin.arff</code></td></tr></table></div></div>
+<div class="bloque"><h4>Valores perdidos (diap. 149–155)</h4>
+<p>Datos ausentes o faltantes. Causas: errores humanos (no contestar, NS/NC), fallos de instrumentos (sensor IoT), bugs de procesamiento. Su tratamiento exige saber si son <b>aleatorios</b> (reducen el tamaño muestral y la potencia de los contrastes) o <b>no aleatorios</b> (además, reducen la <b>representatividad</b>). Clasificación más taxativa (no se ve): <b>MCAR</b>, <b>MAR</b> y <b>MNAR</b> (o MNI, no ignorables).</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Técnica</th><th>Qué hace</th><th>Ventaja</th><th>Inconveniente</th></tr>
+<tr><td><b>Instancias completas</b> (listwise, casewise)</td><td>Solo instancias con datos en todos los atributos</td><td>Mismo tamaño muestral en todos los atributos: comparaciones con la misma significación (α)</td><td>Puede reducir en exceso la muestra y su representatividad</td></tr>
+<tr><td><b>Instancias disponibles</b> (pairwise)</td><td>Para cada atributo se eliminan las instancias con valor perdido</td><td>Se aprovechan más instancias</td><td>Tamaños distintos por atributo: se pierde la misma significación</td></tr>
+<tr><td><b>Imputación</b></td><td>Estima el valor perdido (media, constante, regresión, máxima verosimilitud, imputación múltiple…)</td><td>No se pierden instancias</td><td>No se deja de «inventar» datos</td></tr></table></div>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Algoritmo de WEKA</th><th>Cómo trata los perdidos automáticamente (diap. 152)</th></tr><tr><td><b>functions.Logistic</b></td><td>«Missing values are replaced using a ReplaceMissingValuesFilter»: <b>imputa con la media</b></td></tr><tr><td><b>bayes.NaiveBayes</b></td><td>Análisis de instancias disponibles (<b>pairwise</b>)</td></tr><tr><td><b>trees.J48</b></td><td>Considera el valor perdido como <b>un valor posible más</b></td></tr></table></div>
+<ul><li><b>Listwise en WEKA</b>: en <code>titanic-base.arff</code> hay <b>Age: 177 perdidos (20 % de 891)</b> y <b>Cabin: 687 (77 %)</b>. Filtro <b>unsupervised.instance.RemoveWithValues</b> con <code>attributeIndex 3</code> (Age) y <code>matchMissingValues True</code> → quedan <b>714 instancias</b> → <code>titanic-missing-listwise.arff</code>.</li>
+<li><b>Imputación con la media</b>: sobre <code>titanic-original.arff</code>, filtro <b>unsupervised.attribute.ReplaceMissingValues</b> → Apply → Age y Cabin sin perdidos → <code>titanic-missing-mean-imputation.arff</code>.</li></ul>
+<div class="key">Vistas para las fases siguientes: <b>titanic-base</b>, <b>titanic-age-groups</b>, <b>titanic-alone</b>, <b>titanic-sep-cabin</b>, <b>titanic-missing-listwise</b> y <b>titanic-missing-mean-imputation</b> (diap. 160). En el Experimenter se cargan <b>7 archivos</b>: la captura añade <code>titanic-missing-irmi.arff</code>.</div></div>
+</section>
+
+<section class="cat" id="sec5"><h2 class="cat-title">6. Tasa de precisión y matriz de confusión</h2>
+<div class="bloque"><h4>Tasa de precisión (accuracy) (diap. 118–121)</h4>
+<p>Así como en regresión se usan medidas de error, en clasificación se usa la <b>tasa de precisión</b>: el <b>% de instancias correctamente clasificadas</b>. La <b>matriz de confusión</b> permite visualizar el rendimiento de un algoritmo de aprendizaje supervisado: cruza la clase real con la clase predicha.</p>
+<div class="figure"><svg viewBox="0 0 640 216" role="img" aria-label="Matriz de confusión de las diapositivas: VP 124, FP 218, FN 24, VN 525"><title>Matriz de confusión de las diapositivas: VP 124, FP 218, FN 24, VN 525</title><defs><marker id="t52ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><text x="353" y="20" text-anchor="middle" style="font-size:13px;font-weight:600">Valor real</text><rect class="box-accent" x="200" y="34" width="150" height="62" rx="8"/><text x="275" y="60" text-anchor="middle" style="font-size:12px;">Verdaderos positivos</text><text x="275" y="80" text-anchor="middle" style="font-size:14px;font-weight:600">VP = 124</text><rect class="box" x="356" y="34" width="150" height="62" rx="8"/><text x="431" y="60" text-anchor="middle" style="font-size:12px;">Falsos positivos</text><text x="431" y="80" text-anchor="middle" style="font-size:14px;font-weight:600">FP = 218</text><rect class="box" x="200" y="102" width="150" height="62" rx="8"/><text x="275" y="128" text-anchor="middle" style="font-size:12px;">Falsos negativos</text><text x="275" y="148" text-anchor="middle" style="font-size:14px;font-weight:600">FN = 24</text><rect class="box-accent" x="356" y="102" width="150" height="62" rx="8"/><text x="431" y="128" text-anchor="middle" style="font-size:12px;">Verdaderos negativos</text><text x="431" y="148" text-anchor="middle" style="font-size:14px;font-weight:600">VN = 525</text><text x="522" y="70" text-anchor="middle" style="font-size:13px;font-weight:600">P′</text><text x="522" y="138" text-anchor="middle" style="font-size:13px;font-weight:600">N′</text><text x="275" y="186" text-anchor="middle" style="font-size:13px;font-weight:600">P</text><text x="431" y="186" text-anchor="middle" style="font-size:13px;font-weight:600">N</text><text x="190" y="96" text-anchor="end" style="font-size:13px;font-weight:600">Valor</text><text x="190" y="112" text-anchor="end" style="font-size:13px;font-weight:600">predicción</text><text x="353" y="208" text-anchor="middle" class="small">Precisión = (VP + VN) / total = (124 + 525) / 891 = 72,84 %</text></svg></div>
+<div class="figcaption">Matriz de confusión del Titanic tal como aparece en la diap. 120 (Figura 34).</div>
+<div class="warn">Detalles de la diapositiva que conviene leer con cuidado: (1) el texto dice que las <b>columnas son las predicciones y las filas la clase real</b>, mientras que la figura rotula «Valor real» arriba y «Valor predicción» a la izquierda; las sumas por fila (124 + 218 = <b>342</b>; 24 + 525 = <b>549</b>) coinciden con los supervivientes y fallecidos reales. En la salida de WEKA (<code>=== Confusion Matrix ===</code>) <b>cada fila es la clase real</b> y cada columna la predicha («&lt;-- classified as»). La tasa de precisión no cambia: siempre es la diagonal entre el total. (2) La diapositiva llama a la tasa de precisión también «valor predictivo positivo»; en la terminología habitual el valor predictivo positivo es la <i>precision</i> VP/(VP + FP), no la <i>accuracy</i>.</div>
+<ul><li>La tasa de precisión es válida cuando hay <b>equilibrio</b> entre las clases. En el Titanic hay cierto desequilibrio (<b>342 frente a 549</b>).</li>
+<li>En esos casos se usan otras medidas como el <b>F-score</b>, que exigen conocer la <b>especificidad</b> y la <b>sensibilidad o recuerdo</b> (<i>recall</i>); las diapositivas no las desarrollan. El F-score alcanza su <b>mejor valor en 1 y el peor en 0</b>.</li></ul>
+<div class="key"><b>Línea base ZeroR</b>: predice siempre la clase mayoritaria (fallecido). Su precisión es 549 / 891 = <b>61,62 %</b>, la cifra que aparece en el Experimenter. Un clasificador útil debe superarla de forma significativa; con un desequilibrio fuerte, una accuracy alta puede no significar nada.</div></div>
+</section>
+
+<section class="cat" id="sec6"><h2 class="cat-title">7. Otras métricas de la salida de WEKA (complemento)</h2>
+<div class="bloque"><h4>Para leer la salida del Explorer</h4>
+<div class="note">Las diapositivas solo desarrollan la tasa de precisión y nombran el F-score, la sensibilidad/recall y la especificidad («no los vamos a ver»). Este apartado es un <b>complemento</b> para interpretar lo que WEKA imprime en <b>Classifier output</b> (<i>Kappa statistic</i>, <i>Detailed Accuracy By Class</i>) y los campos que se pueden elegir en el Experimenter (<i>Kappa_statistic</i>, <i>Area_under_ROC</i>, <i>Root_mean_squared_error</i>…).</div>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Métrica (para una clase «positiva»)</th><th>Fórmula</th><th>Cómo interpretarla</th></tr>
+<tr><td><b>Accuracy</b> (Correctly Classified Instances)</td><td>(VP + VN) / total</td><td>% de aciertos global. Engañosa si las clases están desequilibradas</td></tr>
+<tr><td><b>Precision</b></td><td>VP / (VP + FP)</td><td>De lo que el modelo predice como positivo, ¿cuánto lo es de verdad?</td></tr>
+<tr><td><b>Recall</b> = sensibilidad = <b>TP Rate</b></td><td>VP / (VP + FN)</td><td>De los positivos reales, ¿cuántos detecta?</td></tr>
+<tr><td><b>Especificidad</b></td><td>VN / (VN + FP)</td><td>De los negativos reales, ¿cuántos reconoce? (FP Rate = 1 − especificidad)</td></tr>
+<tr><td><b>F-Measure</b> (F-score, F1)</td><td>2 · P · R / (P + R)</td><td>Media armónica de precision y recall; de 0 (peor) a 1 (mejor)</td></tr>
+<tr><td><b>Kappa</b></td><td>(p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>)</td><td>Acuerdo con la clase real <b>descontando el azar</b>: 1 = perfecto, 0 = como el azar, &lt; 0 = peor que el azar. ZeroR obtiene 0</td></tr>
+<tr><td><b>ROC Area</b> (AUC)</td><td>Área bajo la curva TP Rate frente a FP Rate</td><td>0,5 = azar; 1 = separa perfectamente las clases. Mide cómo ordena las instancias, sin depender de un umbral</td></tr>
+<tr><td><b>RMSE</b>, MAE</td><td>Errores sobre las probabilidades predichas</td><td>Cuanto <b>menor</b>, mejor (como en regresión)</td></tr></table></div></div>
+<div class="bloque"><h4>Ejemplo resuelto (cifras inventadas)</h4>
+<pre>=== Confusion Matrix ===
+  a  b   &lt;-- classified as
+ 40 10 |  a = 1   (real: 50 supervivientes)
+ 20 30 |  b = 0   (real: 50 fallecidos)
+
+Correctly Classified Instances   70   70 %
+Kappa statistic                   0.4
+
+         TP Rate  FP Rate  Precision  Recall  F-Measure  Class
+          0.800    0.400    0.667     0.800    0.727     1
+          0.600    0.200    0.750     0.600    0.667     0</pre>
+<ul><li>Clase 1: VP = 40, FN = 10, FP = 20, VN = 30. Accuracy = 70/100 = <b>70 %</b>; precision = 40/60 = <b>0,667</b>; recall = 40/50 = <b>0,8</b>; F = 2·0,667·0,8/1,467 ≈ <b>0,727</b>.</li>
+<li>Kappa: p<sub>o</sub> = 0,70; p<sub>e</sub> = 0,5·0,6 + 0,5·0,4 = 0,50 → κ = 0,20/0,50 = <b>0,4</b> (acuerdo moderado, claramente mejor que el azar).</li></ul></div>
+</section>
+
+<section class="cat" id="sec7"><h2 class="cat-title">8. Comparar algoritmos con el Experimenter (4.4)</h2>
+<div class="bloque"><h4>Explorer frente a Experimenter</h4>
+<p>En el <b>Explorer</b> se prueba un algoritmo sobre un conjunto cada vez. El <b>Experimenter</b> compara <b>varios algoritmos sobre varios conjuntos</b> a la vez, repitiendo la evaluación y aplicando un <b>contraste estadístico</b> para decir si las diferencias son significativas. Objetivo en el Titanic: estudiar la tasa de precisión y quedarse con el modelo de precisión más alta (diap. 161).</p></div>
+<div class="bloque"><h4>Configuración (Setup) (diap. 161–164)</h4>
+<ol><li>Botón <b>New</b>. <b>Experiment type</b>: dejar <b>Classification</b>.</li>
+<li><b>Datasets</b> → Add new… → los <b>7 archivos ARFF</b>.</li>
+<li><b>Algorithms</b> → Add new… → 5 algoritmos:
+<ul><li><b>rules.ZeroR</b>: regla cero, <b>algoritmo base de referencia</b>.</li><li><b>bayes.NaiveBayes</b>: Naïve Bayes.</li><li><b>trees.J48</b>: árbol de decisión, conocido como <b>C4.5</b>.</li><li><b>functions.Logistic</b>: regresión logística; pese al nombre, aquí resuelve una <b>clasificación</b>.</li><li><b>functions.SMO</b>: <b>Support Vector Machines</b>.</li></ul></li>
+<li>Lo ideal sería añadir redes neuronales (<b>functions.MultiLayerPerceptron</b>), pero la ejecución se enlentece demasiado; alternativa no vista: el paquete <b>WekaDeeplearning4j</b> con soporte CUDA (GPU).</li>
+<li><b>Run</b> → Start (unos 3-4 minutos).</li></ol>
+<div class="figure"><img src="img/sie-t5-2-experimenter-setup.jpg" alt="Pestaña Setup del WEKA Experiment Environment: Cross-validation con 10 pliegues, 10 repeticiones, siete archivos titanic y los algoritmos ZeroR, NaiveBayes, J48, Logistic y SMO" loading="lazy" style="width:100%;max-width:720px"><div class="figcaption">Figura 46 (diap. 164): tipo de experimento <b>Cross-validation</b> con <b>10 pliegues</b> y <b>10 repeticiones</b> (Iteration Control), resultados en un fichero ARFF.</div></div>
+<div class="note">Con 10 pliegues × 10 repeticiones, cada algoritmo se evalúa <b>100 veces</b> por conjunto: por eso las filas muestran «(100)» y el análisis dice «Got 3500 results» (7 conjuntos × 5 algoritmos × 100).</div></div>
+<div class="bloque"><h4>Análisis (Analyse) (diap. 163–166)</h4>
+<ol><li>Pestaña <b>Analyse</b> → botón <b>Experiment</b> para cargar los resultados.</li>
+<li><b>Comparison field</b>: dejar <b>Percent_correct</b> (tasa de precisión).</li>
+<li><b>Perform test</b>: comparación <b>por pares</b> de todos los algoritmos con el de la base (<b>Test base</b>, por defecto el primero: ZeroR).</li></ol>
+<pre>Tester:     weka.experiment.PairedCorrectedTTester -G 4,5,6 -D 1 -R 2 -S 0.05 ...
+Analysing:  Percent_correct
+Datasets:   7
+Resultsets: 5
+Confidence: 0.05 (two tailed)
+
+Dataset                   (1) rules.Ze | (2) bayes (3) trees (4) funct (5) funct
+'train-weka.filters.unsup(100)  61.62 |  77.91 v   81.11 v   77.93 v   79.26 v
+'train-weka.filters.unsup(100)  61.62 |  78.07 v   80.40 v   77.61 v   79.29 v
+'train-weka.filters.unsup(100)  61.62 |  76.41 v   80.32 v   77.42 v   79.31 v
+'train_cabin_temp-weka.fi(100)  61.62 |  77.72 v   81.73 v   79.98 v   78.05 v
+'train-weka.filters.unsup(100)  59.38 |  78.59 v   78.73 v   76.52 v   78.39 v
+'train-weka.filters.unsup(100)  61.62 |  76.18 v   82.91 v   78.24 v   79.26 v
+'train_cabin_temp-weka.fi(100)  61.62 |  75.97 v   81.33 v   80.67 v   80.37 v
+                              (v/ /*) |  (7/0/0)   (7/0/0)   (7/0/0)   (7/0/0)
+
+(1) rules.ZeroR  (2) bayes.NaiveBayes  (3) trees.J48 '-C 0.25 -M 2'
+(4) functions.Logistic  (5) functions.SMO</pre>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Elemento de la salida</th><th>Significado</th></tr>
+<tr><td><b>PairedCorrectedTTester</b> («Paired T-Tester (corrected)» en Testing with)</td><td>Prueba <b>t pareada corregida</b>: compara, conjunto a conjunto, cada algoritmo con la base usando los resultados de las mismas particiones. Es «corregida» porque en la validación cruzada repetida los conjuntos de entrenamiento se solapan, y una t normal exageraría la significación</td></tr>
+<tr><td><b>Confidence: 0.05 (two tailed)</b> (Significance 0.05)</td><td>Nivel de significación <b>α = 0,05</b>, contraste bilateral: detecta diferencias en ambos sentidos</td></tr>
+<tr><td>Columna a la izquierda de «|»</td><td>El <b>Test base</b>, el algoritmo de referencia</td></tr>
+<tr><td>«(100)» en cada fila</td><td>Número de resultados por celda (10 pliegues × 10 repeticiones); cada cifra es la <b>media</b></td></tr>
+<tr><td><b>v</b></td><td>Valor <b>significativamente mayor</b> que el de la base</td></tr>
+<tr><td><b>*</b></td><td>Valor <b>significativamente menor</b> que el de la base</td></tr>
+<tr><td>Sin marca</td><td>Diferencia <b>no significativa</b> (α = 0,05), aunque la cifra sea distinta</td></tr>
+<tr><td><b>(v/ /*)</b> = (a/b/c)</td><td>En cuántos conjuntos el algoritmo es significativamente mayor / igual / menor que la base</td></tr></table></div>
+<div class="warn"><b>Ojo con el sentido de «v» y «*».</b> En WEKA, <b>v = significativamente MAYOR</b> que la base y <b>* = significativamente MENOR</b>. Que eso sea «mejor» o «peor» depende de la métrica: con <b>Percent_correct, Kappa o AUC</b> (más es mejor), <b>v = mejor</b> y <b>* = peor</b>; con <b>métricas de error</b> (<b>RMSE</b>, MAE), <b>* = mejor</b> (menos error) y <b>v = peor</b>. La frase simplificada «v = mejor, * = peor» que aparece en la parte de regresión (diap. 55) solo vale para métricas en las que más es mejor; su propia captura con Root_mean_squared_error (diap. 58) marca con * a todos los algoritmos que tienen <b>menos error</b> que ZeroR, con resumen (0/0/4).</div>
+<p><b>Conclusiones con ZeroR como base</b> (diap. 165): (1) todos los algoritmos rinden <b>mejor que la regla cero</b> (α = 0,05; todos (7/0/0)); (2) no hay gran diferencia de precisión según la <b>vista</b>; (3) la vista con mayor precisión <b>varía según el algoritmo</b>; (4) aparentemente <b>J48 obtiene el mejor resultado</b> considerando todas las vistas.</p></div>
+<div class="bloque"><h4>Cambiar la base a J48 (diap. 165–168)</h4>
+<p>Test base → <b>Select</b> → <b>trees.J48</b> como nueva referencia (parece el mejor) → <b>Perform test</b> otra vez.</p>
+<div class="figure"><img src="img/sie-t5-2-experimenter-analyze.jpg" alt="Pestaña Analyse del Experimenter con Paired T-Tester corrected, Percent_correct, significancia 0,05 y J48 como base: ZeroR con asterisco en las siete vistas" loading="lazy" style="width:100%;max-width:720px"><div class="figcaption">Figura 48 (diap. 168): con J48 como base, «*» marca los algoritmos con precisión significativamente <b>menor</b> que J48.</div></div>
+<pre>Dataset                   (3) trees.J4 | (1) rules (2) bayes (4) funct (5) funct
+base                            81.11 |  61.62 *  77.91 *  77.93 *  79.26
+age-groups                      80.40 |  61.62 *  78.07    77.61    79.29
+alone                           80.32 |  61.62 *  76.41 *  77.42 *  79.31
+sep-cabin                       81.73 |  61.62 *  77.72 *  79.98    78.05 *
+missing-listwise                78.73 |  59.38 *  78.59    76.52    78.39
+missing-mean-imputation         82.91 |  61.62 *  76.18 *  78.24 *  79.26 *
+missing-irmi                    81.33 |  61.62 *  75.97 *  80.67    80.37
+                              (v/ /*) |  (0/0/7)  (0/2/5)  (0/4/3)  (0/5/2)</pre>
+<div class="note">Nombres de las filas sustituidos por la vista según el orden de carga de la Figura 46. ZeroR obtiene 59,38 % en la vista listwise porque allí quedan 714 instancias con otra proporción de fallecidos.</div>
+<ul><li>J48 tiene precisión <b>significativamente más alta</b> que Naïve Bayes (0/2/5) y que la regresión logística (0/4/3) en la <b>mayoría de las vistas</b> (α = 0,05).</li>
+<li>Con <b>SMO</b> no está tan claro (0/5/2): J48 es significativamente mejor solo en la vista de <b>Cabin separado</b> y en la de <b>imputación con la media</b>; en el resto la diferencia <b>no es significativa</b>.</li>
+<li>Por tanto, en la fase siguiente se <b>ajustan J48 y SMO</b>.</li></ul></div>
+<div class="bloque"><h4>Práctica tipo examen: tabla con RMSE (cifras inventadas)</h4>
+<pre>Tester:     weka.experiment.PairedCorrectedTTester ...
+Analysing:  Root_mean_squared_error
+Confidence: 0.05 (two tailed)
+
+Dataset            (1) rules.Ze | (2) funct.Log (3) funct.SMO (4) bayes.NB (5) trees.J48
+Basic                   0.48    |   0.37 *        0.44 *        0.41 *       0.38 *
+Normalize               0.48    |   0.37 *        0.44 *        0.41 *       0.38 *
+Standarize              0.48    |   0.37 *        0.44 *        0.41 *       0.38 *
+AttributeSelection      0.48    |   0.39 *        0.45          0.40 *       0.36 *
+                        (v/ /*) |  (0/0/4)       (0/1/3)       (0/0/4)      (0/0/4)</pre>
+<ul><li>Se analiza el <b>RMSE</b>: <b>menos es mejor</b>. Los «*» indican RMSE <b>significativamente menor</b> que ZeroR → esos algoritmos son <b>mejores</b> que la base. Un «v» indicaría un error significativamente mayor (peor).</li>
+<li>SMO en AttributeSelection (0,45 sin marca): su error es menor que 0,48 pero la diferencia <b>no es significativa</b>; resumen (0/1/3).</li>
+<li>Para saber qué algoritmo es el mejor no basta con que todos batan a ZeroR: se elige el de menor error (aquí Logistic o J48 según la vista) y se pone como <b>Test base</b> para ver si su ventaja sobre los demás es significativa.</li></ul></div>
+</section>
+
+<section class="cat" id="sec8"><h2 class="cat-title">9. Ajuste de algoritmos, algoritmos conjuntos y modelo final (4.5–4.7)</h2>
+<div class="bloque"><h4>Qué se hace después de comparar</h4>
+<div class="figure"><svg viewBox="0 0 640 70" role="img" aria-label="Comparar con ZeroR, nueva base J48, ajustar J48 y SMO, probar conjuntos, desviación típica y modelo final"><title>Comparar con ZeroR, nueva base J48, ajustar J48 y SMO, probar conjuntos, desviación típica y modelo final</title><defs><marker id="t52ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs><rect class="box" x="8" y="10" width="92" height="50" rx="8"/><text x="54.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Comparar</text><text x="54.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">vs ZeroR</text><path class="arrow" d="M101 35.0 H112" marker-end="url(#t52ah6)"/><rect class="box" x="113" y="10" width="92" height="50" rx="8"/><text x="159.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Nueva base:</text><text x="159.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">J48</text><path class="arrow" d="M206 35.0 H217" marker-end="url(#t52ah6)"/><rect class="box" x="218" y="10" width="92" height="50" rx="8"/><text x="264.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Ajustar</text><text x="264.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">J48 y SMO</text><path class="arrow" d="M311 35.0 H322" marker-end="url(#t52ah6)"/><rect class="box" x="323" y="10" width="92" height="50" rx="8"/><text x="369.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Probar</text><text x="369.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">conjuntos</text><path class="arrow" d="M416 35.0 H427" marker-end="url(#t52ah6)"/><rect class="box" x="428" y="10" width="92" height="50" rx="8"/><text x="474.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Desviación</text><text x="474.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">típica (±2σ)</text><path class="arrow" d="M521 35.0 H532" marker-end="url(#t52ah6)"/><rect class="box-accent" x="533" y="10" width="92" height="50" rx="8"/><text x="579.0" y="32.0" text-anchor="middle" style="font-size:11px;font-weight:600">Modelo final</text><text x="579.0" y="46.0" text-anchor="middle" style="font-size:11px;font-weight:600">(.model)</text></svg></div>
+<div class="key">Tras la primera comparación: (1) se elige el <b>aparente mejor (J48)</b> como nueva <b>Test base</b> y se repite el test; (2) se <b>ajustan los parámetros</b> de los candidatos (<b>J48 y SMO</b>) sobre la vista <code>titanic-missing-mean-imputation.arff</code>; (3) se prueba si <b>algoritmos conjuntos</b> superan al mejor; (4) se calcula la <b>desviación típica</b> para acotar la precisión esperada; (5) se crea el <b>modelo final</b> entrenado con todos los datos de entrenamiento, se <b>guarda</b> (<code>titanic-j48-default-params.model</code>) y se generan y guardan sus <b>predicciones</b>.</div></div>
+<div class="bloque"><h4>El árbol de decisión J48 (C4.5) (diap. 169–173)</h4>
+<ul><li>J48 es la implementación de <b>C4.5</b> (Quinlan, 1993). Estrategia <b>top-down</b>, divide y vencerás recursivo: elige un atributo como <b>nodo raíz</b>, separa las instancias en subconjuntos, uno por <b>rama</b> (por categorías si es nominal o por valores de corte si es numérico), repite en cada rama con las instancias que llegan a ella y <b>termina cuando todas las instancias son de la misma clase</b>.</li>
+<li>Ver el árbol: Explorer → Classify → trees.J48 → Start → clic derecho en la <b>Result list</b> → <b>Visualize tree</b> → <b>Fit to Screen</b>. Ejemplo de <b>hoja</b>: <b>97 pasajeros</b> llegan a ella, <b>94 bien clasificados y 3 no</b>.</li>
+<li>Buen atributo raíz: el que produce una <b>separación pura</b> (cada rama con instancias de una sola clase). Criterio más popular: la <b>entropía</b> de la teoría de la información de <b>Claude Shannon</b> (entre criterios no suele haber mucha diferencia).</li>
+<li><b>Ventaja</b>: el árbol es <b>fácil de entender</b>. <b>Inconveniente</b>: proclive al <b>sobreajuste</b> (<i>overfitting</i>): aprende tan bien el entrenamiento que generaliza mal; demasiadas ramas reflejan anomalías, ruido o valores atípicos.</li>
+<li><b>Poda</b> (<i>pruning</i>): <b>disminuye la precisión con los datos de entrenamiento</b> pero la <b>mejora con los de evaluación</b>. Útil contra el sobreajuste.</li></ul>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Parámetro de J48</th><th>Efecto</th></tr>
+<tr><td><b>minNumObj</b> (-M, por defecto 2)</td><td><b>Aumentarlo</b> (mínimo de instancias por hoja) impide seguir creando nodos si el último es demasiado pequeño</td></tr>
+<tr><td><b>confidenceFactor</b> (-C, por defecto 0,25)</td><td><b>Disminuirlo</b> poda más: con el árbol construido, sube desde las hojas aplicando un test estadístico para decidir si poda (poda posterior)</td></tr>
+<tr><td><b>subtreeRaising</b> (por defecto True)</td><td>Elimina algún nodo interior subiendo el subárbol un nivel. Inconveniente: más complejidad y ejecución más lenta</td></tr>
+<tr><td><b>unpruned</b> (-U, por defecto False)</td><td>True = árbol <b>sin poda</b>. Por defecto WEKA <b>poda</b></td></tr></table></div></div>
+<div class="bloque"><h4>Ajuste de J48 (diap. 174–178)</h4>
+<pre>Dataset (titanic-missing-mean-imputation)  Percent_correct, base = (2) J48 por defecto
+(2) -C 0.25 -M 2 (por defecto)   82.91 |
+(1) -U -M 2 (sin poda)           81.89
+(3) -C 0.25 -M 3                 82.16
+(4) -C 0.25 -M 5                 81.53
+(5) -C 0.15 -M 2                 82.45
+(6) -C 0.05 -M 2                 81.84
+                                 todas (0/1/0): ninguna diferencia significativa</pre>
+<ul><li>Tanto con el modelo sin poda como base (Figura 51) como con el modelo por defecto (Figura 52), la <b>configuración por defecto</b> parece la mejor, pero la diferencia <b>no es significativa</b> (α = 0,05).</li>
+<li>Conclusión: <b>no se mejora</b> ajustando la poda; la poda es complicada y <b>no es recomendable alterar los valores por defecto</b>. Lo correcto habría sido estudiar antes las <b>curvas de aprendizaje</b> para ver si existía sobreajuste.</li></ul></div>
+<div class="bloque"><h4>Ajuste de SMO: función kernel (diap. 179–183)</h4>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Kernel de functions.SMO</th><th>Percent_correct</th><th>Frente a PolyKernel E = 1 (base)</th></tr>
+<tr><td>PolyKernel, exponente 1</td><td>79,26</td><td>Base</td></tr>
+<tr><td>PolyKernel, exponente 2</td><td>82,02</td><td><b>v</b> (significativamente mayor)</td></tr>
+<tr><td>PolyKernel, exponente 3</td><td>81,44</td><td>No significativa</td></tr>
+<tr><td>NormalizedPolyKernel</td><td>80,63</td><td>No significativa</td></tr>
+<tr><td><b>Puk</b> (Pearson VII, kernel universal)</td><td><b>82,32</b></td><td><b>v</b> (significativamente mayor)</td></tr>
+<tr><td>RBFKernel</td><td>78,68</td><td>No significativa</td></tr></table></div>
+<ul><li>El experimento tarda unos <b>7 minutos</b>. <b>Puk</b> y <b>PolyKernel de exponente 2</b> superan el <b>82 %</b>, con diferencia significativa frente a la PolyKernel de exponente 1.</li>
+<li>Tomando <b>Puk</b> como base, es la mejor (<b>82,32 %</b>) pero la diferencia <b>no es significativa</b> frente a PolyKernel de exponente 2 y 3. (La captura de la diap. 183 repite por error la de la 182.)</li>
+<li>De momento el mejor sigue siendo <b>J48 con parámetros por defecto</b>.</li></ul></div>
+<div class="bloque"><h4>Algoritmos conjuntos (4.6, diap. 184–189)</h4>
+<p>Se comparan J48 (por defecto) y SMO (Puk) con <b>RandomForest</b>, <b>AdaBoostM1</b> y <b>StackingC</b> (más eficiente que Stacking; se instala con GUI Chooser → Tools → <b>Package manager</b>). Unos 1 minuto.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>Algoritmo</th><th>Percent_correct</th><th>Frente a J48 (base)</th></tr>
+<tr><td><b>trees.J48</b> (base)</td><td><b>82,91</b></td><td>—</td></tr>
+<tr><td>functions.SMO (Puk)</td><td>82,32</td><td>Ligeramente peor, <b>no significativo</b></td></tr>
+<tr><td>trees.RandomForest</td><td>80,99</td><td>Ligeramente peor, <b>no significativo</b></td></tr>
+<tr><td>meta.AdaBoostM1</td><td>78,78 *</td><td>Ligeramente peor, <b>significativo</b></td></tr>
+<tr><td>meta.StackingC</td><td>61,62 *</td><td>Claramente peor, <b>significativo</b></td></tr></table></div>
+<p>Los conjuntos <b>no superan a J48</b>. Otro argumento para elegir J48 frente a SMO y RandomForest: es <b>el más simple de los tres</b>.</p>
+<p><b>Desviación típica</b>: Analyse → marcar <b>Show std. deviations</b> → Displayed Columns → <b>trees.J48</b> → Perform test.</p>
+<pre>Dataset                         (1) trees.J48 '-C 0.25 -M 2'
+'train-weka.filters.unsup(100)   82.91(3.49)</pre>
+<div class="key">Se espera que J48 prediga la supervivencia de nuevos pasajeros con <b>82,91 % ± (2 × 3,49)</b>: la precisión se moverá normalmente entre <b>75,93 % y 89,89 %</b>.</div></div>
+<div class="bloque"><h4>Presentación del resultado final (4.7, diap. 190–191)</h4>
+<ul><li>Crear la <b>versión final del modelo entrenado con todos los datos de entrenamiento</b> y <b>guardarlo</b> en <code>titanic-j48-default-params.model</code> (como en regresión).</li>
+<li><b>Generar y guardar las predicciones</b> del modelo para cada instancia.</li>
+<li>En ML <b>no existe el algoritmo definitivo</b> (teorema <b>«there is no free lunch»</b>): es una <b>ciencia experimental</b>; hay que probar algoritmos y afinar parámetros.</li>
+<li>El objetivo era aprender herramientas básicas de análisis predictivo, no ganar en Kaggle; para profundizar: <b>notebooks de Kaggle</b> y notas de los excampeones.</li></ul></div>
+</section>
+
+<section class="cat" id="sec9"><h2 class="cat-title">10. Bibliografía y recursos (5)</h2>
+<div class="bloque"><h4>Referencias</h4>
+<ul><li>Han, J., Pei, J. y Kamber, M. (2011). <i>Data mining: concepts and techniques</i>. Elsevier.</li>
+<li>Witten, I. H., Frank, E., Hall, M. A. y Pal, C. J. (2016). <i>Data Mining: Practical machine learning tools and techniques</i>. Morgan Kaufmann (fuente de las figuras de hold-out y validación cruzada; págs. 62, 94, 100, 212, 223 y 276 para valores perdidos).</li>
+<li>Recursos: Brownlee, J. (2019). <i>Machine Learning Mastery</i>; Witten, I. H. (2013). <i>Data Mining with Weka</i>, MOOC de la Universidad de Waikato (FutureLearn).</li></ul></div>
+</section>
+
+<footer class="page-foot"><div class="next"><a class="btn primary" href="sie-tema-5-2.html">Hacer el test del tema</a></div>Basado en las diapositivas «SIE · Tema 5 · Minería de datos» (parte de clasificación).</footer>
+</main>
+</body>
+</html>
