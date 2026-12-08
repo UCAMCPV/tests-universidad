@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen ADM Clase 4 · Navegación, MapKit y librerías SPM</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="ADM · Clase 4 · Resumen">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Aplicaciones para Dispositivos Móviles · iOS con Swift y SwiftUI · Clase 4</span>
+  <h1>Resumen: navegación, MapKit y librerías SPM</h1>
+  <p class="lead">NavigationStack, navigationDestination(for:) y NavigationPath; mapas con Map, MapCameraPosition, Marker y Annotation; dependencias con Swift Package Manager (Kingfisher, Lottie), enlaces web con Link y SFSafariViewController; gestos y transiciones (swipeActions, contextMenu, zoom, MagnifyGesture); taller de UrbanExplorer y Entregable 2.</p>
+  <div class="actions-row"><a class="btn primary" href="adm-swift-4.html">Hacer el test (118 preguntas)</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc">
+  <a href="#sec0">1. Navegación</a>
+  <a href="#sec1">2. MapKit</a>
+  <a href="#sec2">3. SPM</a>
+  <a href="#sec3">4. Kingfisher, Lottie y enlaces</a>
+  <a href="#sec4">5. Gestos y transiciones</a>
+  <a href="#sec5">6. Taller UrbanExplorer</a>
+  <a href="#sec6">7. Autoevaluación</a>
+  <a href="#sec7">8. Entregables y glosario</a>
+</nav>
+
+<section class="cat" id="sec0">
+  <h2 class="cat-title">1. Navegación moderna (bloque 1 · 40 min)</h2>
+  <div class="bloque">
+    <h4>Objetivos y agenda de la sesión</h4>
+    <p>Al terminar la clase sabrás: navegar por tipos de datos con <code>NavigationStack</code>, <code>navigationDestination(for:)</code> y <code>NavigationPath</code>; mostrar mapas con MapKit (posición de cámara, <code>Marker</code> y <code>Annotation</code> personalizadas); añadir dependencias con <b>Swift Package Manager en Xcode 16</b>; cargar imágenes remotas con caché usando <b>Kingfisher</b> (<code>KFImage</code>); mostrar animaciones vectoriales con <b>Lottie</b> (<code>LottieView</code>); y añadir gestos y transiciones animadas a la lista y al detalle.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Bloque</th><th>Duración</th><th>Contenido</th></tr>
+      <tr><td>1 · Navegación</td><td>40 min</td><td>NavigationStack, navegación por valor, rutas programáticas con NavigationPath</td></tr>
+      <tr><td>2 · MapKit</td><td>35 min</td><td>Map, MapCameraPosition, Marker, Annotation, selección de lugares</td></tr>
+      <tr><td>3 · SPM</td><td>40 min</td><td>Swift Package Manager, Kingfisher, Lottie, Link y SFSafariViewController</td></tr>
+      <tr><td>4 · Gestos</td><td>30 min</td><td>swipeActions, contextMenu, transición zoom, MagnifyGesture y animaciones</td></tr>
+      <tr><td>5 · Práctica</td><td>35 min</td><td>Live coding de UrbanExplorer, prompts de IA y autoevaluación</td></tr>
+    </table></div>
+    <div class="key"><b>Idea del bloque:</b> «la navegación se describe con <b>datos</b>: qué <b>valor</b> se muestra, no qué vista se crea».</div>
+  </div>
+
+  <div class="bloque">
+    <h4>De NavigationView a NavigationStack</h4>
+    <ul>
+      <li><code>NavigationView</code> está <b>obsoleto desde iOS 16</b>: usa <code>NavigationStack</code>.</li>
+      <li>Separa el <b>contenedor</b> de navegación del <b>destino</b> de los datos.</li>
+      <li>La pila es una <b>lista de valores</b> (<code>Hashable</code>): <b>push = añadir</b> un valor, <b>pop = quitar</b>.</li>
+    </ul>
+    <div class="figure"><svg viewBox="0 0 640 250" role="img" aria-label="Pila de navegación: raíz con SpotListView, push de un Spot, push de una foto y vuelta a la raíz vaciando la ruta"><title>Funcionamiento de la pila de navegación en SwiftUI</title><defs><marker id="adms4ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <text x="80" y="18" text-anchor="middle" style="font-size:13px;font-weight:700">Raíz</text><text x="80" y="34" text-anchor="middle" class="small" style="font-size:10px">path = [ ]</text>
+      <text x="240" y="18" text-anchor="middle" style="font-size:13px;font-weight:700">Push</text><text x="240" y="34" text-anchor="middle" class="small" style="font-size:10px">path.append(spot)</text>
+      <text x="400" y="18" text-anchor="middle" style="font-size:13px;font-weight:700">Push</text><text x="400" y="34" text-anchor="middle" class="small" style="font-size:10px">path.append(foto)</text>
+      <text x="560" y="18" text-anchor="middle" style="font-size:13px;font-weight:700">Pop to root</text><text x="560" y="34" text-anchor="middle" class="small" style="font-size:10px">path = NavigationPath()</text>
+      <rect class="frame" x="8" y="44" width="144" height="196" rx="10"/><rect class="frame" x="168" y="44" width="144" height="196" rx="10"/><rect class="frame" x="328" y="44" width="144" height="196" rx="10"/><rect class="frame" x="488" y="44" width="144" height="196" rx="10"/>
+      <rect class="box-accent" x="16" y="200" width="128" height="30" rx="6"/><text x="80" y="219" text-anchor="middle" style="font-size:12px;font-weight:600">SpotListView</text>
+      <rect class="box" x="176" y="200" width="128" height="30" rx="6"/><text x="240" y="219" text-anchor="middle" style="font-size:12px">SpotListView</text>
+      <rect class="box-accent" x="176" y="166" width="128" height="30" rx="6"/><text x="240" y="185" text-anchor="middle" style="font-size:12px;font-weight:600">SpotDetailView</text>
+      <rect class="box" x="336" y="200" width="128" height="30" rx="6"/><text x="400" y="219" text-anchor="middle" style="font-size:12px">SpotListView</text>
+      <rect class="box" x="336" y="166" width="128" height="30" rx="6"/><text x="400" y="185" text-anchor="middle" style="font-size:12px">SpotDetailView</text>
+      <rect class="box-accent" x="336" y="132" width="128" height="30" rx="6"/><text x="400" y="151" text-anchor="middle" style="font-size:12px;font-weight:600">GaleriaView</text>
+      <rect class="box-accent" x="496" y="200" width="128" height="30" rx="6"/><text x="560" y="219" text-anchor="middle" style="font-size:12px;font-weight:600">SpotListView</text><text x="560" y="190" text-anchor="middle" class="small" style="font-size:10px">pila vacía</text>
+      <path class="arrow" d="M154 140 H166" marker-end="url(#adms4ah1)"/><path class="arrow" d="M314 140 H326" marker-end="url(#adms4ah1)"/><path class="arrow" d="M474 140 H486" marker-end="url(#adms4ah1)"/>
+    </svg></div>
+    <p class="figcaption">Funcionamiento de la pila (adaptado de la Imagen 1: <i>Mastering SwiftUI</i>, S. Ng, 2024). La vista de arriba de la pila es la que se ve.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Navegación basada en datos: <code>navigationDestination(for:)</code></h4>
+    <ul>
+      <li>Vincula un <b>tipo <code>Hashable</code></b> con su vista de destino; <code>NavigationLink(value:)</code> <b>solo envía el valor</b>.</li>
+      <li>La vista de destino se crea <b>solo al navegar</b> (<b>carga diferida</b>), no al dibujar la lista.</li>
+      <li>«Un tipo de dato, una vista de destino».</li>
+    </ul>
+<pre><code>NavigationStack {
+    List(viewModel.spotsFiltrados) { spot in
+        NavigationLink(value: spot) {
+            SpotRowView(spot: spot)
+        }
+    }
+    .navigationDestination(for: Spot.self) { spotSeleccionado in
+        SpotDetailView(spot: spotSeleccionado, viewModel: viewModel)
+    }
+    .navigationTitle("Lugares")
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th></th><th><code>NavigationLink(destination:)</code> (estilo antiguo)</th><th><code>NavigationLink(value:)</code> + <code>navigationDestination(for:)</code></th></tr>
+      <tr><td>Qué recibe el enlace</td><td>La vista destino ya construida</td><td>Solo un <b>valor</b> <code>Hashable</code> (p. ej. un <code>Spot</code>)</td></tr>
+      <tr><td>Cuándo se crea el destino</td><td>Al dibujar cada fila</td><td><b>Solo al navegar</b> (carga diferida)</td></tr>
+      <tr><td>Control desde código</td><td>Difícil</td><td>La pila son valores: se puede manipular (<code>NavigationPath</code>)</td></tr>
+    </table></div>
+    <div class="key"><b>Requisito:</b> el modelo debe conformar <b><code>Hashable</code></b> (que incluye <code>Equatable</code>) para identificar cada valor de la pila. En el Entregable 2 se pide explícitamente que <code>Spot</code> sea <code>Hashable</code>.</div>
+    <div class="warn"><b>Errores típicos:</b> usar <code>NavigationView</code> (obsoleto); poner <code>NavigationLink(value:)</code> sin un <code>navigationDestination(for:)</code> del mismo tipo (el enlace no lleva a ninguna parte); un modelo que no es <code>Hashable</code> (no compila con <code>navigationDestination(for: Spot.self)</code>).</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Navegación programática: <code>NavigationPath</code></h4>
+    <ul>
+      <li><code>NavigationPath</code> guarda valores de <b>distintos tipos</b> (es una pila con tipos borrados); <code>NavigationStack(path:)</code> la vincula.</li>
+      <li><b>Pop to root:</b> asignar una ruta vacía. <b>Deep link:</b> añadir varios valores seguidos.</li>
+      <li>El <code>Router</code> es <code>@MainActor @Observable</code> y se inyecta con <code>.environment(router)</code>: accesible en toda la pila.</li>
+    </ul>
+<pre><code>@MainActor @Observable
+final class Router {
+    var ruta = NavigationPath()
+
+    func mostrar(_ spot: Spot) { ruta.append(spot) }
+    func volverAlInicio() { ruta = NavigationPath() }      // vacía la pila
+}
+
+struct RaizView: View {
+    @State private var router = Router()
+
+    var body: some View {
+        NavigationStack(path: $router.ruta) {
+            SpotListView()
+                .navigationDestination(for: Spot.self) { SpotDetailView(spot: $0) }
+        }
+        .environment(router)                               // accesible en toda la pila
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Operación</th><th>Código</th></tr>
+      <tr><td>Push (mostrar un lugar)</td><td><code>ruta.append(spot)</code></td></tr>
+      <tr><td>Pop to root</td><td><code>ruta = NavigationPath()</code> o <code>ruta.removeLast(ruta.count)</code></td></tr>
+      <tr><td>Deep link</td><td>Varios <code>append</code> seguidos (p. ej. lugar y después su foto)</td></tr>
+      <tr><td>Vincular la ruta</td><td><code>NavigationStack(path: $router.ruta)</code> (binding con <code>$</code>)</td></tr>
+    </table></div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> una vista hija recupera el router con <code>@Environment(Router.self) private var router</code> y llama a <code>router.mostrar(spot)</code>. Para volver solo una pantalla atrás se usa <code>ruta.removeLast()</code>. Si la pila es homogénea (un solo tipo) también vale un array, p. ej. <code>[Spot]</code>, en lugar de <code>NavigationPath</code>.</div>
+    <div class="note"><b>Detalle de las diapositivas:</b> en este ejemplo <code>SpotDetailView(spot: $0)</code> recibe solo el lugar, mientras que en la diapositiva anterior y en la solución de referencia recibe también <code>viewModel:</code>. Son fragmentos ilustrativos; en tu proyecto usa una sola firma.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec1">
+  <h2 class="cat-title">2. Mapas con MapKit (bloque 2 · 35 min)</h2>
+  <div class="bloque">
+    <h4>Map y MapCameraPosition</h4>
+    <p>Del par <code>latitude</code>/<code>longitude</code> del JSON a un mapa interactivo con marcas propias.</p>
+    <ul>
+      <li><code>Map</code> muestra un mapa interactivo de <b>Apple Maps</b>; la <b>cámara</b> se controla con <code>MapCameraPosition</code>.</li>
+      <li>Las posiciones usan <code>CLLocationCoordinate2D</code> (<code>latitude</code>, <code>longitude</code>).</li>
+      <li>Hay que hacer <code>import MapKit</code>.</li>
+    </ul>
+<pre><code>import MapKit
+
+struct MapaSimpleView: View {
+    @State private var posicion = MapCameraPosition.region(
+        MKCoordinateRegion(
+            center: .init(latitude: 37.98, longitude: -1.13),
+            latitudinalMeters: 2_000,
+            longitudinalMeters: 2_000))
+
+    var body: some View {
+        Map(position: $posicion)
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Forma</th><th>Cuándo usarla</th></tr>
+      <tr><td><code>@State private var posicion = MapCameraPosition.region(...)</code> + <code>Map(position: $posicion)</code></td><td>La cámara se mueve <b>desde código</b> (binding)</td></tr>
+      <tr><td><code>Map(initialPosition: .region(...))</code></td><td>Solo fija la posición <b>inicial</b>; no se mueve desde código (mapa del detalle)</td></tr>
+    </table></div>
+    <div class="key"><code>MKCoordinateRegion(center:latitudinalMeters:longitudinalMeters:)</code> define el centro y el encuadre en metros (2 000 m en el ejemplo; 800 m en el mapa del detalle). <code>2_000</code> es un literal con separador: vale 2000.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Marker frente a Annotation</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th></th><th><code>Marker</code></th><th><code>Annotation</code></th></tr>
+      <tr><td>Qué es</td><td><b>Globo nativo</b> (chincheta del sistema) con título</td><td>Coloca <b>cualquier vista SwiftUI</b> sobre la coordenada (imagen, tarjeta, botón)</td></tr>
+      <tr><td>Personalización</td><td>Color con <code>.tint</code> e icono de SF Symbols (<code>systemImage:</code>)</td><td>Total: el cierre <code>{ … }</code> devuelve la vista</td></tr>
+      <tr><td>Firma usada</td><td><code>Marker("Título", systemImage: "…", coordinate: …)</code></td><td><code>Annotation("Título", coordinate: …) { vista }</code></td></tr>
+    </table></div>
+<pre><code>Map {
+    // Marca estándar del sistema
+    Marker("Catedral de Murcia", systemImage: "building.columns",
+           coordinate: CLLocationCoordinate2D(latitude: 37.9838, longitude: -1.1283))
+        .tint(.red)
+
+    // Anotación con vista personalizada
+    Annotation("Floridablanca", coordinate: spot.coordenada) {
+        Image(systemName: "star.circle.fill")
+            .font(.title)
+            .foregroundStyle(.orange)
+            .background(Circle().fill(.white))
+    }
+}</code></pre>
+    <div class="figure"><img src="img/adms4-mapa.jpg" alt="Maqueta del mapa de UrbanExplorer con un Marker rojo en la Catedral, una Annotation amarilla y un Marker verde en Floridablanca" loading="lazy" style="width:100%;max-width:260px"></div>
+    <p class="figcaption">Imagen 2 · Mapa de UrbanExplorer con Marker y Annotation (maqueta de las diapositivas).</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Mapa con todos los lugares y selección</h4>
+    <ul>
+      <li><code>ForEach</code> funciona <b>dentro de <code>Map</code></b>; <code>.tag(spot.id)</code> hace cada marca <b>seleccionable</b>.</li>
+      <li><code>Map(selection: $seleccion)</code> enlaza la marca seleccionada con un <code>@State</code> del tipo del tag (<code>Spot.ID?</code>, opcional porque puede no haber selección).</li>
+      <li><code>.mapControls</code> añade brújula y escala; para la <b>ubicación del usuario</b> hace falta <b>permiso en Info.plist</b>.</li>
+    </ul>
+<pre><code>struct MapaLugaresView: View {
+    let spots: [Spot]
+    @State private var seleccion: Spot.ID?
+
+    var body: some View {
+        Map(selection: $seleccion) {
+            ForEach(spots) { spot in
+                Marker(spot.title, coordinate: spot.coordenada)
+                    .tag(spot.id)
+            }
+        }
+        .mapControls { MapCompass() }
+        .safeAreaInset(edge: .bottom) {
+            if let spot = spots.first(where: { $0.id == seleccion }) {
+                Text(spot.title).font(.headline).padding().background(.thinMaterial)
+            }
+        }
+    }
+}</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> el ejemplo solo incluye <code>MapCompass()</code> (brújula); la escala se añade con <code>MapScaleView()</code> y el botón de ubicación con <code>MapUserLocationButton()</code> dentro del mismo <code>.mapControls { }</code>. La clave de Info.plist para pedir la ubicación mientras se usa la app es <code>NSLocationWhenInUseUsageDescription</code>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec2">
+  <h2 class="cat-title">3. Dependencias con SPM (bloque 3 · 40 min)</h2>
+  <div class="bloque">
+    <h4>Gestores de dependencias en iOS: ¿por qué SPM?</h4>
+    <p>Reutilizar librerías probadas <b>sin salir de Xcode</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Gestor</th><th>Instalación</th><th>Integración con el proyecto</th><th>Situación actual</th></tr>
+      <tr><td><b>CocoaPods</b></td><td>Herramienta <b>Ruby</b> externa</td><td>Genera un <code>.xcworkspace</code> y un <code>Podfile</code></td><td>Repositorio central (trunk) en <b>solo lectura</b> a partir de <b>diciembre de 2026</b></td></tr>
+      <tr><td><b>Carthage</b></td><td>Herramienta externa</td><td>Compila frameworks que se <b>enlazan a mano</b></td><td>Uso residual</td></tr>
+      <tr><td><b>SPM</b></td><td><b>Integrado</b> en Xcode y Swift</td><td>Paquetes Git declarados en el propio <code>.xcodeproj</code></td><td><b>Estándar recomendado por Apple</b></td></tr>
+    </table></div>
+    <div class="key"><b>¿Por qué SPM es preferible a CocoaPods?</b> Está integrado en Xcode y Swift, no requiere Ruby ni un <code>.xcworkspace</code>, y fija versiones en <code>Package.resolved</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Instalar un paquete SPM en Xcode 16: cuatro pasos, sin terminal</h4>
+    <div class="figure"><svg viewBox="0 0 640 92" role="img" aria-label="Cuatro pasos: abrir el diálogo, pegar la URL, elegir la regla de versión y marcar el target e importar"><title>Flujo de instalación de paquetes con SPM en Xcode 16</title><defs><marker id="adms4ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box" x="8" y="8" width="144" height="76" rx="8"/><text x="80" y="30" text-anchor="middle" style="font-size:12px;font-weight:700">1 · Abrir el diálogo</text><text x="80" y="50" text-anchor="middle" style="font-size:10px">File ▸ Add Package</text><text x="80" y="66" text-anchor="middle" style="font-size:10px">Dependencies…</text>
+      <path class="arrow" d="M154 46 H166" marker-end="url(#adms4ah2)"/>
+      <rect class="box" x="168" y="8" width="144" height="76" rx="8"/><text x="240" y="30" text-anchor="middle" style="font-size:12px;font-weight:700">2 · Pegar la URL</text><text x="240" y="50" text-anchor="middle" style="font-size:10px">github.com/onevcat/</text><text x="240" y="66" text-anchor="middle" style="font-size:10px">Kingfisher</text>
+      <path class="arrow" d="M314 46 H326" marker-end="url(#adms4ah2)"/>
+      <rect class="box" x="328" y="8" width="144" height="76" rx="8"/><text x="400" y="30" text-anchor="middle" style="font-size:12px;font-weight:700">3 · Regla de versión</text><text x="400" y="50" text-anchor="middle" style="font-size:10px">Up to Next Major Version</text><text x="400" y="66" text-anchor="middle" style="font-size:10px">8.0.0 &lt; 9.0.0</text>
+      <path class="arrow" d="M474 46 H486" marker-end="url(#adms4ah2)"/>
+      <rect class="box-accent" x="488" y="8" width="144" height="76" rx="8"/><text x="560" y="30" text-anchor="middle" style="font-size:12px;font-weight:700">4 · Target e import</text><text x="560" y="50" text-anchor="middle" style="font-size:10px">☑ target UrbanExplorer</text><text x="560" y="66" text-anchor="middle" style="font-size:10px">import Kingfisher</text>
+    </svg></div>
+    <ol>
+      <li><b>File ▸ Add Package Dependencies…</b></li>
+      <li>Pegar la <b>URL del repositorio Git</b>.</li>
+      <li>Regla de versión: <b>Up to Next Major Version</b> (en la imagen, de 8.0.0 hasta antes de 9.0.0).</li>
+      <li>Marcar el <b>target</b> de la app e importar con <code>import Kingfisher</code>.</li>
+    </ol>
+    <div class="warn"><b>Error típico «Missing package product»:</b> se resuelve con <b>File ▸ Packages ▸ Reset Package Caches</b>.</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> «Up to Next Major» acepta actualizaciones menores y parches (8.x.y) pero no la siguiente versión mayor, que puede romper la API (versionado semántico). <code>Package.resolved</code> guarda la versión exacta resuelta de cada paquete, para que todo el equipo compile con las mismas; por eso se sube al repositorio.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Librerías esenciales de terceros</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Librería</th><th>Propósito principal</th><th>Repositorio para SPM</th></tr>
+      <tr><td><b>Kingfisher</b></td><td>Descarga, procesado y caché de imágenes remotas</td><td><code>github.com/onevcat/Kingfisher</code></td></tr>
+      <tr><td><b>Lottie</b></td><td>Animaciones vectoriales exportadas desde After Effects</td><td><code>github.com/airbnb/lottie-spm</code></td></tr>
+      <tr><td><b>Alamofire</b></td><td>Capa de red sobre <code>URLSession</code> (<b>no la usaremos</b>: async/await basta)</td><td><code>github.com/Alamofire/Alamofire</code></td></tr>
+    </table></div>
+    <div class="key"><b>Elegir dependencias con criterio</b> (prompt 3 del bloque 5): antes de añadir una librería comprueba <b>licencia</b>, <b>mantenimiento</b> y <b>soporte de Swift 6</b>.</div>
+    <div class="note">Para Lottie, el repositorio que se añade con SPM es <code>airbnb/lottie-spm</code>; la referencia bibliográfica de la librería es <code>github.com/airbnb/lottie-ios</code>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec3">
+  <h2 class="cat-title">4. Kingfisher, Lottie y enlaces web</h2>
+  <div class="bloque">
+    <h4>Imágenes con caché: Kingfisher y KFImage</h4>
+    <p><code>KFImage</code> es un <b>sustituto directo de <code>AsyncImage</code></b>.</p>
+    <ul>
+      <li>Caché en <b>memoria y disco</b>; descarga y decodificación <b>fuera del hilo principal</b>.</li>
+      <li><code>downsampling</code> <b>reduce la RAM</b> en listas largas.</li>
+    </ul>
+<pre><code>import Kingfisher
+
+KFImage(spot.imageURL)
+    .placeholder { ProgressView() }
+    .retry(maxCount: 3, interval: .seconds(2))
+    .downsampling(size: CGSize(width: 200,
+                               height: 200))
+    .cancelOnDisappear(true)
+    .fade(duration: 0.25)
+    .resizable()
+    .scaledToFill()</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Modificador</th><th>Qué hace</th></tr>
+      <tr><td><code>.placeholder { … }</code></td><td>Vista mientras descarga (<code>ProgressView()</code> o un color gris)</td></tr>
+      <tr><td><code>.retry(maxCount:interval:)</code></td><td>Reintenta una descarga fallida (aquí 3 veces, cada 2 s)</td></tr>
+      <tr><td><code>.downsampling(size:)</code></td><td>Reduce el tamaño de la imagen decodificada: menos RAM</td></tr>
+      <tr><td><code>.cancelOnDisappear(true)</code></td><td>Cancela la descarga si la fila sale de pantalla</td></tr>
+      <tr><td><code>.fade(duration:)</code></td><td>Aparición con fundido</td></tr>
+    </table></div>
+    <div class="figure"><svg viewBox="0 0 640 150" role="img" aria-label="KFImage busca primero en memoria, si no está en disco y si no está descarga de la red"><title>Orden de búsqueda de una imagen en las cachés de Kingfisher</title><defs><marker id="adms4ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <text x="320" y="18" text-anchor="middle" style="font-size:13px;font-weight:700">KFImage(url) busca la imagen en este orden</text>
+      <rect class="box" x="8" y="30" width="172" height="108" rx="10"/><text x="94" y="54" text-anchor="middle" style="font-size:13px;font-weight:700">1 · Memoria</text><text x="94" y="76" text-anchor="middle" style="font-size:11px">Caché en RAM de las</text><text x="94" y="92" text-anchor="middle" style="font-size:11px">imágenes ya decodificadas</text><text x="94" y="126" text-anchor="middle" class="small">instantáneo</text>
+      <path class="arrow" d="M184 84 H230" marker-end="url(#adms4ah3)"/><text x="207" y="76" text-anchor="middle" class="small" style="font-size:10px">si no está</text>
+      <rect class="box" x="234" y="30" width="172" height="108" rx="10"/><text x="320" y="54" text-anchor="middle" style="font-size:13px;font-weight:700">2 · Disco</text><text x="320" y="76" text-anchor="middle" style="font-size:11px">Caché persistente:</text><text x="320" y="92" text-anchor="middle" style="font-size:11px">sobrevive al cierre de la app</text><text x="320" y="126" text-anchor="middle" class="small">milisegundos</text>
+      <path class="arrow" d="M410 84 H456" marker-end="url(#adms4ah3)"/><text x="433" y="76" text-anchor="middle" class="small" style="font-size:10px">si no está</text>
+      <rect class="box-accent" x="460" y="30" width="172" height="108" rx="10"/><text x="546" y="54" text-anchor="middle" style="font-size:13px;font-weight:700">3 · Red</text><text x="546" y="76" text-anchor="middle" style="font-size:11px">Descarga en segundo plano,</text><text x="546" y="92" text-anchor="middle" style="font-size:11px">procesa y guarda</text><text x="546" y="108" text-anchor="middle" style="font-size:11px">en las dos cachés</text><text x="546" y="126" text-anchor="middle" class="small">segundos</text>
+    </svg></div>
+    <p class="figcaption">Imagen 4 · Orden de búsqueda de Kingfisher (elaboración a partir de la documentación de Kingfisher).</p>
+  </div>
+
+  <div class="bloque">
+    <h4>AsyncImage frente a KFImage</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Característica</th><th>AsyncImage (SwiftUI)</th><th>KFImage (Kingfisher)</th></tr>
+      <tr><td>Caché</td><td>Sin control propio: depende de <code>URLCache</code></td><td>Memoria + disco configurables</td></tr>
+      <tr><td>Reintentos</td><td>No</td><td><code>.retry(maxCount:interval:)</code></td></tr>
+      <tr><td>Reducción de tamaño</td><td>No</td><td><code>.downsampling(size:)</code></td></tr>
+      <tr><td>Cancelar al salir de pantalla</td><td>Gestión del sistema</td><td><code>.cancelOnDisappear(true)</code></td></tr>
+      <tr><td>Dependencias</td><td>Ninguna</td><td>Paquete SPM</td></tr>
+    </table></div>
+    <div class="key"><b>Cuándo merece la pena la dependencia:</b> en <b>listas largas</b> con imágenes remotas, por la caché en memoria y disco, los reintentos, el <i>downsampling</i> y la cancelación al salir de pantalla.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Animaciones vectoriales con Lottie</h4>
+    <ul>
+      <li>Animaciones creadas en <b>Adobe After Effects</b> y exportadas con el plugin <b>Bodymovin</b>.</li>
+      <li>Formato <b><code>.json</code></b> (o <b><code>.lottie</code></b> comprimido): <b>vectores y fotogramas clave</b> que se escalan sin perder calidad; archivos muy ligeros.</li>
+      <li>Usos ideales: <b>carga</b>, <b>confirmación de acciones</b> y <b>estados vacíos</b>.</li>
+      <li>Fuente de animaciones gratuitas: <b>LottieFiles</b> (revisa la licencia de cada una).</li>
+      <li>Úsalas con moderación: respeta la opción de <b>Reducir movimiento</b> del sistema.</li>
+    </ul>
+    <p>Añade el archivo <code>loading.json</code> al target; <code>LottieView(animation: .named("loading"))</code> lo carga. <code>.looping()</code> repite en bucle; <code>.animationSpeed(_:)</code> cambia la velocidad.</p>
+<pre><code>import SwiftUI
+import Lottie
+
+struct EstadoCargandoView: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            LottieView(animation: .named("loading"))
+                .looping()
+                .frame(width: 150, height: 150)
+
+            Text("Cargando experiencias…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}</code></pre>
+    <div class="warn"><b>Error típico:</b> la animación no aparece porque el <code>.json</code> no pertenece al target. Comprueba el <b>Target Membership</b> del archivo. Fíjate también en que <code>.named("loading")</code> va <b>sin</b> la extensión.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Enlaces web: Link y SFSafariViewController</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th></th><th><code>Link</code></th><th><code>SFSafariViewController</code></th></tr>
+      <tr><td>Dónde abre la URL</td><td>En <b>Safari</b> (sale de la app)</td><td><b>Dentro de la app</b></td></tr>
+      <tr><td>Cómo se usa</td><td>Una línea: <code>Link("Texto", destination: url)</code></td><td>Envolver el controlador de UIKit con <code>UIViewControllerRepresentable</code> (<code>import SafariServices</code>)</td></tr>
+    </table></div>
+<pre><code>// Fuera de la app: una línea, sin desempaquetado forzado
+if let web = spot.webURL {
+    Link("Visitar sitio web oficial", destination: web)
+}
+
+// Dentro de la app: envolver el controlador de UIKit
+import SafariServices
+
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -&gt; SFSafariViewController {
+        SFSafariViewController(url: url)
+    }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
+// .sheet(isPresented: $mostrarWeb) { SafariView(url: web) }</code></pre>
+    <div class="key"><code>webURL</code> es opcional (<code>URL?</code>): se desempaqueta de forma segura con <code>if let</code>, nunca con <code>!</code>. <code>Link</code> exige una <code>URL</code> no opcional.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Recuerda: integrar dependencias con criterio</h4>
+    <ul>
+      <li><b>Solo SPM</b> para dependencias; sube <code>Package.resolved</code> al repositorio.</li>
+      <li>Kingfisher en listas: <code>downsampling</code> y <code>cancelOnDisappear(true)</code>.</li>
+      <li>Lottie para carga y estados vacíos; comprueba el <b>Target Membership</b> del <code>.json</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cat" id="sec4">
+  <h2 class="cat-title">5. Gestos y transiciones (bloque 4 · 30 min)</h2>
+  <div class="bloque">
+    <h4>Qué gesto usar en cada caso</h4>
+    <p>Tocar, deslizar y pellizcar: interacción directa con animaciones que explican el cambio. Regla: <b>modificadores de alto nivel antes que gestos a medida</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Gesto</th><th>API de SwiftUI</th><th>Uso en UrbanExplorer</th></tr>
+      <tr><td>Deslizar una fila</td><td><code>.swipeActions(edge:)</code></td><td>Marcar o quitar favorito sin abrir el detalle</td></tr>
+      <tr><td>Mantener pulsado</td><td><code>.contextMenu { } preview: { }</code></td><td>Menú con vista previa de la imagen</td></tr>
+      <tr><td>Tocar / doble toque</td><td><code>.onTapGesture(count:)</code></td><td>Abrir el visor · alternar el zoom</td></tr>
+      <tr><td>Pellizcar</td><td><code>MagnifyGesture()</code></td><td>Ampliar la imagen en el visor</td></tr>
+      <tr><td>Arrastrar</td><td><code>DragGesture()</code></td><td>Desplazar la imagen ampliada (opcional)</td></tr>
+      <tr><td>Respuesta háptica</td><td><code>.sensoryFeedback(_:trigger:)</code></td><td>Vibración breve al cambiar el favorito</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Gestos en la fila: swipeActions y contextMenu</h4>
+    <ul>
+      <li>Los modificadores van <b>en cada fila</b> (dentro de <code>List</code>), <b>no en la <code>List</code></b>.</li>
+      <li><code>.animation(value:)</code> anima las filas que entran o salen al cambiar los datos.</li>
+    </ul>
+<pre><code>List(viewModel.spotsFiltrados) { spot in
+    NavigationLink(value: spot) { SpotRowView(spot: spot) }
+        .swipeActions(edge: .leading) {
+            Button { viewModel.alternarFavorito(spot) } label: {
+                Label("Favorito", systemImage: viewModel.esFavorito(spot) ? "star.slash" : "star")
+            }
+            .tint(.yellow)
+        }
+        .contextMenu {
+            Button("Favorito", systemImage: "star") { viewModel.alternarFavorito(spot) }
+            if let web = spot.webURL { ShareLink(item: web) }
+        } preview: {
+            KFImage(spot.imageURL).resizable().scaledToFill()
+                .frame(width: 320, height: 200)
+        }
+        .sensoryFeedback(.selection, trigger: viewModel.esFavorito(spot))
+}
+.animation(.spring, value: viewModel.spotsFiltrados)</code></pre>
+    <ul>
+      <li><code>edge: .leading</code>: la acción aparece al deslizar desde el <b>borde izquierdo</b>; el botón se colorea con <code>.tint(.yellow)</code>.</li>
+      <li><code>contextMenu</code> tiene dos cierres: las <b>acciones</b> (favorito y <code>ShareLink</code> si hay web) y la <b>vista previa</b> (<code>preview:</code>) con la imagen.</li>
+      <li><code>.sensoryFeedback(.selection, trigger:)</code> vibra cuando cambia el valor del <code>trigger</code> (el estado de favorito).</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Flujo de interacción: lista, detalle y visor</h4>
+    <div class="figure"><img src="img/adms4-flujo-gestos.jpg" alt="Tres pantallas: lista con swipeActions y contextMenu, detalle cuya imagen de cabecera es matchedTransitionSource, y visor con zoom y MagnifyGesture" loading="lazy" style="width:100%;max-width:640px"></div>
+    <p class="figcaption">Imagen 5 · Flujo de gestos y transiciones de UrbanExplorer.</p>
+    <ul>
+      <li>La <b>fila</b> responde a deslizar y a mantener pulsado; un toque hace <b>push</b> al detalle.</li>
+      <li>La <b>imagen del detalle</b> es el <b>origen</b> de la transición (<code>matchedTransitionSource</code>).</li>
+      <li>El <b>visor</b> crece desde esa imagen (zoom en iOS 18, transición estándar en iOS 17) y admite pellizcar y doble toque.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Transición zoom con respaldo para iOS 17</h4>
+    <ul>
+      <li><code>matchedTransitionSource</code> y <code>navigationTransition</code> son de <b>iOS 18</b>.</li>
+      <li>El <b>origen</b> marca la vista desde la que crece la pantalla nueva; el <b>destino</b> declara la transición.</li>
+      <li><code>#available</code> mantiene <b>iOS 17 como versión mínima</b> del proyecto: en iOS 17 se devuelve <code>self</code> (sin zoom).</li>
+    </ul>
+<pre><code>extension View {
+    /// Vista desde la que crece la transición (lista o detalle)
+    @ViewBuilder
+    func origenZoom(id: some Hashable, en espacio: Namespace.ID) -&gt; some View {
+        if #available(iOS 18, *) {
+            matchedTransitionSource(id: id, in: espacio)
+        } else { self }
+    }
+
+    /// Pantalla destino: NavigationStack, sheet o fullScreenCover
+    @ViewBuilder
+    func destinoZoom(id: some Hashable, en espacio: Namespace.ID) -&gt; some View {
+        if #available(iOS 18, *) {
+            navigationTransition(.zoom(sourceID: id, in: espacio))
+        } else { self }
+    }
+}</code></pre>
+    <div class="key"><code>@ViewBuilder</code> es necesario porque las dos ramas del <code>if</code> devuelven tipos distintos. Origen y destino deben compartir el mismo <b><code>id</code></b> y el mismo <b><code>Namespace</code></b>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Cabecera del detalle que abre el visor</h4>
+    <p><code>@Namespace</code>, <code>fullScreenCover</code> y respuesta háptica.</p>
+<pre><code>struct CabeceraImagenView: View {
+    let spot: Spot
+    @Namespace private var zoom
+    @State private var mostrarVisor = false
+
+    var body: some View {
+        KFImage(spot.imageURL)
+            .placeholder { Color.gray.opacity(0.2) }
+            .resizable().scaledToFill()
+            .frame(height: 220).clipped()
+            .origenZoom(id: spot.id, en: zoom)
+            .onTapGesture { mostrarVisor = true }
+            .sensoryFeedback(.impact(weight: .light), trigger: mostrarVisor)
+            .accessibilityAddTraits(.isButton)
+            .fullScreenCover(isPresented: $mostrarVisor) {
+                VisorImagenView(url: spot.imageURL)
+                    .destinoZoom(id: spot.id, en: zoom)
+            }
+    }
+}</code></pre>
+    <ul>
+      <li><code>@Namespace private var zoom</code> crea el espacio de nombres compartido por origen y destino.</li>
+      <li><code>.accessibilityAddTraits(.isButton)</code>: la imagen se comporta como un botón para VoiceOver, ya que se puede tocar.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Visor con pellizco y doble toque</h4>
+<pre><code>struct VisorImagenView: View {
+    let url: URL?
+    @Environment(\.dismiss) private var dismiss
+    @State private var escala: CGFloat = 1            // se conserva
+    @GestureState private var pellizco: CGFloat = 1   // vuelve a 1 al soltar
+
+    var body: some View {
+        KFImage(url).resizable().scaledToFit()
+            .scaleEffect(escala * pellizco)
+            .gesture(MagnifyGesture()
+                .updating($pellizco) { valor, estado, _ in estado = valor.magnification }
+                .onEnded { valor in
+                    withAnimation(.spring) { escala = min(max(escala * valor.magnification, 1), 4) }
+                })
+            .onTapGesture(count: 2) { withAnimation(.spring) { escala = escala &gt; 1 ? 1 : 2.5 } }
+            .frame(maxWidth: .infinity, maxHeight: .infinity).background(.black)
+            .overlay(alignment: .topTrailing) {
+                Button("Cerrar", systemImage: "xmark.circle.fill") { dismiss() }
+                    .labelStyle(.iconOnly).font(.largeTitle).tint(.white).padding()
+            }
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Pieza</th><th>Qué hace</th></tr>
+      <tr><td><code>@State escala</code></td><td>Zoom <b>que se conserva</b> al soltar</td></tr>
+      <tr><td><code>@GestureState pellizco</code></td><td>Zoom <b>temporal</b> mientras dura el gesto; <b>vuelve a 1 al soltar</b></td></tr>
+      <tr><td><code>.updating($pellizco)</code></td><td>Copia <code>valor.magnification</code> al estado temporal durante el pellizco</td></tr>
+      <tr><td><code>.onEnded</code></td><td>Acumula el pellizco en <code>escala</code> y lo limita entre <b>1 y 4</b> con <code>min(max(…, 1), 4)</code></td></tr>
+      <tr><td><code>.onTapGesture(count: 2)</code></td><td>Doble toque: si está ampliada vuelve a 1; si no, pasa a 2,5</td></tr>
+      <tr><td><code>.scaleEffect(escala * pellizco)</code></td><td>Escala visible = la conservada por la temporal</td></tr>
+      <tr><td><code>@Environment(\.dismiss)</code></td><td>Cierra el <code>fullScreenCover</code> desde el botón «Cerrar»</td></tr>
+    </table></div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>MagnifyGesture</code> (iOS 17) sustituye al antiguo <code>MagnificationGesture</code>; su valor expone la propiedad <code>magnification</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Animar los cambios de estado: qué API elegir</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>API</th><th>Qué anima</th><th>Ejemplo en UrbanExplorer</th></tr>
+      <tr><td><code>withAnimation(.spring) { }</code></td><td>Todo lo que cambia dentro del bloque</td><td>Restablecer el zoom del visor</td></tr>
+      <tr><td><code>.animation(_:value:)</code></td><td>La vista cuando cambia un valor concreto</td><td>Filas que entran o salen al filtrar</td></tr>
+      <tr><td><code>.transition(.scale)</code></td><td>Aparición y desaparición de una vista</td><td>Insignia de favorito en la fila</td></tr>
+      <tr><td><code>navigationTransition(.zoom)</code></td><td>El paso entre dos pantallas (iOS 18)</td><td>De la imagen del detalle al visor</td></tr>
+      <tr><td><code>@GestureState</code></td><td>Valor temporal que vuelve a su estado inicial</td><td>Escala mientras se pellizca</td></tr>
+    </table></div>
+    <div class="key"><b>Recuerda:</b> <code>swipeActions</code> y <code>contextMenu</code> en cada fila, no en la <code>List</code> · zoom de iOS 18 con extensión de respaldo para iOS 17 · <code>@GestureState</code> para lo temporal, <code>@State</code> para lo que se conserva · anima cambios de datos con <code>.animation(_:value:)</code>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec5">
+  <h2 class="cat-title">6. Taller de live coding: UrbanExplorer (bloque 5 · 35 min)</h2>
+  <div class="bloque">
+    <h4>Ejercicio guiado (30 minutos)</h4>
+    <ol>
+      <li>Instala <b>Kingfisher</b> y <b>Lottie</b> con SPM.</li>
+      <li>Usa <code>KFImage</code> en <code>SpotRowView</code> con <b>placeholder</b> y <b>downsampling</b>.</li>
+      <li>Añade un <code>Map</code> con <code>Annotation</code> en <code>SpotDetailView</code>.</li>
+      <li>Muestra una animación <b>Lottie</b> mientras el ViewModel carga.</li>
+      <li>Añade un <code>Link</code> a <code>webURL</code>.</li>
+    </ol>
+    <div class="figure"><img src="img/adms4-detalle.jpg" alt="Pantalla de detalle de UrbanExplorer: imagen de cabecera con KFImage, título Catedral de Murcia, datos, mapa con chincheta y enlace Visitar sitio web oficial" loading="lazy" style="width:100%;max-width:240px"></div>
+    <p class="figcaption">Imagen 6 · Pantalla de detalle de UrbanExplorer tras el taller (maqueta).</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (1/4): SpotRowView con KFImage</h4>
+<pre><code>struct SpotRowView: View {
+    let spot: Spot
+
+    var body: some View {
+        HStack(spacing: 12) {
+            KFImage(spot.imageURL)
+                .placeholder { Color.gray.opacity(0.2) }
+                .downsampling(size: CGSize(width: 168, height: 168))
+                .cancelOnDisappear(true)
+                .resizable().scaledToFill()
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(spot.title).font(.headline)
+                Text(spot.category).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Label(spot.rating.formatted(), systemImage: "star.fill")
+                .font(.caption).foregroundStyle(.orange)
+        }
+    }
+}</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> la miniatura se muestra a 56×56 puntos y se reduce a 168×168 píxeles (56 × 3, la escala de una pantalla @3x): así ocupa poca RAM sin verse borrosa.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (2/4): carga simulada en el ViewModel y estado con Lottie</h4>
+    <p><code>cargar()</code> pasa a ser <code>async</code>: se prepara la carga desde la nube de la clase 6.</p>
+<pre><code>extension SpotListViewModel {
+    func cargar() async {
+        estado = .cargando
+        try? await Task.sleep(for: .seconds(1))         // simula la latencia de red
+        do {
+            spots = try loader.cargar([Spot].self, desde: "spots.json")
+            estado = spots.isEmpty ? .vacio : .cargado
+        } catch {
+            estado = .error("No se pudo leer spots.json: \(error.localizedDescription)")
+        }
+    }
+}
+
+// En SpotListView
+.task { await viewModel.cargar() }
+
+// En el switch de estados
+case .cargando: EstadoCargandoView()                   // LottieView con .looping()
+case .vacio:    EstadoVacioView()                      // otra animación Lottie</code></pre>
+    <ul>
+      <li><code>.task { }</code> lanza la carga asíncrona al aparecer la vista.</li>
+      <li>Si la lista llega vacía, el estado es <code>.vacio</code> y se muestra otra animación Lottie.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (3/4): MapaLugarView, mapa del detalle con Annotation</h4>
+    <p>Cámara inicial centrada en el lugar; la anotación muestra título y categoría.</p>
+<pre><code>import MapKit
+
+struct MapaLugarView: View {
+    let spot: Spot
+
+    var body: some View {
+        Map(initialPosition: .region(MKCoordinateRegion(
+            center: spot.coordenada,
+            latitudinalMeters: 800, longitudinalMeters: 800))) {
+            Annotation(spot.title, coordinate: spot.coordenada) {
+                VStack(spacing: 2) {
+                    Image(systemName: "mappin.circle.fill")
+                        .font(.title).foregroundStyle(.red)
+                    Text(spot.category).font(.caption2).padding(4)
+                        .background(.thinMaterial, in: Capsule())
+                }
+            }
+        }
+        .frame(height: 220).clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (4/4): SpotDetailView con imagen, datos, mapa, enlace y favorito</h4>
+<pre><code>struct SpotDetailView: View {
+    let spot: Spot
+    let viewModel: SpotListViewModel
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                KFImage(spot.imageURL).placeholder { Color.gray.opacity(0.2) }
+                    .resizable().scaledToFill().frame(height: 220).clipped()
+                Text(spot.description)
+                Text(spot.createdAt.formatted(date: .long, time: .omitted))
+                    .font(.caption).foregroundStyle(.secondary)
+                MapaLugarView(spot: spot)
+                if let web = spot.webURL {
+                    Link("Visitar sitio web oficial", destination: web)
+                }
+            }.padding()
+        }
+        .navigationTitle(spot.title)
+        .toolbar {
+            Button("Favorito", systemImage: icono) { viewModel.alternarFavorito(spot) }
+        }
+    }
+    private var icono: String { viewModel.esFavorito(spot) ? "star.fill" : "star" }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Prompts de IA gratuita: pide explicaciones, no solo código</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Prompt</th><th>Texto</th></tr>
+      <tr><td>1 · Error de SPM</td><td>«Xcode muestra <i>Missing package product 'Kingfisher'</i> tras instalarlo con Swift Package Manager. ¿Qué pasos sigo para resolver las dependencias y por qué ocurre?»</td></tr>
+      <tr><td>2 · MapKit en SwiftUI</td><td>«Muestra cómo crear un mapa en SwiftUI (iOS 17+) que reciba un array de lugares de mi ViewModel y muestre una Annotation interactiva al seleccionar cada punto.»</td></tr>
+      <tr><td>3 · Revisar una dependencia</td><td>«¿Qué debo comprobar antes de añadir una librería con SPM a mi app iOS (licencia, mantenimiento, soporte de Swift 6)? Aplícalo a Kingfisher.»</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec6">
+  <h2 class="cat-title">7. Autoevaluación de la clase (con respuestas)</h2>
+  <div class="bloque">
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>#</th><th>Pregunta</th><th>Respuesta</th></tr>
+      <tr><td>1</td><td>¿Qué ventaja ofrece <code>navigationDestination(for:)</code> frente a <code>NavigationLink(destination:)</code>?</td><td><b>Carga diferida</b>: el destino se crea solo al navegar; además la pila se controla con valores <code>Hashable</code>.</td></tr>
+      <tr><td>2</td><td>¿Qué protocolo debe conformar un modelo para usarlo en <code>navigationDestination(for:)</code>?</td><td><code>Hashable</code> (que incluye <code>Equatable</code>), para identificar cada valor de la pila.</td></tr>
+      <tr><td>3</td><td>¿Qué diferencia hay entre <code>Marker</code> y <code>Annotation</code>?</td><td><code>Marker</code> es el globo estándar del sistema con título e icono; <code>Annotation</code> coloca cualquier vista SwiftUI sobre la coordenada.</td></tr>
+      <tr><td>4</td><td>¿Por qué SPM es preferible a CocoaPods?</td><td>Integrado en Xcode y Swift, no requiere Ruby ni un <code>.xcworkspace</code>, y fija versiones en <code>Package.resolved</code>.</td></tr>
+      <tr><td>5</td><td>¿Qué problemas resuelve Kingfisher frente a <code>AsyncImage</code> en listas largas?</td><td>Caché en memoria y disco, reintentos, downsampling y cancelación al salir de pantalla con <code>.cancelOnDisappear(true)</code>.</td></tr>
+      <tr><td>6</td><td>¿En qué formato se definen las animaciones de Lottie?</td><td><b>JSON</b> exportado desde After Effects con Bodymovin (o <code>.lottie</code>, su versión comprimida): vectores y fotogramas clave.</td></tr>
+      <tr><td>7</td><td>¿Cómo se define la posición inicial de la cámara en un <code>Map</code>?</td><td><code>@State private var posicion = MapCameraPosition.region(...)</code> y <code>Map(position: $posicion)</code>; o <code>Map(initialPosition:)</code> si no se mueve desde código.</td></tr>
+      <tr><td>8</td><td>¿Qué componente abre una URL en Safari con una sola línea?</td><td><code>Link("Texto", destination: url)</code>, con la URL desempaquetada de forma segura.</td></tr>
+      <tr><td>9</td><td>¿Qué método de Kingfisher reintenta una descarga fallida?</td><td><code>.retry(maxCount:interval:)</code> encadenado a <code>KFImage</code>.</td></tr>
+      <tr><td>10</td><td>¿Cómo se vuelve a la pantalla raíz con <code>NavigationPath</code>?</td><td>Asignando una ruta vacía: <code>ruta = NavigationPath()</code> (o <code>ruta.removeLast(ruta.count)</code>).</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec7">
+  <h2 class="cat-title">8. Entregables, ideas clave y glosario</h2>
+  <div class="bloque">
+    <h4>Entregable parcial 2: UrbanExplorer (entrega al final de la Clase 4)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Criterio</th><th>Descripción</th><th>Puntos</th></tr>
+      <tr><td>Arquitectura MVVM limpia</td><td><code>@Observable</code> en el ViewModel; carga, filtrado y búsqueda fuera de las vistas</td><td>2,5</td></tr>
+      <tr><td>Navegación tipo-segura</td><td><code>NavigationStack</code>, <code>NavigationLink(value:)</code>, <code>navigationDestination(for:)</code>; <code>Spot</code> es <code>Hashable</code></td><td>2,0</td></tr>
+      <tr><td>MapKit y geolocalización</td><td>Mapa en el detalle centrado en el lugar con <code>Marker</code> o <code>Annotation</code> (título y categoría)</td><td>2,0</td></tr>
+      <tr><td>Integración de SPM</td><td>Kingfisher (<code>KFImage</code> en fila y detalle) y Lottie (carga o lista vacía) instalados con SPM</td><td>2,0</td></tr>
+      <tr><td>Interfaz y filtros</td><td><code>.searchable</code> funcional, estados de carga y acabado visual; <code>Link</code> a <code>webURL</code></td><td>1,5</td></tr>
+      <tr><td><b>Total</b></td><td></td><td><b>10</b></td></tr>
+    </table></div>
+    <h4>Checklist rápido antes de entregar</h4>
+    <ul>
+      <li>☐ ViewModel <code>@Observable</code>; las vistas no filtran ni cargan datos.</li>
+      <li>☐ <code>Spot: Hashable</code>, <code>NavigationLink(value:)</code> + <code>navigationDestination(for: Spot.self)</code>.</li>
+      <li>☐ <code>MapaLugarView</code> en el detalle con <code>Marker</code> o <code>Annotation</code> (título y categoría).</li>
+      <li>☐ Kingfisher y Lottie añadidos con SPM; <code>KFImage</code> en fila y detalle; Lottie en carga o lista vacía.</li>
+      <li>☐ <code>.searchable</code> funciona; hay estados de carga; <code>Link</code> a <code>webURL</code> con <code>if let</code>.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Avance del Entregable 3: gestos y transiciones</h4>
+    <ul>
+      <li>El Entregable 2 <b>no cambia</b>: lo visto en el bloque 4 se pide en la <b>sección F del Entregable 3 (1 punto)</b> y se evalúa en la <b>Clase 5</b>.</li>
+      <li>Lista de <code>SpotEntity</code> con <code>swipeActions</code> de favorito y <code>contextMenu</code> con vista previa.</li>
+      <li>Visor de imagen con <b>transición zoom</b> (respaldo para iOS 17), <b>pellizco</b> y <b>doble toque</b>.</li>
+      <li>Cambios de la lista animados y <b>respuesta háptica</b> al marcar un favorito.</li>
+    </ul>
+    <p>Próxima clase: persistencia con <code>@AppStorage</code> y SwiftData.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Ideas clave de la sesión</h4>
+    <div class="key">
+      <ul>
+        <li><code>NavigationStack</code> + <code>navigationDestination(for:)</code>: navegación por datos.</li>
+        <li><code>NavigationPath</code> en un <code>Router</code> para controlar la pila desde código.</li>
+        <li>MapKit nativo con <code>Marker</code> o <code>Annotation</code> sobre coordenada.</li>
+        <li>Dependencias solo con SPM; Kingfisher en listas, Lottie en estados.</li>
+        <li>Gestos de alto nivel primero; zoom de iOS 18 con respaldo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h4>Palabras clave</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Término</th><th>Definición</th></tr>
+      <tr><td><code>NavigationStack</code></td><td>Contenedor de navegación basado en una pila</td></tr>
+      <tr><td><code>navigationDestination</code></td><td>Asocia un tipo con su vista de destino</td></tr>
+      <tr><td><code>NavigationPath</code></td><td>Pila de valores para navegar por código</td></tr>
+      <tr><td>MapKit</td><td>Framework de mapas de Apple</td></tr>
+      <tr><td><code>MapCameraPosition</code></td><td>Posición y encuadre de la cámara del mapa</td></tr>
+      <tr><td><code>Marker</code></td><td>Marca estándar del sistema en el mapa</td></tr>
+      <tr><td><code>Annotation</code></td><td>Vista SwiftUI propia sobre una coordenada</td></tr>
+      <tr><td>SPM</td><td>Swift Package Manager, gestor de paquetes</td></tr>
+      <tr><td><code>KFImage</code></td><td>Imagen remota con caché de Kingfisher</td></tr>
+      <tr><td><code>LottieView</code></td><td>Vista que reproduce animaciones Lottie</td></tr>
+      <tr><td><code>swipeActions</code></td><td>Acciones al deslizar una fila de lista</td></tr>
+      <tr><td><code>contextMenu</code></td><td>Menú con vista previa al mantener pulsado</td></tr>
+      <tr><td><code>MagnifyGesture</code></td><td>Gesto de pellizcar para ampliar (iOS 17)</td></tr>
+      <tr><td><code>@GestureState</code></td><td>Estado temporal que dura lo que el gesto</td></tr>
+      <tr><td><code>navigationTransition</code></td><td>Transición entre pantallas, p. ej. <code>.zoom</code></td></tr>
+      <tr><td><code>sensoryFeedback</code></td><td>Respuesta háptica ligada a un cambio de valor</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Referencias de la clase</h4>
+    <ul>
+      <li>Apple Inc. (2024). <i>Enhance your UI animations and transitions</i> [Vídeo, WWDC24].</li>
+      <li>Apple Inc. (2024). Documentación de <i>Gestures</i>, <i>MapKit for SwiftUI</i> y <i>NavigationStack</i>.</li>
+      <li>Wang, W. (2024). Kingfisher [Software]. <code>github.com/onevcat/Kingfisher</code></li>
+      <li>Airbnb (2024). Lottie for iOS [Software]. <code>github.com/airbnb/lottie-ios</code></li>
+      <li>Ng, S. (2024). <i>Mastering SwiftUI</i>. AppCoda.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="next"><a class="btn primary" href="adm-swift-4.html">Hacer el test (118 preguntas)</a><a class="btn" href="../index.html">Volver al inicio</a></div>
+  Basado en las diapositivas «Tema 4 · Navegación, MapKit y librerías SPM» (Programación de Aplicaciones iOS con Swift y SwiftUI).
+</footer>
+</main>
+
+</body>
+</html>

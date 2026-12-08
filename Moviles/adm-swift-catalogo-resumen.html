@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen ADM · Sesión extra · Catálogo visual de SwiftUI</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="ADM · Catálogo SwiftUI · Resumen">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Aplicaciones para Dispositivos Móviles · iOS con Swift y SwiftUI · Sesión extra</span>
+  <h1>Resumen: catálogo visual de SwiftUI</h1>
+  <p class="lead">Material de consulta rápida: por cada componente, para qué sirve, el código mínimo, sus modificadores clave y cuándo usarlo frente a las alternativas. Fundamentos y property wrappers, pestañas, páginas, vista dividida, pilas, modales, barras, buscadores y login, listas, scroll, rejillas, subvistas, mapa, web y vídeo, controles, gestos y estilos, gráficos, accesibilidad, Liquid Glass, idiomas y animación. Todo con el ejemplo de la app <b>UrbanExplorer</b>.</p>
+  <div class="actions-row"><a class="btn primary" href="adm-swift-catalogo.html">Hacer el test (176 preguntas)</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc">
+  <a href="#sec0">0. Chuleta: ¿qué componente uso?</a>
+  <a href="#sec1">1. Declarativo, vistas y estilos</a>
+  <a href="#sec2">2. Reactividad y property wrappers</a>
+  <a href="#sec3">3. Pestañas, páginas, vista dividida y pilas</a>
+  <a href="#sec4">4. Modales, barras, buscadores y login</a>
+  <a href="#sec5">5. Scroll, Lazy, rejillas y agrupar</a>
+  <a href="#sec6">6. Subvistas y listas editables</a>
+  <a href="#sec7">7. Mapa, web y vídeo</a>
+  <a href="#sec8">8. Controles, teclado, gestos y estilos</a>
+  <a href="#sec9">9. Informar, gráficos, adaptación y accesibilidad</a>
+  <a href="#sec10">10. Liquid Glass, idiomas e icono</a>
+  <a href="#sec11">11. Animaciones y transiciones</a>
+  <a href="#sec12">12. Laboratorio, IA, glosario y errores típicos</a>
+</nav>
+
+<section class="cat" id="sec0">
+  <h2 class="cat-title">0. Chuleta: ¿qué componente uso?</h2>
+  <div class="bloque">
+    <h4>Objetivos de la sesión</h4>
+    <ul>
+      <li>Distinguir la interfaz <b>declarativa</b> de la <b>imperativa</b> y leer la anatomía de una vista.</li>
+      <li>Explicar la <b>reactividad</b>: cambias el estado y la vista se actualiza sola.</li>
+      <li>Elegir el <b>property wrapper</b> según quién sea el dueño del dato.</li>
+      <li>Organizar la app con pestañas, pilas, vista dividida, modales, barras y buscadores.</li>
+      <li>Mostrar colecciones con <b>Lazy</b>, rejillas y <b>subvistas</b> reutilizables.</li>
+      <li>Usar los controles nativos con su <b>tipo de dato</b> y estilo correctos.</li>
+      <li>Adaptar vistas a iPhone y iPad y <b>animar</b> cambios de estado y de pantalla.</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Necesito… → uso… (índice del catálogo)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Necesito…</th><th>Componente</th><th>Alternativa / ojo</th></tr>
+      <tr><td>Secciones paralelas e independientes (2-5)</td><td><code>TabView</code> + <code>.tabItem</code> o <code>Tab</code> (iOS 18)</td><td>No uses pestañas para acciones (crear, compartir)</td></tr>
+      <tr><td>Jerarquía lista ▸ detalle ▸ más detalle</td><td><code>NavigationStack</code> + <code>NavigationLink(value:)</code> + <code>.navigationDestination</code></td><td>Cada pestaña con su propia pila</td></tr>
+      <tr><td>Lista y detalle a la vez en iPad</td><td><code>NavigationSplitView</code></td><td>En iPhone se colapsa solo a una pila</td></tr>
+      <tr><td>Bienvenida o galería que se desliza</td><td><code>TabView</code> + <code>.tabViewStyle(.page)</code></td><td><code>ScrollView</code> + <code>.scrollTargetBehavior(.paging)</code></td></tr>
+      <tr><td>Tarea secundaria que se descarta deslizando</td><td><code>.sheet</code> (+ <code>.presentationDetents</code>)</td><td>Flujo obligatorio: <code>.fullScreenCover</code></td></tr>
+      <tr><td>Aviso breve con 1-2 acciones / elegir acción (borrar)</td><td><code>.alert</code> / <code>.confirmationDialog</code></td><td>Contenido anclado a un botón: <code>.popover</code></td></tr>
+      <tr><td>Botones en la barra</td><td><code>.toolbar</code> + <code>ToolbarItem(placement:)</code></td><td>Varias opciones sin llenar la barra: <code>Menu</code></td></tr>
+      <tr><td>Buscar</td><td><code>.searchable</code> (+ <code>.searchScopes</code>, <code>.searchSuggestions</code>)</td><td>Pestaña aparte: <code>Tab(role: .search)</code></td></tr>
+      <tr><td>Muchos elementos con diseño propio</td><td><code>ScrollView</code> + <code>LazyVStack</code>/<code>LazyHStack</code></td><td><code>VStack</code> crea todas las filas a la vez</td></tr>
+      <tr><td>Colección en columnas (galería)</td><td><code>LazyVGrid</code> + <code>GridItem(.adaptive(minimum:))</code></td><td>Tabla pequeña alineada: <code>Grid</code> + <code>GridRow</code></td></tr>
+      <tr><td>Imagen desde una URL</td><td><code>AsyncImage</code> (sin caché en disco)</td><td><code>KFImage</code> (Kingfisher, SPM, con caché)</td></tr>
+      <tr><td>Agrupar información</td><td><code>Form</code> + <code>Section</code>, <code>DisclosureGroup</code>, <code>GroupBox</code>, <code>Divider</code></td><td>Elige el contenedor por su significado</td></tr>
+      <tr><td>Acciones sobre filas</td><td><code>.swipeActions</code>, <code>.onDelete</code>/<code>.onMove</code> + <code>EditButton</code>, <code>.contextMenu</code></td><td><code>onDelete</code>/<code>onMove</code> van sobre el <code>ForEach</code></td></tr>
+      <tr><td>Mapa / web / vídeo</td><td><code>Map</code> (MapKit) / <code>WebView</code> (WebKit, iOS 26) / <code>VideoPlayer</code> (AVKit)</td><td>Abrir en Safari: <code>Link</code></td></tr>
+      <tr><td>Sí/no · una de varias · valor continuo · pasos · fecha</td><td><code>Toggle</code> · <code>Picker</code> · <code>Slider</code> · <code>Stepper</code> · <code>DatePicker</code></td><td>El control lo decide el <b>tipo de dato</b></td></tr>
+      <tr><td>Compartir / elegir fotos</td><td><code>ShareLink</code> / <code>PhotosPicker</code></td><td>No piden permisos</td></tr>
+      <tr><td>Progreso, valor en rango, sin datos</td><td><code>ProgressView</code>, <code>Gauge</code>, <code>ContentUnavailableView</code></td><td>Tirar para actualizar: <code>.refreshable</code></td></tr>
+      <tr><td>Gráfico</td><td><code>Chart</code> + <code>BarMark</code>/<code>LineMark</code>/<code>SectorMark</code></td><td><code>import Charts</code></td></tr>
+      <tr><td>Adaptar a iPhone/iPad</td><td><code>ViewThatFits</code>, <code>horizontalSizeClass</code></td><td><code>GeometryReader</code> solo si no basta</td></tr>
+      <tr><td>Reutilizar estilo</td><td><code>ViewModifier</code> + extensión de <code>View</code>; <code>ButtonStyle</code></td><td>Un cambio en un sitio actualiza toda la app</td></tr>
+      <tr><td>Animar un cambio</td><td><code>withAnimation</code> / <code>.animation(_:value:)</code> / <code>.transition</code></td><td>Anima para explicar, no para decorar</td></tr>
+    </table></div>
+    <div class="key"><b>Regla de oro de la sesión:</b> TabView para secciones; pila para jerarquías. NavigationSplitView se colapsa solo en iPhone. Lazy para colecciones grandes. El control lo decide el tipo de dato. Dueño: <code>@State</code>; los demás, <code>@Binding</code>, <code>@Bindable</code> o <code>@Environment</code>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec1">
+  <h2 class="cat-title">1. Fundamentos: declarativo, vistas básicas y estilos del sistema</h2>
+  <div class="bloque">
+    <h4>Declarativo frente a imperativo</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Imperativo (UIKit, Android XML)</th><th>Declarativo (SwiftUI)</th></tr>
+      <tr><td>Creas los elementos y <b>los cambias tú a mano</b>: 1) crear la etiqueta, 2) cambia el dato, 3) buscar la etiqueta, 4) cambiar su texto a mano.</td><td>Describes <b>cómo es la pantalla para cada valor</b> de los datos: estado → <code>body</code> describe la pantalla para ese estado → pantalla.</td></tr>
+      <tr><td>¿Y si olvidas un paso? La pantalla muestra un <b>dato antiguo</b> («la pantalla miente»).</td><td>Cuando un dato cambia, SwiftUI <b>vuelve a dibujar lo necesario</b>. Menos código y menos errores de «pantalla desactualizada».</td></tr>
+    </table></div>
+<pre><code>// UIKit (imperativo): tú actualizas la pantalla paso a paso
+let etiqueta = UILabel()
+var favoritos = 0 {
+    didSet { etiqueta.text = "Favoritos: \(favoritos)" } // si lo olvidas, la pantalla miente
+}
+func pulsar() { favoritos += 1 }
+
+// SwiftUI (declarativo): describes la pantalla para cada valor
+struct ContadorView: View {
+    @State private var favoritos = 0
+
+    var body: some View {
+        VStack {
+            Text("Favoritos: \(favoritos)")
+            Button("Añadir") { favoritos += 1 }   // solo cambias el dato
+        }
+    }
+}</code></pre>
+    <div class="key"><b>Idea clave:</b> la vista es <b>función del estado</b>. En SwiftUI no hay que buscar la etiqueta para actualizarla: basta con cambiar el dato.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Anatomía de una vista y colores del editor (Xcode, tema oscuro)</h4>
+<pre><code>struct SpotRowView: View {          // una vista es una struct
+    let spot: Spot
+
+    var body: some View {           // body: lo que se dibuja
+        HStack {                    // contenedor
+            Image(systemName: "mappin")      // vista final
+                .foregroundStyle(.orange)    // modificador
+            Text(spot.title)                 // vista final
+                .font(.headline)             // modificador
+            Spacer()
+        }
+        .padding()                  // modificador del HStack
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>En el editor</th><th>Ejemplo</th><th>Significado</th></tr>
+      <tr><td>Rosa</td><td><code>struct let var some</code></td><td>Palabras reservadas de Swift</td></tr>
+      <tr><td>Azul claro</td><td><code>HStack Image Text View</code></td><td>Tipos: vistas y estructuras (empiezan por mayúscula)</td></tr>
+      <tr><td>Con punto</td><td><code>.padding() .font()</code></td><td>Modificadores (funciones de la vista) o valores de un enum</td></tr>
+      <tr><td>Rojo</td><td><code>"mappin"</code></td><td>Textos entre comillas</td></tr>
+      <tr><td>Naranja</td><td><code>@State @Binding</code></td><td>Atributos y property wrappers</td></tr>
+      <tr><td>Amarillo</td><td><code>12 0.3</code></td><td>Números</td></tr>
+      <tr><td>Gris</td><td><code>// comentario</code></td><td>Comentarios: Swift los ignora</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Vistas finales: Text, Image, Label y Button</h4>
+    <ul>
+      <li><b>Text</b>: muestra texto; su estilo se cambia con modificadores.</li>
+      <li><b>Image</b>: foto de <b>Assets</b> (<code>Image("catedral")</code>) o un <b>SF Symbol</b> (<code>Image(systemName: "heart.fill")</code>).</li>
+      <li><b>Label</b>: une <b>icono y texto</b>, alineados como en el sistema.</li>
+      <li><b>Button</b>: ejecuta una acción; su aspecto, con <code>.buttonStyle</code>.</li>
+      <li>Son las <b>«hojas» del árbol</b>: no contienen otras vistas. Se crean con paréntesis y se ajustan con modificadores encadenados (con punto).</li>
+    </ul>
+<pre><code>VStack(alignment: .leading, spacing: 12) {
+    Text("Catedral de Murcia") // texto
+        .font(.title.bold())
+    Image("catedral") // foto del catálogo de Assets
+        .resizable().scaledToFill()
+        .frame(height: 160).clipShape(.rect(cornerRadius: 12))
+    Label("4,8", systemImage: "star.fill") // icono + texto
+        .foregroundStyle(.orange)
+    Label("Monumento", systemImage: "tag")
+    Button("Cómo llegar", systemImage: "car") { // botón: texto + acción
+        abrirEnMapas()
+    }
+    .buttonStyle(.borderedProminent)
+    Button("Compartir", systemImage: "square.and.arrow.up") { compartir() }
+        .buttonStyle(.bordered)
+}
+.padding()</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>#Preview: ver la vista sin ejecutar la app</h4>
+    <p>Es lo que dibuja el <b>canvas de Xcode</b>; se actualiza al escribir y <b>no se incluye en la app</b>. Puede haber varias, cada una con su nombre. <code>Spot.ejemplo</code> es un dato inventado solo para las vistas previas.</p>
+<pre><code>struct SpotRowView: View {
+    let spot: Spot
+    var body: some View { Text(spot.title) }
+}
+#Preview {
+    SpotRowView(spot: .ejemplo)                       // con datos de ejemplo
+}
+#Preview("Modo oscuro") {                            // varias, cada una con su nombre
+    SpotRowView(spot: .ejemplo)
+        .preferredColorScheme(.dark)
+}
+#Preview("En una lista", traits: .sizeThatFitsLayout) {
+    List { SpotRowView(spot: .ejemplo) }
+}
+// Dato de ejemplo solo para las vistas previas
+extension Spot {
+    static let ejemplo = Spot(title: "Catedral", category: "Monumento", rating: 4.8)
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Contenedores básicos: VStack, HStack, ZStack y Spacer</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Contenedor</th><th>Coloca…</th><th>Parámetros útiles</th></tr>
+      <tr><td><code>VStack</code></td><td>Uno <b>debajo</b> de otro</td><td><code>alignment: .leading</code>, <code>spacing: 12</code></td></tr>
+      <tr><td><code>HStack</code></td><td><b>En fila</b></td><td><code>spacing:</code></td></tr>
+      <tr><td><code>ZStack</code></td><td>Uno <b>encima</b> de otro (la última, encima)</td><td><code>alignment: .bottomTrailing</code></td></tr>
+      <tr><td><code>Spacer()</code></td><td>Ocupa el <b>hueco libre</b>: empuja lo siguiente</td><td>—</td></tr>
+    </table></div>
+<pre><code>// VStack: uno debajo de otro · HStack: en fila · ZStack: uno encima de otro
+HStack(spacing: 12) {
+    ZStack(alignment: .bottomTrailing) {
+        RoundedRectangle(cornerRadius: 8).fill(.blue.opacity(0.2))
+            .frame(width: 56, height: 56)
+        Image(systemName: "heart.fill") // encima del rectángulo
+            .foregroundStyle(.red).padding(4)
+    }
+    VStack(alignment: .leading) {
+        Text("Catedral").font(.headline)
+        Text("Monumento · 4,8").foregroundStyle(.secondary)
+    }
+    Spacer() // empuja lo siguiente a la derecha
+    Image(systemName: "chevron.right")
+        .foregroundStyle(.tertiary)
+}
+.padding()</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Modificadores: el orden importa</h4>
+    <ul>
+      <li>Un modificador <b>devuelve una vista nueva que envuelve a la anterior</b>; se aplican de arriba abajo.</li>
+      <li><code>.padding()</code> y luego <code>.background()</code>: el fondo <b>incluye</b> el margen.</li>
+      <li>Al revés (<code>.background()</code> y luego <code>.padding()</code>): el margen queda <b>fuera</b> del fondo, transparente.</li>
+      <li>Si algo no se ve como esperas, <b>revisa el orden</b>.</li>
+    </ul>
+    <div class="two-col">
+<pre><code>Text("Hola")
+    .padding()
+    .background(.orange)
+// fondo naranja grande (incluye el margen)</code></pre>
+<pre><code>Text("Hola")
+    .background(.orange)
+    .padding()
+// fondo solo tras el texto; margen transparente</code></pre>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h4>Estilos de texto del sistema (Dynamic Type)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Estilo</th><th>Tamaño por defecto (iPhone, texto «Grande»)</th><th>Estilo</th><th>Tamaño</th></tr>
+      <tr><td><code>.largeTitle</code></td><td>34 pt</td><td><code>.callout</code></td><td>16 pt</td></tr>
+      <tr><td><code>.title</code></td><td>28 pt</td><td><code>.subheadline</code></td><td>15 pt</td></tr>
+      <tr><td><code>.title2</code></td><td>22 pt</td><td><code>.footnote</code></td><td>13 pt</td></tr>
+      <tr><td><code>.title3</code></td><td>20 pt</td><td><code>.caption</code></td><td>12 pt</td></tr>
+      <tr><td><code>.headline</code></td><td>17 pt (negrita)</td><td><code>.caption2</code></td><td>11 pt</td></tr>
+      <tr><td><code>.body</code></td><td>17 pt (por defecto)</td><td></td><td></td></tr>
+    </table></div>
+    <ul>
+      <li>Si el usuario agranda el texto en Ajustes, <b>todos los estilos crecen a la vez</b>.</li>
+      <li>Usa estilos (<code>.headline</code>) en lugar de tamaños fijos (<code>.system(size: 17)</code>) para que la app sea accesible: un tamaño fijo <b>no crece</b>.</li>
+      <li>Los SF Symbols y los <code>Label</code> crecen con el texto que los acompaña.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Colores del sistema, semánticos y propios</h4>
+    <ul>
+      <li><b>Del sistema</b> (se ajustan solos al modo oscuro): <code>.red .orange .yellow .green .mint .teal .cyan .blue .indigo .purple .pink .brown .gray</code>.</li>
+      <li><b>Semánticos</b>: dicen <b>para qué sirven, no qué color son</b>: <code>.primary</code> (texto principal), <code>.secondary</code> (texto secundario, gris adaptable), <code>secondarySystemBackground</code>, <code>.tint</code> / <b>AccentColor</b>.</li>
+      <li><b>Propios</b>: en <code>Assets.xcassets</code> → New Color Set, con variante clara y oscura; se usan con <code>Color("MarcaUCAM")</code>.</li>
+      <li><b>AccentColor</b> es el color de botones y enlaces de toda la app (lo usa <code>.borderedProminent</code>).</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Tamaños y espacios por defecto</h4>
+    <ul>
+      <li>Todo se mide en <b>puntos (pt), no en píxeles</b>: el sistema multiplica ×2 o ×3 según la pantalla (@2x, @3x).</li>
+      <li><b>Área táctil mínima: 44 × 44 pt</b>; ningún botón debería ser más pequeño.</li>
+      <li><code>.padding()</code> sin número usa el <b>margen estándar</b> del sistema (unos 16 pt en iPhone).</li>
+      <li><code>List</code> y <code>Form</code> ya aplican márgenes y separadores.</li>
+      <li>La <b>zona segura (safe area)</b> evita la isla, la barra de inicio y las esquinas.</li>
+    </ul>
+<pre><code>VStack(alignment: .leading, spacing: 8) {
+    Text("Catedral").font(.largeTitle.bold()) // estilo de texto del sistema
+    Text("Monumento · siglo XVIII")
+        .font(.subheadline)
+        .foregroundStyle(.secondary) // color semántico: gris adaptable
+    Text("Abierto hoy de 9:00 a 20:00") // .body por defecto
+    Button("Cómo llegar", systemImage: "car") { }
+        .buttonStyle(.borderedProminent) // usa el AccentColor de la app
+        .controlSize(.large) // tamaños: .mini … .extraLarge
+    Text("Fondo secundario del sistema")
+        .padding() // margen estándar (unos 16 pt)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+    Label("Color de la marca", systemImage: "paintpalette")
+        .foregroundStyle(Color("MarcaUCAM")) // color propio de Assets
+        .imageScale(.large) // tamaño del SF Symbol
+}
+.padding()
+// Evita .font(.system(size: 17)): no crece cuando el usuario agranda el texto</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Toda pantalla es un árbol de vistas</h4>
+    <p><b>Contenedor</b>: organiza otras vistas (VStack, HStack…). <b>Vista final</b>: muestra un dato o una acción (Text, Image, Label, Spacer, Button). Ficha de un lugar: <code>VStack</code> → Text, Image, <code>HStack</code> (Label, Spacer, Image), Button.</p>
+    <p>Mapa de pantallas de <b>UrbanExplorer</b>: LoginView (si no hay sesión) → pestañas (TabView: las pestañas conviven en paralelo) → Explorar (List + SpotRowView) → SpotDetailView (push en NavigationStack) → NotaView (.sheet); Favoritos (LazyVGrid + SpotCardView); Ajustes (Form + @AppStorage).</p>
+    <div class="figure"><img src="img/admsx-mapa-pantallas.jpg" alt="Mapa de pantallas de UrbanExplorer: LoginView, pestaña Explorar con lista, SpotDetailView, NotaView como hoja, pestaña Favoritos con rejilla y pestaña Ajustes con formulario" loading="lazy" style="width:100%;max-width:820px"><div class="figcaption">Mapa de pantallas de UrbanExplorer (Imagen 11 de las diapositivas).</div></div>
+    <div class="figure"><svg viewBox="0 0 640 300" role="img" aria-label="Árbol de vistas de UrbanExplorer"><title>Árbol de vistas de UrbanExplorer</title><defs><marker id="admsx4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box-accent" x="8" y="6" width="150" height="28" rx="6"/><text x="83" y="25" text-anchor="middle" style="font-size:12px;font-weight:600">UrbanExplorerApp</text>
+      <path class="arrow" d="M24 34 V56 H40"/>
+      <rect class="box-accent" x="40" y="42" width="130" height="28" rx="6"/><text x="105" y="61" text-anchor="middle" style="font-size:12px;font-weight:600">WindowGroup</text>
+      <path class="arrow" d="M56 70 V92 H72"/>
+      <rect class="box-accent" x="72" y="78" width="110" height="28" rx="6"/><text x="127" y="97" text-anchor="middle" style="font-size:12px;font-weight:600">RaizView</text>
+      <path class="arrow" d="M182 92 H300" marker-end="url(#admsx4)"/>
+      <rect class="frame" x="302" y="78" width="250" height="28" rx="6"/><text x="427" y="97" text-anchor="middle" style="font-size:12px">.fullScreenCover → OnboardingView</text>
+      <path class="arrow" d="M88 106 V128 H104"/>
+      <rect class="box-accent" x="104" y="114" width="100" height="28" rx="6"/><text x="154" y="133" text-anchor="middle" style="font-size:12px;font-weight:600">TabView</text>
+      <path class="arrow" d="M120 142 V280"/>
+      <path class="arrow" d="M120 164 H136"/><path class="arrow" d="M120 202 H136"/><path class="arrow" d="M120 240 H136"/><path class="arrow" d="M120 278 H136"/>
+      <rect class="box" x="136" y="150" width="104" height="28" rx="6"/><text x="188" y="169" text-anchor="middle" style="font-size:12px">Tab Explorar</text>
+      <rect class="box" x="136" y="188" width="104" height="28" rx="6"/><text x="188" y="207" text-anchor="middle" style="font-size:12px">Tab Mapa</text>
+      <rect class="box" x="136" y="226" width="104" height="28" rx="6"/><text x="188" y="245" text-anchor="middle" style="font-size:12px">Tab Favoritos</text>
+      <rect class="box" x="136" y="264" width="104" height="28" rx="6"/><text x="188" y="283" text-anchor="middle" style="font-size:12px">Tab Ajustes</text>
+      <path class="arrow" d="M240 164 H258" marker-end="url(#admsx4)"/><path class="arrow" d="M240 202 H258" marker-end="url(#admsx4)"/><path class="arrow" d="M240 240 H258" marker-end="url(#admsx4)"/><path class="arrow" d="M240 278 H258" marker-end="url(#admsx4)"/>
+      <rect class="box-accent" x="260" y="150" width="140" height="28" rx="6"/><text x="330" y="169" text-anchor="middle" style="font-size:12px">NavigationSplitView</text>
+      <rect class="box" x="260" y="188" width="140" height="28" rx="6"/><text x="330" y="207" text-anchor="middle" style="font-size:12px">Map</text>
+      <rect class="box-accent" x="260" y="226" width="140" height="28" rx="6"/><text x="330" y="245" text-anchor="middle" style="font-size:12px">NavigationStack</text>
+      <rect class="box" x="260" y="264" width="140" height="28" rx="6"/><text x="330" y="283" text-anchor="middle" style="font-size:12px">Form</text>
+      <path class="arrow" d="M400 164 H418" marker-end="url(#admsx4)"/><path class="arrow" d="M400 202 H418" marker-end="url(#admsx4)"/><path class="arrow" d="M400 240 H418" marker-end="url(#admsx4)"/>
+      <text x="422" y="160" style="font-size:11px">List → SpotRowView</text>
+      <text x="422" y="175" style="font-size:11px">SpotDetailView ⇢ .sheet → NotaView</text>
+      <text x="422" y="207" style="font-size:11px">⇢ .sheet → panel (detents)</text>
+      <text x="422" y="245" style="font-size:11px">LazyVGrid → SpotCardView</text>
+    </svg><div class="figcaption">Árbol de vistas de UrbanExplorer. Recuadro discontinuo / «⇢»: modificador con punto que presenta otra vista encima (no es una pantalla del árbol).</div></div>
+    <div class="note">Los <b>modificadores con punto</b> como <code>.sheet</code>, <code>.fullScreenCover</code>, <code>.overlay</code>, <code>.alert</code> o <code>.popover</code> no son pantallas del árbol: se «cuelgan» de una vista y muestran otra encima.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec2">
+  <h2 class="cat-title">2. Reactividad y property wrappers</h2>
+  <div class="bloque">
+    <h4>La vista es función del estado: el ciclo que SwiftUI repite solo</h4>
+    <ul>
+      <li>El <b>estado</b> son los datos que pueden cambiar.</li>
+      <li><code>body</code> describe la pantalla para el estado actual.</li>
+      <li>Una acción del usuario cambia el estado… y SwiftUI <b>vuelve a llamar a body</b> y actualiza la pantalla.</li>
+      <li><b>Nunca cambias la pantalla: cambias el dato.</b></li>
+    </ul>
+    <div class="figure"><svg viewBox="0 0 640 230" role="img" aria-label="Ciclo: estado, body se recalcula, pantalla, acción del usuario"><title>Ciclo de actualización de una vista</title><defs><marker id="admsx1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box-accent" x="225" y="8" width="190" height="50" rx="8"/><text x="320" y="29" text-anchor="middle" style="font-size:13px;font-weight:600">1. Estado</text><text x="320" y="47" text-anchor="middle" class="small">@State esFavorito = false</text>
+      <rect class="box" x="440" y="90" width="190" height="50" rx="8"/><text x="535" y="111" text-anchor="middle" style="font-size:13px;font-weight:600">2. body se recalcula</text><text x="535" y="129" text-anchor="middle" class="small">SwiftUI llama a body</text>
+      <rect class="box" x="225" y="172" width="190" height="50" rx="8"/><text x="320" y="193" text-anchor="middle" style="font-size:13px;font-weight:600">3. Pantalla</text><text x="320" y="211" text-anchor="middle" class="small">botón con ♡ vacío</text>
+      <rect class="box" x="10" y="90" width="190" height="50" rx="8"/><text x="105" y="111" text-anchor="middle" style="font-size:13px;font-weight:600">4. Acción del usuario</text><text x="105" y="129" text-anchor="middle" class="small">esFavorito.toggle()</text>
+      <path class="arrow" d="M416 40 L520 88" marker-end="url(#admsx1)"/>
+      <path class="arrow" d="M520 142 L418 190" marker-end="url(#admsx1)"/>
+      <path class="arrow" d="M222 190 L120 142" marker-end="url(#admsx1)"/>
+      <path class="arrow" d="M120 88 L222 40" marker-end="url(#admsx1)"/>
+      <text x="320" y="112" text-anchor="middle" style="font-size:14px;font-weight:700">SwiftUI</text><text x="320" y="130" text-anchor="middle" class="small">repite el ciclo solo</text>
+    </svg><div class="figcaption">Ciclo de actualización de una vista (Imagen 13).</div></div>
+<pre><code>struct DetalleSpotView: View {
+    let spot: Spot
+    @State private var esFavorito = false     // 1. el estado
+    @State private var mostrarMas = false
+
+    var body: some View { // 2. se recalcula al cambiar el estado
+        VStack(alignment: .leading, spacing: 12) {
+            Text(spot.title).font(.title.bold())
+            Button(esFavorito ? "Quitar de favoritos" : "Añadir a favoritos",
+                   systemImage: esFavorito ? "heart.fill" : "heart") {
+                esFavorito.toggle() // 3. una acción cambia el estado…
+            }
+            Toggle("Ver más información", isOn: $mostrarMas) // $: lee y escribe
+            if mostrarMas { // 4. …y la pantalla se actualiza sola
+                Text(spot.description)
+            }
+        }
+        .padding()
+    }
+}</code></pre>
+    <div class="key"><b><code>$</code> crea un enlace (Binding):</b> con <code>$mostrarMas</code> el Toggle <b>lee y escribe</b> el estado. Sin <code>$</code>, solo se lee.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>¿Qué es un property wrapper?</h4>
+    <p>Una <b>etiqueta con @</b> delante de una variable que le dice a SwiftUI <b>dónde vive el dato y quién puede cambiarlo</b>; si el dato cambia, la vista se redibuja sola. Sin etiqueta (<code>let</code> o <code>var</code>) es un dato normal que se recibe. <b>Pregunta clave: ¿de quién es este dato?</b></p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Wrapper</th><th>En una frase</th><th>Explicación</th></tr>
+      <tr><td><code>@State</code></td><td>«El dato es MÍO»</td><td>La vista lo guarda y lo vigila. Si cambia, se redibuja.</td></tr>
+      <tr><td><code>@Binding</code></td><td>«Mando a distancia»</td><td>Cambia un dato que es de otra vista (el padre).</td></tr>
+      <tr><td><code>@Bindable</code></td><td>«Mando para un objeto»</td><td>Igual que @Binding, pero para un modelo <code>@Observable</code>.</td></tr>
+      <tr><td><code>@Environment</code></td><td>«Tablón de anuncios»</td><td>Lo que la app o el sistema dejan para cualquier vista.</td></tr>
+      <tr><td><code>@AppStorage</code></td><td>«Cajón que se guarda»</td><td>Un valor simple que sigue ahí al cerrar la app.</td></tr>
+      <tr><td><code>let</code> / <code>var</code></td><td>«Solo para mirar»</td><td>Un dato que me pasan y no necesito cambiar.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Fuente de verdad: cada dato vive en un solo sitio</h4>
+    <ul>
+      <li>Cada dato tiene un <b>dueño</b>: la vista que lo crea con <code>@State</code>.</li>
+      <li>Una subvista que <b>solo lo muestra</b> recibe un <code>let</code>.</li>
+      <li>Si <b>debe cambiarlo</b>, recibe un <code>@Binding</code> (se le pasa con <code>$</code>).</li>
+      <li>Si <b>solo avisa</b> de algo, recibe una <b>closure</b>.</li>
+      <li><b>Nunca dupliques el dato</b>: se desincroniza.</li>
+    </ul>
+    <div class="figure"><svg viewBox="0 0 640 210" role="img" aria-label="El padre pasa un let a CabeceraView, un Binding a BotonFavorito y una closure a SpotCardView"><title>Cómo llega un dato del padre a sus subvistas</title><defs><marker id="admsx3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box-accent" x="170" y="8" width="300" height="60" rx="8"/><text x="320" y="30" text-anchor="middle" style="font-size:13px;font-weight:700">DetalleSpotView (padre)</text><text x="320" y="47" text-anchor="middle" style="font-size:11px">@State private var esFavorito = false</text><text x="320" y="61" text-anchor="middle" class="small">fuente de verdad: el dato vive aquí</text>
+      <rect class="box" x="10" y="142" width="190" height="56" rx="8"/><text x="105" y="164" text-anchor="middle" style="font-size:13px;font-weight:600">CabeceraView</text><text x="105" y="184" text-anchor="middle" style="font-size:11px">let titulo: String</text>
+      <rect class="box" x="225" y="142" width="190" height="56" rx="8"/><text x="320" y="164" text-anchor="middle" style="font-size:13px;font-weight:600">BotonFavorito</text><text x="320" y="184" text-anchor="middle" style="font-size:11px">@Binding var esFavorito</text>
+      <rect class="box" x="440" y="142" width="190" height="56" rx="8"/><text x="535" y="164" text-anchor="middle" style="font-size:13px;font-weight:600">SpotCardView</text><text x="535" y="184" text-anchor="middle" style="font-size:11px">var alPulsar: () -&gt; Void</text>
+      <path class="arrow" d="M200 68 L110 140" marker-end="url(#admsx3)"/>
+      <path class="arrow" d="M310 70 V140" marker-start="url(#admsx3)" marker-end="url(#admsx3)"/>
+      <path class="arrow" d="M440 68 L530 140" marker-end="url(#admsx3)"/>
+      <text x="150" y="96" text-anchor="end" class="small">valor: solo lectura</text>
+      <text x="320" y="112" text-anchor="start" class="small"> $esFavorito: lee y escribe</text>
+      <text x="492" y="96" text-anchor="start" class="small">closure: solo avisa</text>
+    </svg><div class="figcaption">Cómo llega un dato del padre a sus subvistas (Imagen 15).</div></div>
+<pre><code>struct DetalleSpotView: View {
+    @State private var esFavorito = false // dueño: @State
+    var body: some View {
+        VStack {
+            CabeceraView(titulo: "Catedral") // solo lee: let
+            BotonFavorito(esFavorito: $esFavorito) // lee y escribe: $ → @Binding
+            Text(esFavorito ? "En tus favoritos" : "Sin guardar")
+        }
+    }
+}
+
+struct CabeceraView: View {
+    let titulo: String // dato de solo lectura
+    var body: some View { Text(titulo).font(.title) }
+}
+
+struct BotonFavorito: View {
+    @Binding var esFavorito: Bool // apunta al @State del padre
+    var body: some View {
+        Button("Favorito", systemImage: "heart") { esFavorito.toggle() }
+    }
+}</code></pre>
+    <p>El hijo escribe en el <code>@State</code> del padre a través del <code>@Binding</code>: los dos ven siempre el mismo valor.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>@Observable: que SwiftUI se entere de los cambios de una clase</h4>
+    <ul>
+      <li><b>Clase sin @Observable</b>: el dato cambia, pero SwiftUI no se entera: la pantalla sigue mostrando el valor antiguo.</li>
+      <li><b>Con @Observable</b>: SwiftUI apunta qué propiedades lee cada <code>body</code>. Al cambiar una, <b>solo se redibujan las vistas que la leen</b> (las que leen otra propiedad no se tocan).</li>
+      <li>Es una <b>clase</b> para que todas las vistas compartan <b>el mismo objeto</b>. Las vistas no hacen nada especial: basta con leer la propiedad en <code>body</code>.</li>
+      <li>Las <b>propiedades calculadas</b> también se vigilan.</li>
+    </ul>
+<pre><code>@Observable // SwiftUI vigila sus propiedades
+class SpotListViewModel {
+    var spots: [Spot] = []
+    var textoBusqueda = ""
+    var numeroFavoritos: Int { spots.filter(\.isFavorite).count } // calculada: también se vigila
+    func alternarFavorito(_ spot: Spot) {
+        if let i = spots.firstIndex(where: { $0.id == spot.id }) { spots[i].isFavorite.toggle() }
+    }
+}
+
+struct ContadorFavoritosView: View {
+    let vm: SpotListViewModel // solo lee: sin wrapper
+    var body: some View { Text("\(vm.numeroFavoritos) favoritos") }
+}
+// Al pulsar: cambia spots → cambia numeroFavoritos → se redibuja ContadorFavoritosView</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Compartir un modelo @Observable: @State, @Environment y @Bindable</h4>
+    <ul>
+      <li>Quien lo <b>crea</b> lo guarda con <code>@State</code>.</li>
+      <li>Para <b>toda la app</b>: <code>.environment(objeto)</code> al inyectarlo y <code>@Environment(Tipo.self)</code> al leerlo (lo ve cualquier vista de debajo).</li>
+      <li>Para una subvista que <b>edita</b>: <code>@Bindable</code> permite usar <code>$</code> con el objeto.</li>
+      <li>Si <b>solo lo lee</b>, basta con una propiedad normal (<code>let</code>/<code>var</code>).</li>
+    </ul>
+<pre><code>@Observable class FiltrosModel {     // modelo compartido (macro, no wrapper)
+    var soloAbiertos = false
+    var radioKm = 5.0
+}
+
+struct ExplorarView: View {
+    @State private var filtros = FiltrosModel() // dueño: crea el modelo con @State
+    @State private var mostrarFiltros = false
+    var body: some View {
+        Button("Filtros") { mostrarFiltros = true }
+            .sheet(isPresented: $mostrarFiltros) { FiltrosView(filtros: filtros) }
+    }
+}
+
+struct FiltrosView: View {
+    @Bindable var filtros: FiltrosModel // lo recibe y necesita $ → @Bindable
+    var body: some View {
+        Form {
+            Toggle("Solo abiertos", isOn: $filtros.soloAbiertos)
+            Slider(value: $filtros.radioKm, in: 1...20)
+        }
+    }
+}</code></pre>
+    <div class="note">Si <code>FiltrosView</code> solo leyera los filtros, bastaría con <code>var filtros: FiltrosModel</code>, sin <code>@Bindable</code>. Fíjate en que al crear la hoja se pasa <code>filtros</code> <b>sin $</b>: es un objeto, no un Binding.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Los wrappers trabajando juntos</h4>
+<pre><code>@main struct UrbanExplorerApp: App {
+    @State private var auth = AuthViewModel() // dueño: @State
+    var body: some Scene { WindowGroup { RaizView().environment(auth) } }   // lo inyecta
+}
+
+struct AjustesView: View {
+    @Environment(AuthViewModel.self) private var auth // lo lee del entorno
+    @Environment(\.dismiss) private var dismiss // valor del sistema
+    @AppStorage("radioKm") private var radioKm = 5.0 // preferencia persistente
+    @State private var confirmar = false // estado propio
+    var body: some View {
+        Form {
+            Stepper("Radio: \(Int(radioKm)) km", value: $radioKm, in: 1...20)
+            InterruptorView(activo: $confirmar) // le pasa un @Binding
+            Button("Cerrar sesión", role: .destructive) { auth.cerrarSesion(); dismiss() }
+        }
+    }
+}
+
+struct InterruptorView: View {
+    @Binding var activo: Bool // escribe en el padre
+    var body: some View { Toggle("Pedir confirmación", isOn: $activo) }
+}</code></pre>
+    <div class="key"><code>@Observable</code> es una <b>macro, no un wrapper</b>: el dueño lo guarda con <code>@State</code> y el resto lo recibe.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Otros property wrappers: persistencia, entorno, foco y SwiftData</h4>
+<pre><code>// @AppStorage: valor simple guardado en UserDefaults (sobrevive al cerrar la app)
+@AppStorage("onboardingVisto") private var onboardingVisto = false
+
+// @SceneStorage: recuerda el estado de la ventana (pestaña, borrador…)
+@SceneStorage("pestanaSeleccionada") private var pestana = "explorar"
+
+// @FocusState: qué campo tiene el teclado
+@FocusState private var campo: Campo?
+TextField("Título", text: $titulo).focused($campo, equals: .titulo)
+Button("Listo") { campo = nil }                         // oculta el teclado
+
+// @Environment: valores que da el sistema o que inyecta un ancestro
+@Environment(\.dismiss) private var dismiss                 // cerrar la hoja actual
+@Environment(\.colorScheme) private var esquema             // claro u oscuro
+@Environment(\.horizontalSizeClass) private var anchura     // .compact o .regular
+
+// @Query (SwiftData): lee y observa modelos guardados (Clase 5)
+@Query(sort: \Nota.fecha, order: .reverse) private var notas: [Nota]</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>¿Qué wrapper uso? Cuatro preguntas para decidir</h4>
+    <div class="figure"><svg viewBox="0 0 640 290" role="img" aria-label="Diagrama de decisión de property wrappers"><title>Diagrama de decisión de property wrappers</title><defs><marker id="admsx2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box-accent" x="8" y="10" width="190" height="48" rx="8"/><text x="103" y="39" text-anchor="middle" style="font-size:13px;font-weight:600">¿Lo crea esta vista?</text>
+      <rect class="box-accent" x="8" y="84" width="190" height="48" rx="8"/><text x="103" y="104" text-anchor="middle" style="font-size:13px;font-weight:600">¿Lo recibe y lo</text><text x="103" y="121" text-anchor="middle" style="font-size:13px;font-weight:600">tiene que cambiar?</text>
+      <rect class="box-accent" x="8" y="158" width="190" height="48" rx="8"/><text x="103" y="178" text-anchor="middle" style="font-size:13px;font-weight:600">¿Lo necesitan muchas</text><text x="103" y="195" text-anchor="middle" style="font-size:13px;font-weight:600">vistas o lo da el sistema?</text>
+      <rect class="box-accent" x="8" y="232" width="190" height="48" rx="8"/><text x="103" y="261" text-anchor="middle" style="font-size:13px;font-weight:600">¿Solo lo muestra?</text>
+      <path class="arrow" d="M103 58 V82" marker-end="url(#admsx2)"/><text x="110" y="74" class="small">no</text>
+      <path class="arrow" d="M103 132 V156" marker-end="url(#admsx2)"/><text x="110" y="148" class="small">no</text>
+      <path class="arrow" d="M103 206 V230" marker-end="url(#admsx2)"/><text x="110" y="222" class="small">no</text>
+      <path class="arrow" d="M198 34 H226" marker-end="url(#admsx2)"/><text x="203" y="28" class="small">sí</text>
+      <path class="arrow" d="M198 108 H226" marker-end="url(#admsx2)"/><text x="203" y="102" class="small">sí</text>
+      <path class="arrow" d="M198 182 H226" marker-end="url(#admsx2)"/><text x="203" y="176" class="small">sí</text>
+      <path class="arrow" d="M198 256 H226" marker-end="url(#admsx2)"/><text x="203" y="250" class="small">sí</text>
+      <rect class="box" x="228" y="10" width="128" height="48" rx="8"/><text x="292" y="31" text-anchor="middle" style="font-size:13px;font-weight:700">@State</text><text x="292" y="49" text-anchor="middle" class="small" style="font-size:10.5px">un valor (Bool, String…)</text>
+      <rect class="box" x="364" y="10" width="128" height="48" rx="8"/><text x="428" y="31" text-anchor="middle" style="font-size:13px;font-weight:700">@State</text><text x="428" y="49" text-anchor="middle" class="small" style="font-size:10.5px">un objeto @Observable</text>
+      <rect class="box" x="500" y="10" width="132" height="48" rx="8"/><text x="566" y="31" text-anchor="middle" style="font-size:13px;font-weight:700">@AppStorage</text><text x="566" y="49" text-anchor="middle" class="small" style="font-size:10.5px">sobrevive al cierre</text>
+      <rect class="box" x="228" y="84" width="128" height="48" rx="8"/><text x="292" y="105" text-anchor="middle" style="font-size:13px;font-weight:700">@Binding</text><text x="292" y="123" text-anchor="middle" class="small" style="font-size:10.5px">un valor del padre</text>
+      <rect class="box" x="364" y="84" width="128" height="48" rx="8"/><text x="428" y="105" text-anchor="middle" style="font-size:13px;font-weight:700">@Bindable</text><text x="428" y="123" text-anchor="middle" class="small" style="font-size:10.5px">un objeto @Observable</text>
+      <rect class="box" x="228" y="158" width="190" height="48" rx="8"/><text x="323" y="179" text-anchor="middle" style="font-size:13px;font-weight:700">@Environment(T.self)</text><text x="323" y="197" text-anchor="middle" class="small">un objeto de la app</text>
+      <rect class="box" x="426" y="158" width="190" height="48" rx="8"/><text x="521" y="179" text-anchor="middle" style="font-size:13px;font-weight:700">@Environment(\.…)</text><text x="521" y="197" text-anchor="middle" class="small">algo del sistema</text>
+      <rect class="box" x="228" y="232" width="190" height="48" rx="8"/><text x="323" y="253" text-anchor="middle" style="font-size:13px;font-weight:700">let / var</text><text x="323" y="271" text-anchor="middle" class="small">un valor o un objeto</text>
+    </svg><div class="figcaption">Diagrama de decisión de property wrappers (Imagen 18).</div></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Wrapper</th><th>Para qué</th><th>Cuándo usarlo</th><th>En UrbanExplorer</th></tr>
+      <tr><td><code>@State</code></td><td>Estado propio de la vista</td><td>La vista crea el dato</td><td><code>pestana</code>, <code>mostrarFiltros</code></td></tr>
+      <tr><td><code>@Binding</code></td><td>Escribir un valor del padre</td><td>La subvista lo modifica</td><td><code>BotonFavorito($fav)</code></td></tr>
+      <tr><td><code>@Bindable</code></td><td>Enlaces <code>$</code> a un @Observable</td><td>Editar un modelo recibido</td><td>FiltrosView, ExplorarView</td></tr>
+      <tr><td><code>@Environment</code></td><td>Valores del sistema u objetos</td><td>Lo usan muchas vistas</td><td><code>\.dismiss</code>, AuthViewModel</td></tr>
+      <tr><td><code>@AppStorage</code></td><td>Valor simple en UserDefaults</td><td>Preferencias persistentes</td><td><code>onboardingVisto</code></td></tr>
+      <tr><td><code>@SceneStorage</code></td><td>Estado de la ventana</td><td>Restaurar al volver</td><td>Pestaña seleccionada</td></tr>
+      <tr><td><code>@FocusState</code></td><td>Foco del teclado</td><td>Saltar de campo, ocultar</td><td>NotaView</td></tr>
+      <tr><td><code>@Query</code></td><td>Leer modelos de SwiftData</td><td>Listas guardadas en local</td><td>Notas del lugar</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Antes de iOS 17: ObservableObject (código antiguo y tutoriales)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Antes (ObservableObject)</th><th>Ahora (@Observable, iOS 17)</th><th>Qué cambia</th></tr>
+      <tr><td><code>class VM: ObservableObject</code></td><td><code>@Observable class VM</code></td><td>Macro en la clase</td></tr>
+      <tr><td><code>@Published var x</code></td><td><code>var x</code></td><td>Todo se observa solo</td></tr>
+      <tr><td><code>@StateObject var vm = VM()</code></td><td><code>@State var vm = VM()</code></td><td>La vista es dueña</td></tr>
+      <tr><td><code>@ObservedObject var vm</code></td><td><code>var vm</code> o <code>@Bindable var vm</code></td><td><code>@Bindable</code> si necesitas <code>$</code></td></tr>
+      <tr><td><code>@EnvironmentObject var vm</code></td><td><code>@Environment(VM.self) var vm</code></td><td>Se lee por tipo</td></tr>
+      <tr><td><code>.environmentObject(vm)</code></td><td><code>.environment(vm)</code></td><td>Se inyecta igual</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec3">
+  <h2 class="cat-title">3. Estructura: pestañas, páginas, vista dividida y pilas</h2>
+  <div class="bloque">
+    <h4>Qué contenedor de navegación elegir</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Contenedor</th><th>Cuándo usarlo</th><th>Disponible</th><th>En UrbanExplorer</th></tr>
+      <tr><td><code>NavigationStack</code></td><td>Jerarquía: lista ▸ detalle ▸ más detalle</td><td>iOS 16</td><td>Dentro de cada pestaña</td></tr>
+      <tr><td><code>TabView</code></td><td>Secciones paralelas e independientes (2-5)</td><td>iOS 13 (<code>Tab</code>: iOS 18)</td><td>Raíz: Explorar, Mapa, Favoritos, Ajustes</td></tr>
+      <tr><td><code>TabView .page</code></td><td>Secuencia corta que se recorre deslizando</td><td>iOS 14</td><td>Bienvenida y galería de fotos</td></tr>
+      <tr><td><code>NavigationSplitView</code></td><td>Lista y detalle a la vez en pantallas anchas</td><td>iOS 16</td><td>Pestaña Explorar en iPad</td></tr>
+      <tr><td><code>sheet</code> / <code>fullScreenCover</code></td><td>Tarea puntual sobre la pantalla actual</td><td>iOS 13-14</td><td>Filtros, nueva nota, bienvenida</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>TabView: la barra de pestañas (iOS 13; estilo clásico <code>.tabItem</code>)</h4>
+    <ul>
+      <li>De <b>2 a 5 pestañas</b>; más se agrupan en «Más».</li>
+      <li>Cada pestaña <b>mantiene su propio estado y su pila</b> de navegación (Explorar conserva su navegación al cambiar de pestaña).</li>
+      <li>Icono y texto con <code>Label</code> y SF Symbols; <code>.badge</code> muestra contadores (favoritos, avisos).</li>
+      <li><b>No uses pestañas para acciones</b> (crear, compartir): para eso, botones.</li>
+      <li>La selección con un <b>enum</b> permite cambiar de pestaña desde código (por ejemplo, tras guardar un favorito): <code>pestana = .mapa</code>.</li>
+    </ul>
+<pre><code>enum Pestana: Hashable { case explorar, mapa, favoritos, ajustes }
+
+struct RaizView: View {
+    @State private var pestana: Pestana = .explorar
+    @State private var viewModel = SpotListViewModel()
+
+    var body: some View {
+        TabView(selection: $pestana) {
+            ExplorarView(viewModel: viewModel)
+                .tabItem { Label("Explorar", systemImage: "list.bullet") }.tag(Pestana.explorar)
+            MapaView(viewModel: viewModel)
+                .tabItem { Label("Mapa", systemImage: "map") }.tag(Pestana.mapa)
+            FavoritosView(viewModel: viewModel)
+                .tabItem { Label("Favoritos", systemImage: "heart") }
+                .badge(viewModel.numeroFavoritos)
+                .tag(Pestana.favoritos)
+            AjustesView()
+                .tabItem { Label("Ajustes", systemImage: "gearshape") }.tag(Pestana.ajustes)
+        }
+    }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>La API Tab de iOS 18: barra lateral adaptable en iPad</h4>
+    <p><code>Tab</code> sustituye a <code>.tabItem</code>; <code>.tabViewStyle(.sidebarAdaptable)</code> convierte las pestañas en <b>barra lateral en iPad</b>. Si la app debe funcionar en iOS 17, la raíz elige una vista u otra con <code>if #available</code>.</p>
+<pre><code>// iOS 18 o posterior: Tab sustituye a .tabItem
+struct PestanasModernas: View {
+    @Bindable var vm: SpotListViewModel
+    @State private var pestana: Pestana = .explorar
+
+    var body: some View {
+        TabView(selection: $pestana) {
+            Tab("Explorar", systemImage: "list.bullet", value: .explorar) { ExplorarView(viewModel: vm) }
+            Tab("Mapa", systemImage: "map", value: .mapa) { MapaView(viewModel: vm) }
+            Tab("Favoritos", systemImage: "heart", value: .favoritos) { FavoritosView(viewModel: vm) }
+                .badge(vm.numeroFavoritos)
+        }
+        .tabViewStyle(.sidebarAdaptable)   // barra lateral en iPad
+    }
+}
+// PestanasClasicas: el TabView con .tabItem anterior (iOS 17)
+// En la raíz se elige una u otra según la versión del dispositivo:
+if #available(iOS 18, *) {
+    PestanasModernas(vm: vm)
+} else {
+    PestanasClasicas(vm: vm)
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>TabView con estilo de páginas (iOS 14)</h4>
+    <ul>
+      <li><code>.tabViewStyle(.page)</code> convierte las pestañas en <b>páginas deslizables</b>; los <b>puntos</b> inferiores indican la posición.</li>
+      <li>Ideal para <b>bienvenida (onboarding)</b> o <b>galerías</b>. Pocas páginas: más de 5 se vuelve tedioso.</li>
+      <li>Alternativa: <code>ScrollView</code> con <code>.scrollTargetBehavior(.paging)</code>.</li>
+    </ul>
+<pre><code>struct OnboardingView: View {
+    @AppStorage("onboardingVisto") private var visto = false
+    @State private var pagina = 0
+    private let paginas = [("Descubre Murcia", "map"), ("Guarda favoritos", "heart"),
+                           ("Úsala sin conexión", "wifi.slash")]
+    var body: some View {
+        TabView(selection: $pagina) {
+            ForEach(paginas.indices, id: \.self) { i in
+                ContentUnavailableView(paginas[i].0, systemImage: paginas[i].1).tag(i)
+            }
+        }
+        .tabViewStyle(.page)
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .safeAreaInset(edge: .bottom) {
+            Button(pagina &lt; paginas.count - 1 ? "Siguiente" : "Empezar") {
+                if pagina &lt; paginas.count - 1 { withAnimation { pagina += 1 } } else { visto = true }
+            }
+            .buttonStyle(.borderedProminent)
+        }
+    }
+}
+// En la raíz: .fullScreenCover(isPresented: $mostrarBienvenida) { OnboardingView() }</code></pre>
+    <div class="note">Se muestra <b>solo la primera vez</b>: <code>@AppStorage("onboardingVisto")</code> guarda que ya se vio; <code>.indexViewStyle(.page(backgroundDisplayMode: .always))</code> pone fondo a los puntos.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>NavigationSplitView: lista y detalle a la vez (iOS 16)</h4>
+    <ul>
+      <li>Dos o tres columnas: <b>lateral, contenido y detalle</b>. En iPad y Mac se ven a la vez.</li>
+      <li>En iPhone se <b>colapsa automáticamente a una pila</b>.</li>
+      <li>La <b>selección</b> de la lista (<code>List(selection:)</code>) decide el detalle; sin selección, el detalle muestra un <b>estado vacío</b> (<code>ContentUnavailableView</code>).</li>
+    </ul>
+<pre><code>struct ExplorarView: View {
+    @Bindable var viewModel: SpotListViewModel
+    @State private var seleccion: Spot.ID?
+
+    var body: some View {
+        NavigationSplitView {
+            List(viewModel.spotsFiltrados, selection: $seleccion) { spot in
+                NavigationLink(value: spot.id) { SpotRowView(spot: spot) }
+            }
+            .navigationTitle("Explorar")
+            .searchable(text: $viewModel.textoBusqueda)
+        } detail: {
+            if let spot = viewModel.spotsFiltrados.first(where: { $0.id == seleccion }) {
+                SpotDetailView(spot: spot)
+            } else {
+                ContentUnavailableView("Elige un lugar", systemImage: "mappin.and.ellipse")
+            }
+        }
+    }
+}</code></pre>
+    <div class="key">Pruébalo en el <b>simulador de iPad girándolo</b>: en iPhone se ve como una pila; en iPad, con dos columnas.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>NavigationStack con destinos: navegar por valor</h4>
+<pre><code>struct FavoritosView: View {
+    @Bindable var viewModel: SpotListViewModel
+    @State private var camino = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $camino) {
+            List(viewModel.favoritos) { spot in
+                NavigationLink(value: spot) { SpotRowView(spot: spot) }
+            }
+            .navigationTitle("Favoritos")
+            .navigationDestination(for: Spot.self) { spot in
+                SpotDetailView(spot: spot)
+            }
+        }
+    }
+}
+// Spot debe ser Hashable para usarlo como valor de navegación.
+// Volver a la raíz desde código (por ejemplo, tras borrar):
+// camino = NavigationPath()</code></pre>
+    <ul>
+      <li><code>NavigationLink(value:)</code> empuja un <b>valor</b>; <code>.navigationDestination(for: Tipo.self)</code> decide qué vista mostrar para ese tipo.</li>
+      <li>El tipo del valor debe ser <b>Hashable</b>.</li>
+      <li>Con el <b>camino</b> (<code>path</code>) puedes volver a la raíz desde código. Cada pestaña tiene su propia pila.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>La barra de navegación</h4>
+    <ul>
+      <li>La pone <code>NavigationStack</code>; tú solo das el título (<code>.navigationTitle</code>).</li>
+      <li>El <b>botón atrás aparece solo</b>, con el título de la pantalla anterior; <b>mantenerlo pulsado</b> permite saltar varias.</li>
+      <li><b>Deslizar desde el borde izquierdo</b> también vuelve atrás.</li>
+      <li>Título grande (<code>.large</code>) o pequeño (<code>.inline</code>) con <code>.navigationBarTitleDisplayMode</code>.</li>
+      <li>Botones con <code>.toolbar</code> + <code>ToolbarItem</code>. Se puede ocultar (<code>.toolbar(.hidden, for: .navigationBar)</code>) o darle fondo con <code>.toolbarBackground</code>.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Cómo se vuelve atrás (depende de cómo se llegó)</h4>
+<pre><code>// 1. Desde una vista empujada (push) o una hoja: dismiss
+struct NotaView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        Button("Guardar y volver") { guardar(); dismiss() }   // cierra la hoja o vuelve atrás
+    }
+}
+// 2. Con un camino de navegación (path): volver uno o volver a la raíz
+@State private var camino = NavigationPath()
+camino.removeLast()                                          // como pulsar «atrás»
+camino = NavigationPath()                                    // vuelve a la pantalla inicial
+
+// 3. Botón atrás propio (el del sistema se oculta)
+SpotDetailView(spot: spot)
+    .navigationBarBackButtonHidden(true)
+    .toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Explorar", systemImage: "chevron.left") { dismiss() }
+        }
+    }
+// 4. Ir a otra pestaña desde código: pestana = .mapa</code></pre>
+    <div class="key"><code>dismiss()</code> sirve tanto para <b>cerrar una hoja</b> como para <b>deshacer un push</b>: hace lo que corresponda.</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Se llegó con…</th><th>El usuario vuelve con…</th><th>El código vuelve con…</th></tr>
+      <tr><td>Push (<code>NavigationLink</code>)</td><td>Botón atrás o deslizar desde el borde</td><td><code>dismiss()</code> o <code>camino.removeLast()</code></td></tr>
+      <tr><td>Varios push</td><td>Mantener pulsado el botón atrás</td><td><code>camino = NavigationPath()</code></td></tr>
+      <tr><td><code>.sheet</code></td><td>Deslizar hacia abajo o «Cancelar»</td><td><code>dismiss()</code> o <code>mostrar = false</code></td></tr>
+      <tr><td><code>.fullScreenCover</code></td><td><b>Solo con un botón que pongas tú</b></td><td><code>dismiss()</code> o <code>mostrar = false</code></td></tr>
+      <tr><td><code>.alert</code> / <code>.confirmationDialog</code></td><td>Cualquier botón o «Cancelar»</td><td>Se cierra solo al pulsar</td></tr>
+      <tr><td>Otra pestaña</td><td>Tocar la pestaña</td><td><code>pestana = .explorar</code></td></tr>
+      <tr><td><code>NavigationSplitView</code></td><td>Atrás en iPhone; en iPad, ambas a la vez</td><td><code>seleccion = nil</code></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec4">
+  <h2 class="cat-title">4. Modales, barras, hojas, buscadores, Material y login</h2>
+  <div class="bloque">
+    <h4>Presentaciones modales: cuál usar</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Modificador</th><th>Uso adecuado</th><th>Detalles útiles</th><th>En UrbanExplorer</th></tr>
+      <tr><td><code>.sheet</code></td><td>Tarea secundaria que se descarta deslizando</td><td><code>.presentationDetents([.medium, .large])</code></td><td>Filtros, nueva nota</td></tr>
+      <tr><td><code>.fullScreenCover</code></td><td>Flujo que debe completarse</td><td>No se cierra deslizando</td><td>Bienvenida, login</td></tr>
+      <tr><td><code>.inspector</code> (iOS 17)</td><td>Panel lateral de propiedades</td><td>Columna en iPad; hoja en iPhone</td><td>Información extra del lugar</td></tr>
+      <tr><td><code>.alert</code></td><td>Aviso breve con 1-2 acciones</td><td>Rol <code>.destructive</code> y <code>.cancel</code></td><td>Error de red</td></tr>
+      <tr><td><code>.confirmationDialog</code></td><td>Elegir entre varias acciones</td><td>Ideal para borrar</td><td>Eliminar lugar o cuenta</td></tr>
+      <tr><td><code>.popover</code></td><td>Contenido anclado a un botón</td><td>En iPhone se muestra como hoja</td><td>Leyenda del mapa</td></tr>
+    </table></div>
+    <div class="figure"><img src="img/admsx-modales.jpg" alt="Seis presentaciones modales en iPhone: sheet large, sheet medium, fullScreenCover, alert, confirmationDialog y popover" loading="lazy" style="width:100%;max-width:820px"><div class="figcaption">.sheet .large (casi toda la pantalla) y .medium (media altura), .fullScreenCover (ocupa todo; no se desliza), .alert (aviso con 1-2 botones), .confirmationDialog (lista de acciones abajo) y .popover (globo anclado al botón). Imagen 24.</div></div>
+<pre><code>struct SpotDetailView: View {
+    @State private var nota = false
+    @State private var alerta = false
+    @State private var borrar = false
+    @State private var leyenda = false
+
+    var body: some View {
+        ScrollView { /* contenido del lugar */ }
+            .sheet(isPresented: $nota) { NotaView().presentationDetents([.medium, .large]) }
+            .alert("Sin conexión", isPresented: $alerta) { Button("Reintentar") { recargar() } }
+            .confirmationDialog("¿Eliminar el lugar?", isPresented: $borrar,
+                                titleVisibility: .visible) {
+                Button("Eliminar", role: .destructive) { eliminar() }
+            }
+            .toolbar {
+                Button("Leyenda", systemImage: "info.circle") { leyenda = true }
+                    .popover(isPresented: $leyenda) {
+                        LeyendaView().presentationCompactAdaptation(.popover)
+                    }
+            }
+    }
+}</code></pre>
+    <div class="key">Cada modal se enlaza a un <b>Bool con $</b>: <code>true</code> lo muestra y el sistema lo pone a <code>false</code> al cerrarlo.</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> como en iPhone el popover se mostraría como hoja, <code>.presentationCompactAdaptation(.popover)</code> obliga a mantener el globo también en iPhone.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Barra de navegación y botones de barra (<code>.toolbar</code>)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Placement / elemento</th><th>Dónde / para qué</th></tr>
+      <tr><td><code>.topBarLeading</code></td><td>A la izquierda (perfil, editar)</td></tr>
+      <tr><td><code>.topBarTrailing</code></td><td>A la derecha (acciones principales: filtros, ordenar)</td></tr>
+      <tr><td><code>.bottomBar</code></td><td>Barra inferior con información o acciones</td></tr>
+      <tr><td><code>.keyboard</code></td><td>Sobre el teclado (botón «Listo»)</td></tr>
+      <tr><td><code>Menu</code></td><td>Agrupa opciones sin llenar la barra</td></tr>
+      <tr><td><code>.navigationTitle</code></td><td>Título grande que se contrae al hacer scroll</td></tr>
+    </table></div>
+<pre><code>NavigationStack {
+    List(viewModel.spotsFiltrados) { SpotRowView(spot: $0) }
+        .navigationTitle("Explorar")
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Perfil", systemImage: "person.crop.circle") { mostrarPerfil = true }
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Filtros", systemImage: "slider.horizontal.3") { mostrarFiltros = true }
+                Menu("Ordenar", systemImage: "arrow.up.arrow.down") {
+                    Picker("Orden", selection: $viewModel.orden) {
+                        ForEach(Orden.allCases) { Text($0.nombre).tag($0) }
+                    }
+                }
+            }
+            ToolbarItem(placement: .bottomBar) {
+                Text("\(viewModel.spotsFiltrados.count) lugares").font(.footnote)
+            }
+        }
+}</code></pre>
+    <p>La ubicación (<b>placement</b>) dice dónde va cada botón; el sistema adapta el aspecto a iPhone y iPad. <code>ToolbarItemGroup</code> agrupa varios en la misma posición.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Hoja inferior (bottom sheet): detents, asa y mapa activo detrás</h4>
+    <ul>
+      <li>Un <b>detent</b> es una <b>altura de parada</b>: al soltar la hoja, se queda en una de ellas: <code>.height(n)</code> (fija), <code>.fraction(0.3)</code> (proporción), <code>.medium</code> (media pantalla) y <code>.large</code> (casi entera).</li>
+      <li>El <b>asa</b> (drag indicator) es la rayita gris de arriba: invita a arrastrar.</li>
+      <li>Con <code>presentationBackgroundInteraction</code> el mapa de detrás sigue respondiendo (iOS 16.4). Es la «bottom sheet» de Android.</li>
+    </ul>
+<pre><code>struct MapaConPanelView: View {
+    @Bindable var viewModel: SpotListViewModel
+    @State private var mostrarPanel = true
+    @State private var altura: PresentationDetent = .height(120)
+
+    var body: some View {
+        Map()
+            .sheet(isPresented: $mostrarPanel) {
+                ListaCercanosView(viewModel: viewModel)
+                    .presentationDetents([.height(120), .medium, .large], selection: $altura)
+                    .presentationDragIndicator(.visible)
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    .presentationCornerRadius(24)
+                    .interactiveDismissDisabled()
+            }
+    }
+}
+// .height(n): altura fija · .fraction(0.3): proporción · .medium y .large: del sistema</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>.interactiveDismissDisabled()</code> impide cerrar la hoja deslizándola hacia abajo (el panel queda siempre sobre el mapa).</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Buscadores: <code>.searchable</code>, ámbitos, sugerencias y pestaña de búsqueda</h4>
+    <ul>
+      <li><code>.searchable</code> añade el campo a la barra de navegación.</li>
+      <li><code>.searchScopes</code>: botones para acotar la búsqueda (iOS 16.4). <code>.searchSuggestions</code>: recientes o sugerencias mientras escribes.</li>
+      <li><code>Tab(role: .search)</code>: pestaña de búsqueda separada a la derecha (iOS 18); pon <code>.searchable</code> dentro de esa pestaña.</li>
+      <li>Sin resultados: <code>ContentUnavailableView.search</code>. El <b>ViewModel filtra</b> la lista.</li>
+    </ul>
+<pre><code>List(viewModel.spotsFiltrados) { SpotRowView(spot: $0) }
+    .searchable(text: $viewModel.textoBusqueda,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Buscar lugares")
+    .searchScopes($viewModel.ambito) { // iOS 16.4
+        ForEach(Categoria.allCases) { Text($0.nombre).tag($0) }
+    }
+    .searchSuggestions {
+        ForEach(viewModel.recientes, id: \.self) { texto in
+            Label(texto, systemImage: "clock").searchCompletion(texto)
+        }
+    }
+    .overlay {
+        if viewModel.spotsFiltrados.isEmpty, viewModel.textoBusqueda.isEmpty == false {
+            ContentUnavailableView.search(text: viewModel.textoBusqueda)
+        }
+    }
+// iOS 18 o posterior: pestaña de búsqueda separada en la barra de pestañas
+Tab(value: Pestana.buscar, role: .search) {
+    NavigationStack { BuscarView(viewModel: viewModel) }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Componentes de Material (Android) en iOS</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Material (Android)</th><th>Equivalente en SwiftUI</th><th>Nativo</th><th>Consejo</th></tr>
+      <tr><td>Top app bar</td><td><code>NavigationStack</code> + <code>.toolbar</code></td><td>Sí</td><td>Título grande que se contrae</td></tr>
+      <tr><td>Bottom navigation</td><td><code>TabView</code></td><td>Sí</td><td>De 2 a 5 pestañas</td></tr>
+      <tr><td>Navigation drawer</td><td><code>NavigationSplitView</code> (lateral)</td><td>Sí</td><td>Solo en pantallas anchas</td></tr>
+      <tr><td>Bottom sheet</td><td><code>.sheet</code> + <code>presentationDetents</code></td><td>Sí</td><td>Asa visible si cambia de altura</td></tr>
+      <tr><td>FAB</td><td>Botón en <code>.toolbar</code> o <code>.overlay</code></td><td><b>No</b></td><td>Mejor un botón + en la barra</td></tr>
+      <tr><td>Snackbar / toast</td><td>Vista propia en <code>.overlay</code></td><td><b>No</b></td><td>Breve y con «Deshacer»</td></tr>
+      <tr><td>Chips</td><td><code>Picker</code> <code>.segmented</code> o <code>Toggle</code></td><td>Sí</td><td>Filtros de categoría</td></tr>
+      <tr><td>Search bar</td><td><code>.searchable</code></td><td>Sí</td><td>El sistema coloca el campo</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>FAB y snackbar: no son nativos, se construyen con overlay</h4>
+    <ul>
+      <li><b>FAB</b>: botón redondo flotante; se coloca con <code>.overlay(alignment: .bottomTrailing)</code>.</li>
+      <li><b>Snackbar</b>: aviso breve abajo con una acción (<code>.overlay(alignment: .bottom)</code> + <code>.transition</code>); se oculta solo con <code>.task(id:)</code>, que espera 3 s y lo quita.</li>
+      <li>En iOS es más nativo el <b>botón + en la barra</b>; si usas FAB, que sea la acción principal.</li>
+    </ul>
+<pre><code>// En la vista: @State private var aviso: String?   (se rellena al borrar un lugar)
+List(viewModel.spotsFiltrados) { SpotRowView(spot: $0) }
+    .overlay(alignment: .bottomTrailing) { // FAB
+        Button { viewModel.crearLugar() } label: {
+            Image(systemName: "plus").font(.title2.bold()).frame(width: 44, height: 44)
+        }
+        .buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+        .accessibilityLabel("Nuevo lugar").padding(24)
+    }
+    .overlay(alignment: .bottom) { // Snackbar
+        if let aviso {
+            HStack { Text(aviso); Spacer(); Button("Deshacer") { viewModel.deshacer() } }
+                .padding().background(.thinMaterial, in: .capsule).padding()
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+    .task(id: aviso) {
+        try? await Task.sleep(for: .seconds(3))
+        withAnimation { aviso = nil }
+    }</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>La raíz en código: de la sesión a las pestañas</h4>
+<pre><code>// En la App: WindowGroup { RaizView().environment(auth).environment(vm) }
+struct RaizView: View {
+    @Environment(AuthViewModel.self) private var auth
+    @Environment(SpotListViewModel.self) private var vm
+    @AppStorage("onboardingVisto") private var onboardingVisto = false
+    @State private var pestana: Pestana = .explorar
+    var body: some View { if auth.estaAutenticado { pestanas } else { LoginView() } }
+
+    private var pestanas: some View {
+        TabView(selection: $pestana) {
+            Tab("Explorar", systemImage: "list.bullet", value: .explorar) { ExplorarView(viewModel: vm) }
+            Tab("Mapa", systemImage: "map", value: .mapa) { MapaView(spots: vm.spotsFiltrados) }
+            Tab("Favoritos", systemImage: "heart", value: .favoritos) { FavoritosView(viewModel: vm) }
+                .badge(vm.numeroFavoritos)
+            Tab("Ajustes", systemImage: "gearshape", value: .ajustes) { AjustesView() }
+            Tab(value: .buscar, role: .search) { BuscarView(viewModel: vm) }
+        }
+        .fullScreenCover(isPresented: .constant(onboardingVisto == false)) { OnboardingView() }
+    }
+}</code></pre>
+    <p>Los modelos se crean <b>una vez arriba</b>; cada pestaña recibe solo lo que necesita. Flujo de autenticación: <code>RaizView</code> comprueba <code>auth.estaAutenticado</code> → <code>LoginView</code> → (push) <code>RegistroView</code>; cuando <code>estaAutenticado = true</code>, RaizView muestra las pestañas sola.</p>
+    <div class="note">En este código el enum <code>Pestana</code> necesita también el caso <code>.buscar</code> (el de la diapositiva de TabView solo tenía <code>explorar, mapa, favoritos, ajustes</code>).</div>
+  </div>
+
+  <div class="bloque">
+    <h4>El modelo de la sesión: AuthViewModel</h4>
+<pre><code>@Observable @MainActor
+class AuthViewModel {
+    var email = ""
+    var contrasena = ""
+    var cargando = false
+    var error: String?
+    private(set) var estaAutenticado = false
+    private let servicio: AuthService                     // Firebase o Supabase (Clase 7)
+    init(servicio: AuthService = FirebaseAuthService()) { self.servicio = servicio }
+    var formularioValido: Bool {                          // calculada: activa o no el botón
+        Self.credencialesValidas(email: email, contrasena: contrasena)
+    }
+
+    func iniciarSesion() async {
+        cargando = true
+        defer { cargando = false }                         // se ejecuta al salir, pase lo que pase
+        do {
+            try await servicio.iniciarSesion(email: email, contrasena: contrasena)
+            estaAutenticado = true                        // la raíz cambia sola a las pestañas
+        } catch { self.error = "Correo o contraseña incorrectos" }
+    }
+}</code></pre>
+    <p>La vista solo lee y escribe estas propiedades; la <b>lógica</b> (validar, llamar al servidor) vive en el modelo. <code>private(set)</code>: la vista puede leer <code>estaAutenticado</code> pero no cambiarlo. <code>defer</code> garantiza que <code>cargando</code> vuelve a <code>false</code>.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Pantallas de inicio de sesión y registro</h4>
+<pre><code>struct LoginView: View {
+    @Environment(AuthViewModel.self) private var auth
+    var body: some View {
+        @Bindable var auth = auth // para poder escribir $auth.email
+        NavigationStack {
+            Form {
+                TextField("Correo", text: $auth.email)
+                    .keyboardType(.emailAddress) // teclado con @
+                    .textContentType(.emailAddress) // autocompletar desde el llavero
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Contraseña", text: $auth.contrasena).textContentType(.password)
+                if let error = auth.error { Text(error).foregroundStyle(.red) }
+                Button("Entrar") { Task { await auth.iniciarSesion() } }
+                    .disabled(auth.formularioValido == false || auth.cargando)
+                NavigationLink("Crear cuenta") { RegistroView() }
+            }
+            .navigationTitle("Iniciar sesión")
+            .overlay { if auth.cargando { ProgressView() } }
+        }
+    }
+}
+
+struct RegistroView: View {
+    @Environment(\.dismiss) private var dismiss // para volver al login
+    @State private var email = ""
+    @State private var contrasena = ""
+    @State private var repetir = ""
+    private var noCoinciden: Bool { repetir.isEmpty == false &amp;&amp; contrasena != repetir }
+    private var valido: Bool {
+        email.contains("@") &amp;&amp; contrasena.count &gt;= 6 &amp;&amp; repetir == contrasena
+    }
+    var body: some View {
+        Form {
+            TextField("Correo", text: $email)
+                .keyboardType(.emailAddress).textContentType(.emailAddress)
+            SecureField("Contraseña (mín. 6)", text: $contrasena).textContentType(.newPassword)
+            SecureField("Repite la contraseña", text: $repetir)
+            if noCoinciden { Text("Las contraseñas no coinciden").foregroundStyle(.red) }
+            Button("Crear cuenta") { registrar(); dismiss() }.disabled(valido == false)
+        }
+        .navigationTitle("Registro")
+    }
+}</code></pre>
+    <div class="key"><b>Truco:</b> <code>@Bindable var auth = auth</code> <b>dentro de body</b> permite usar <code>$auth.email</code> con un objeto que viene del entorno (<code>@Environment</code> no da <code>$</code>). La validación es una <b>propiedad calculada</b>: la pantalla se actualiza sola mientras se escribe.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec5">
+  <h2 class="cat-title">5. Contenido: scroll, Lazy, rejillas, imágenes de internet y agrupar</h2>
+  <div class="bloque">
+    <h4>Lazy frente a no lazy: cuándo se crean las vistas</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th><code>VStack</code> dentro de <code>ScrollView</code></th><th><code>LazyVStack</code> dentro de <code>ScrollView</code></th></tr>
+      <tr><td>Crea <b>las 1.000 filas</b> al abrir la pantalla: más memoria y una carga más lenta.</td><td>Crea <b>solo las visibles</b> (y unas pocas más); las demás se crean al hacer scroll.</td></tr>
+    </table></div>
+    <div class="key">Usa <code>LazyVStack</code>/<code>LazyHStack</code> dentro de <code>ScrollView</code> cuando haya <b>muchos elementos</b> (por ejemplo, una «lista personalizada larga» con tarjetas propias).</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>List</code> también crea sus filas de forma perezosa y además pone márgenes y separadores del sistema; <code>ScrollView</code> + Lazy se usa cuando quieres un diseño propio.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>ScrollView, carrusel y listas perezosas (iOS 17)</h4>
+<pre><code>// Carrusel horizontal que se detiene en cada tarjeta (iOS 17)
+ScrollView(.horizontal) {
+    LazyHStack(spacing: 12) {
+        ForEach(viewModel.destacados) { spot in
+            SpotCardView(spot: spot)
+                .containerRelativeFrame(.horizontal, count: 1, spacing: 12)
+        }
+    }
+    .scrollTargetLayout()
+}
+.scrollTargetBehavior(.viewAligned)
+.contentMargins(.horizontal, 16, for: .scrollContent)
+.scrollIndicators(.hidden)
+
+// Lista personalizada larga: LazyVStack en lugar de VStack
+ScrollView {
+    LazyVStack(alignment: .leading, spacing: 16) {
+        ForEach(viewModel.spotsFiltrados) { SpotCardView(spot: $0) }
+    }
+    .padding()
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Modificador</th><th>Qué hace</th></tr>
+      <tr><td><code>.containerRelativeFrame(.horizontal, count: 1, spacing: 12)</code></td><td>Cada tarjeta ocupa el ancho del contenedor (1 por pantalla)</td></tr>
+      <tr><td><code>.scrollTargetLayout()</code> + <code>.scrollTargetBehavior(.viewAligned)</code></td><td>El scroll se detiene alineado en cada tarjeta</td></tr>
+      <tr><td><code>.scrollTargetBehavior(.paging)</code></td><td>Pasa página a página (alternativa al TabView .page)</td></tr>
+      <tr><td><code>.contentMargins(.horizontal, 16, for: .scrollContent)</code></td><td>Margen del contenido desplazable</td></tr>
+      <tr><td><code>.scrollIndicators(.hidden)</code></td><td>Oculta la barra de scroll</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Scroll avanzado: moverse por una lista desde código</h4>
+    <ul>
+      <li><code>ScrollViewReader</code> da un <b>proxy</b> para mover el scroll; <code>proxy.scrollTo(id)</code> salta a una fila (con animación si va en <code>withAnimation</code>).</li>
+      <li><code>scrollTo</code> necesita que cada fila tenga un <b>id</b>; con <code>ForEach</code> sobre <code>Identifiable</code> ya lo tiene.</li>
+      <li><code>.scrollDismissesKeyboard(.interactively)</code>: el teclado baja al desplazar.</li>
+      <li><code>.scrollPosition(id:)</code> (iOS 17): lee y fija la fila visible.</li>
+      <li><code>.defaultScrollAnchor(.bottom)</code>: empezar abajo, como un chat (en el último mensaje).</li>
+    </ul>
+<pre><code>struct ListaLargaView: View {
+    let spots: [Spot]
+    @State private var texto = ""
+    var body: some View {
+        ScrollViewReader { proxy in // mueve el scroll desde código
+            List {
+                TextField("Filtrar", text: $texto)
+                ForEach(spots) { SpotRowView(spot: $0).id($0.id) } // cada fila con su id
+            }
+            .scrollDismissesKeyboard(.interactively) // el teclado baja al desplazar
+            .overlay(alignment: .bottomTrailing) {
+                Button("Arriba", systemImage: "arrow.up") {
+                    withAnimation { proxy.scrollTo(spots.first?.id, anchor: .top) }
+                }
+                .buttonStyle(.borderedProminent).padding()
+            }
+        }
+    }
+}
+// iOS 17: ScrollView { … }.scrollPosition(id: $idVisible) lee y fija la fila visible
+// Chat: .defaultScrollAnchor(.bottom) empieza en el último mensaje</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Rejillas: LazyVGrid / LazyHGrid y Grid</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Elemento</th><th>Para qué</th></tr>
+      <tr><td><code>LazyVGrid</code> / <code>LazyHGrid</code></td><td>Colecciones <b>grandes y perezosas</b> en columnas (o filas). Van dentro de un <code>ScrollView</code>.</td></tr>
+      <tr><td><code>GridItem(.adaptive(minimum: 100))</code></td><td><b>Tantas columnas como quepan</b> (3 en iPhone, más en iPad)</td></tr>
+      <tr><td><code>GridItem(.flexible())</code></td><td>Reparte el ancho</td></tr>
+      <tr><td><code>GridItem(.fixed(100))</code></td><td>Fija el ancho</td></tr>
+      <tr><td><code>Grid</code> + <code>GridRow</code> (iOS 16)</td><td><b>Tablas pequeñas</b> con filas y columnas alineadas (no es perezosa)</td></tr>
+    </table></div>
+<pre><code>let columnas = [GridItem(.adaptive(minimum: 100), spacing: 8)]
+
+ScrollView {
+    LazyVGrid(columns: columnas, spacing: 8) {
+        ForEach(spot.galeria, id: \.self) { url in
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay { KFImage(url).resizable().scaledToFill() }
+                .clipShape(.rect(cornerRadius: 8))
+        }
+    }
+    .padding()
+}
+
+// Ficha con columnas alineadas
+Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+    GridRow { Text("Horario").bold(); Text("09:00-20:00") }
+    GridRow { Text("Precio").bold(); Text("Gratuito") }
+    GridRow { Text("Accesible").bold(); Image(systemName: "figure.roll") }
+}</code></pre>
+    <div class="key"><b>Truco de la celda cuadrada:</b> <code>Color.clear.aspectRatio(1, contentMode: .fit)</code> crea el cuadrado y la foto va en <code>.overlay</code> + <code>.clipShape</code>: se recorta <b>sin deformarse</b>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Imágenes de internet: AsyncImage y KFImage</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th></th><th><code>AsyncImage</code></th><th><code>KFImage</code></th></tr>
+      <tr><td>Origen</td><td>Incluida en SwiftUI</td><td>Paquete externo <b>Kingfisher</b>, se añade con <b>Swift Package Manager</b> (Clase 4); <code>import Kingfisher</code></td></tr>
+      <tr><td>Caché</td><td><b>Sin caché en disco</b></td><td>Descarga y <b>guarda en caché</b></td></tr>
+      <tr><td>Mientras descarga</td><td>Fase por defecto / <code>placeholder:</code> → <code>ProgressView()</code></td><td><code>.placeholder { ProgressView() }</code></td></tr>
+      <tr><td>Extras</td><td><code>switch fase</code>: <code>.success</code>, <code>.failure</code></td><td><code>.cancelOnDisappear(true)</code>, <code>.fade(duration: 0.25)</code></td></tr>
+    </table></div>
+<pre><code>// AsyncImage (incluida en SwiftUI): descarga la imagen; sin caché en disco
+AsyncImage(url: spot.imageURL) { fase in
+    switch fase {
+    case .success(let imagen): imagen.resizable().scaledToFill()
+    case .failure: Image(systemName: "photo").foregroundStyle(.secondary)
+    default: ProgressView() // mientras descarga
+    }
+}
+.frame(width: 120, height: 120).clipShape(.rect(cornerRadius: 12))
+
+// KFImage (paquete Kingfisher, se añade con SPM): descarga y guarda en caché
+import Kingfisher // al principio del archivo
+KFImage(spot.imageURL)
+    .placeholder { ProgressView() } // mientras descarga
+    .cancelOnDisappear(true) // cancela si la celda sale de pantalla
+    .fade(duration: 0.25) // aparece con un fundido
+    .resizable().scaledToFill()
+    .frame(width: 120, height: 120).clipShape(.rect(cornerRadius: 12))</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Agrupar información: Form, Section, DisclosureGroup, GroupBox y Divider</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Contenedor</th><th>Significado</th></tr>
+      <tr><td><code>Form</code> + <code>Section</code></td><td>Filas agrupadas con cabecera</td></tr>
+      <tr><td><code>DisclosureGroup</code></td><td>Contenido que se despliega (plegable)</td></tr>
+      <tr><td><code>GroupBox</code></td><td>Caja temática con título e icono</td></tr>
+      <tr><td><code>Divider</code></td><td>Línea separadora vertical u horizontal</td></tr>
+    </table></div>
+<pre><code>Form {
+    Section("Información") {
+        Label(spot.category, systemImage: "tag")
+        Label(spot.rating.formatted(.number.precision(.fractionLength(1))),
+              systemImage: "star.fill")
+    }
+    Section {
+        DisclosureGroup("Cómo llegar") {
+            Text("Tranvía L1, parada Plaza Circular")
+        }
+    }
+}
+
+GroupBox {
+    Text("Abierto hoy de 09:00 a 20:00")
+} label: {
+    Label("Horario", systemImage: "clock")
+}
+
+HStack { Text("12 lugares"); Divider(); Text("3 favoritos") }
+    .frame(height: 24)</code></pre>
+    <div class="key">Elige el contenedor por su <b>significado</b>: formulario, caja temática o contenido plegable. Dentro de un <code>HStack</code>, <code>Divider</code> es una línea <b>vertical</b>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec6">
+  <h2 class="cat-title">6. Subvistas (celdas y tarjetas) y listas editables</h2>
+  <div class="bloque">
+    <h4>Subvistas: cada fila y cada tarjeta es su propia vista</h4>
+    <p><code>SpotRowView(spot: spot)</code> en una lista y <code>SpotCardView(spot: spot)</code> en una rejilla: <b>una struct, un archivo, un <code>let spot</code></b>. La fila recibe solo lo que pinta: se <b>reutiliza</b>, se <b>previsualiza</b> y <b>no conoce el ViewModel</b>.</p>
+<pre><code>// 1. La subvista: una celda que solo sabe pintar un Spot
+struct SpotRowView: View {
+    let spot: Spot
+    var body: some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: spot.imageURL) { imagen in
+                imagen.resizable().scaledToFill()
+            } placeholder: { Color.secondary.opacity(0.2) }
+            .frame(width: 56, height: 56).clipShape(.rect(cornerRadius: 8))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(spot.title).font(.headline)
+                Label(spot.category, systemImage: "tag").font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if spot.isFavorite { Image(systemName: "heart.fill").foregroundStyle(.red) }
+        }
+    }
+}
+// 2. La lista decide QUÉ filas hay; la celda decide CÓMO se ve cada una
+List(viewModel.spotsFiltrados) { spot in SpotRowView(spot: spot) }
+#Preview { SpotRowView(spot: .ejemplo).padding() }</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Tarjetas en una rejilla: las acciones se pasan como closures</h4>
+<pre><code>struct SpotCardView: View {
+    let spot: Spot
+    var alPulsarFavorito: () -&gt; Void = {}
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            AsyncImage(url: spot.imageURL) { $0.resizable().scaledToFill() }
+                placeholder: { ProgressView() }
+                .frame(maxWidth: .infinity).frame(height: 110).clipShape(.rect(cornerRadius: 12))
+            HStack {
+                Text(spot.title).font(.subheadline.bold()).lineLimit(1)
+                Spacer()
+                Button("Favorito", systemImage: spot.isFavorite ? "heart.fill" : "heart",
+                       action: alPulsarFavorito).labelStyle(.iconOnly)
+            }
+        }
+        .padding(8).background(.background, in: .rect(cornerRadius: 16)).shadow(radius: 2)
+    }
+}
+LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
+    ForEach(viewModel.favoritos) { s in SpotCardView(spot: s) { viewModel.alternarFavorito(s) } }
+} // dentro de un ScrollView, como en la galería</code></pre>
+    <p>La tarjeta <b>avisa del toque</b> y quien la usa decide qué hacer (closure final <code>{ viewModel.alternarFavorito(s) }</code>). <code>.labelStyle(.iconOnly)</code> muestra solo el icono.</p>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> con <code>.labelStyle(.iconOnly)</code> el texto «Favorito» no se ve, pero VoiceOver lo sigue leyendo; por eso es mejor que un botón con solo <code>Image</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Qué recibe una subvista: pasa lo mínimo que necesita</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Si la subvista…</th><th>Declárala como</th><th>Ejemplo</th><th>Dueño del dato</th></tr>
+      <tr><td>Solo muestra datos</td><td><code>let spot: Spot</code></td><td>SpotRowView, SpotCardView</td><td>El padre</td></tr>
+      <tr><td>Cambia un dato del padre</td><td><code>@Binding var x</code></td><td><code>BotonFavorito(esFavorito: $fav)</code></td><td>El padre</td></tr>
+      <tr><td>Avisa de una acción</td><td><code>var alPulsar: () -> Void</code></td><td><code>SpotCardView { … }</code></td><td>El padre decide</td></tr>
+      <tr><td>Edita un @Observable</td><td><code>@Bindable var modelo</code></td><td><code>FiltrosView(filtros: f)</code></td><td>El modelo</td></tr>
+      <tr><td>Usa datos de toda la app</td><td><code>@Environment(T.self)</code></td><td>AuthViewModel</td><td>Quien lo inyecta</td></tr>
+      <tr><td>Tiene estado propio</td><td><code>@State private var</code></td><td>Desplegada, foco</td><td>La subvista</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Listas editables: deslizar, editar, reordenar y menú contextual</h4>
+    <div class="figure"><img src="img/admsx-listas-editables.jpg" alt="Tres listas: swipeActions con botones Visitado y Eliminar, modo edición con EditButton para borrar y reordenar, y contextMenu con vista previa" loading="lazy" style="width:100%;max-width:760px"><div class="figcaption">.swipeActions (deslizar la fila), EditButton + onDelete/onMove (modo edición) y .contextMenu (mantener pulsado: menú con vista previa). Imagen 35.</div></div>
+<pre><code>List {
+    ForEach(vm.favoritos) { s in
+        SpotRowView(spot: s)
+            .swipeActions { // deslizar a la izquierda
+                Button("Eliminar", systemImage: "trash", role: .destructive) { vm.eliminar(s) }
+            }
+            .swipeActions(edge: .leading) { // deslizar a la derecha
+                Button("Visitado", systemImage: "checkmark") { vm.marcarVisitado(s) }.tint(.green)
+            }
+            .contextMenu { // mantener pulsado
+                Button("Compartir", systemImage: "square.and.arrow.up") { compartir(s) }
+                Button("Quitar favorito", systemImage: "heart.slash") { vm.alternarFavorito(s) }
+            }
+    }
+    .onDelete { vm.eliminar(en: $0) } // borrar en modo edición
+    .onMove { vm.mover(desde: $0, hasta: $1) } // arrastrar para reordenar
+}
+.toolbar { EditButton() } // botón Editar / OK</code></pre>
+    <div class="warn"><b>Error típico:</b> <code>onDelete</code> y <code>onMove</code> van sobre el <b><code>ForEach</code></b>, no sobre la fila: actúan sobre la colección (reciben un <code>IndexSet</code>). <code>.swipeActions</code> sin <code>edge</code> aparece al deslizar <b>hacia la izquierda</b> (borde final); con <code>edge: .leading</code>, hacia la derecha.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec7">
+  <h2 class="cat-title">7. Mapa, contenido web y vídeo</h2>
+  <div class="bloque">
+    <h4>Mapa con MapKit (<code>Map</code>, iOS 17)</h4>
+    <ul>
+      <li><code>Marker</code>: marcador con icono y color (<code>.tint</code>); al tocarlo se <b>selecciona</b> y crece.</li>
+      <li><code>UserAnnotation()</code>: tu posición (punto azul).</li>
+      <li><code>.mapControls</code>: botón de ubicación, brújula y escala.</li>
+      <li><code>.safeAreaInset(edge: .bottom)</code>: tarjeta del lugar elegido abajo.</li>
+    </ul>
+<pre><code>import MapKit
+struct MapaView: View {
+    let spots: [Spot]
+    @State private var posicion: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var seleccion: Spot.ID?
+    var body: some View {
+        Map(position: $posicion, selection: $seleccion) {
+            UserAnnotation()
+            ForEach(spots) { spot in
+                Marker(spot.title, systemImage: "mappin", coordinate: spot.coordinate)
+                    .tint(.orange)
+                    .tag(spot.id)
+            }
+        }
+        .mapStyle(.standard(elevation: .realistic))
+        .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+        .safeAreaInset(edge: .bottom) {
+            if let s = spots.first(where: { $0.id == seleccion }) { SpotCardView(spot: s) }
+        }
+    }
+}</code></pre>
+    <p><code>coordinate</code> es una propiedad calculada de <code>Spot</code> (a partir de <code>latitude</code> y <code>longitude</code>). El <code>.tag(spot.id)</code> une cada marcador con la <code>selection</code>. Más detalle en la Clase 4.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Contenido web: WebView y WebPage de WebKit (iOS 26)</h4>
+    <ul>
+      <li>Para <b>abrir</b> una web en Safari basta con <code>Link("Abrir web", destination: url)</code>.</li>
+      <li><code>WebView</code> sirve para <b>integrarla en tu propia vista</b> (dentro de la navegación de la app).</li>
+      <li><code>WebPage</code> es <b>@Observable</b>: título (<code>title</code>), progreso (<code>estimatedProgress</code>, <code>isLoading</code>), recarga (<code>reload()</code>).</li>
+    </ul>
+<pre><code>import SwiftUI
+import WebKit
+
+// Lo mínimo: una URL
+WebView(url: spot.webURL)
+
+// Con control: WebPage es @Observable (título, progreso, recarga)
+struct WebSpotView: View {
+    let url: URL
+    @State private var pagina = WebPage()
+    var body: some View {
+        WebView(pagina)
+            .navigationTitle(pagina.title)
+            .overlay(alignment: .top) {
+                if pagina.isLoading { ProgressView(value: pagina.estimatedProgress) }
+            }
+            .toolbar { Button("Recargar", systemImage: "arrow.clockwise") { pagina.reload() } }
+            .onAppear { pagina.load(URLRequest(url: url)) }
+    }
+}
+// Antes de iOS 26: Link("Abrir web", destination: url) o WKWebView con UIViewRepresentable</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Vídeo: VideoPlayer (AVKit)</h4>
+    <p><code>VideoPlayer</code> trae los <b>controles del sistema</b>: reproducir, pausa, barra de tiempo y pantalla completa.</p>
+<pre><code>import AVKit
+
+struct VideoLugarView: View {
+    let url: URL
+    @State private var player: AVPlayer?
+    var body: some View {
+        VideoPlayer(player: player) // controles del sistema incluidos
+            .frame(height: 220)
+            .clipShape(.rect(cornerRadius: 16))
+            .onAppear { player = AVPlayer(url: url) }
+            .onDisappear { player?.pause() } // que no siga sonando al salir
+    }
+}
+// Capa encima del vídeo (título, logo): VideoPlayer(player: player) { Text("Catedral") }
+// Vídeo incluido en la app: Bundle.main.url(forResource: "intro", withExtension: "mp4")</code></pre>
+  </div>
+</section>
+
+<section class="cat" id="sec8">
+  <h2 class="cat-title">8. Controles: selección, texto y teclados, botones, gestos y estilos propios</h2>
+  <div class="bloque">
+    <h4>Cada control trabaja con un tipo de dato y se enlaza con $</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Control</th><th>Tipo enlazado</th><th>Estilos principales</th><th>Uso típico</th></tr>
+      <tr><td><code>Toggle</code></td><td><code>Bool</code></td><td>switch, button</td><td>Activar una opción (sí o no)</td></tr>
+      <tr><td><code>Picker</code></td><td><code>Hashable</code> (enum)</td><td>segmented, menu, wheel, navigationLink</td><td>Elegir categoría (una opción de varias)</td></tr>
+      <tr><td><code>Slider</code></td><td><code>Double</code> en un rango</td><td>con <code>step</code> opcional</td><td>Radio de búsqueda (valor continuo)</td></tr>
+      <tr><td><code>Stepper</code></td><td><code>Int</code> o <code>Double</code></td><td>con rango y paso</td><td>Número de personas (incrementos discretos)</td></tr>
+      <tr><td><code>DatePicker</code></td><td><code>Date</code></td><td>compact, graphical, wheel</td><td>Fecha de visita (fecha y hora)</td></tr>
+      <tr><td><code>TextField</code> / <code>SecureField</code></td><td><code>String</code></td><td>plain, roundedBorder; <code>axis: .vertical</code></td><td>Notas, contraseña</td></tr>
+      <tr><td><code>ColorPicker</code></td><td><code>Color</code></td><td>con o sin opacidad</td><td>Color del marcador</td></tr>
+      <tr><td><code>PhotosPicker</code></td><td><code>PhotosPickerItem?</code></td><td>imágenes, vídeos, varios</td><td>Foto de un lugar</td></tr>
+    </table></div>
+<pre><code>struct FiltrosView: View {
+    @Bindable var filtros: FiltrosModel
+
+    var body: some View {
+        Form {
+            Picker("Categoría", selection: $filtros.categoria) {
+                ForEach(Categoria.allCases) { Text($0.nombre).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            VStack(alignment: .leading) {
+                Text("Radio: \(Int(filtros.radioKm)) km")
+                Slider(value: $filtros.radioKm, in: 1...20, step: 1)
+            }
+            Stepper("Personas: \(filtros.personas)", value: $filtros.personas, in: 1...10)
+            DatePicker("Fecha de visita", selection: $filtros.fecha,
+                       in: Date.now..., displayedComponents: .date)
+            Toggle("Solo abiertos", isOn: $filtros.soloAbiertos)
+        }
+        .presentationDetents([.medium, .large])
+    }
+}</code></pre>
+    <p><code>FiltrosModel</code> es una clase <code>@Observable</code>; <code>Categoria</code> es un enum <code>CaseIterable</code> e <code>Identifiable</code> (para el <code>ForEach</code>). Cada opción del Picker lleva <code>.tag($0)</code> con el valor que se guardará. <code>in: Date.now...</code> impide elegir fechas pasadas.</p>
+    <div class="key"><b>El control lo decide el tipo de dato:</b> Bool → Toggle; enum → Picker; Double continuo → Slider; contador → Stepper; Date → DatePicker; String → TextField.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Entrada de texto y foco: TextField multilínea y @FocusState</h4>
+    <ul>
+      <li><code>@FocusState</code> decide <b>qué campo tiene el teclado</b> (el campo con foco muestra el cursor).</li>
+      <li><code>.submitLabel(.next)</code> cambia la tecla intro; con <code>.onSubmit</code> salta al siguiente campo.</li>
+      <li><code>axis: .vertical</code> hace <b>crecer</b> el campo con el texto (<code>.lineLimit(3...8)</code>).</li>
+      <li>Botón <b>«Listo»</b> sobre el teclado con <code>ToolbarItemGroup(placement: .keyboard)</code>; <code>campo = nil</code> lo cierra.</li>
+      <li><code>TextEditor</code> es la alternativa para textos largos <b>sin marcador de posición</b>.</li>
+    </ul>
+<pre><code>struct NotaView: View {
+    enum Campo { case titulo, texto }
+    @State private var titulo = ""
+    @State private var texto = ""
+    @FocusState private var campo: Campo?
+
+    var body: some View {
+        Form {
+            TextField("Título", text: $titulo)
+                .focused($campo, equals: .titulo)
+                .submitLabel(.next)
+                .onSubmit { campo = .texto }
+            TextField("Escribe tu nota", text: $texto, axis: .vertical)
+                .lineLimit(3...8)
+                .focused($campo, equals: .texto)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Listo") { campo = nil } }
+        }
+    }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Tipos de teclado y modificadores de los campos</h4>
+    <div class="figure"><img src="img/admsx-teclados.jpg" alt="Teclados de iOS según keyboardType: default, emailAddress, URL, numberPad, decimalPad y phonePad" loading="lazy" style="width:100%;max-width:820px"><div class="figcaption">Teclados según <code>keyboardType</code> (Imagen 40): el usuario escribe menos y se equivoca menos.</div></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Modificador</th><th>Para qué</th><th>Ejemplo</th></tr>
+      <tr><td><code>.keyboardType(.emailAddress)</code></td><td>Teclado con @ y punto</td><td>Correo</td></tr>
+      <tr><td><code>.keyboardType(.numberPad)</code></td><td>Solo dígitos (sin intro)</td><td>Código postal, PIN</td></tr>
+      <tr><td><code>.keyboardType(.decimalPad)</code></td><td>Dígitos y coma decimal (sin intro)</td><td>Precio, distancia</td></tr>
+      <tr><td><code>.keyboardType(.phonePad)</code></td><td>Teclado de teléfono</td><td>Teléfono</td></tr>
+      <tr><td><code>.keyboardType(.URL)</code></td><td>Con / y .com</td><td>Web</td></tr>
+      <tr><td><code>.textContentType(.password)</code></td><td>Autocompletar con el llavero</td><td>Correo, contraseña, SMS (<code>.emailAddress</code>, <code>.password</code>, <code>.oneTimeCode</code>, <code>.newPassword</code>)</td></tr>
+      <tr><td><code>.textInputAutocapitalization(.never)</code></td><td>Sin mayúscula inicial</td><td>Correo, usuario</td></tr>
+      <tr><td><code>.autocorrectionDisabled()</code></td><td>Sin autocorrección</td><td>Correo, nombres</td></tr>
+      <tr><td><code>.submitLabel(.next)</code></td><td>Texto de la tecla intro</td><td><code>.next</code>, <code>.done</code>, <code>.search</code></td></tr>
+    </table></div>
+    <div class="warn"><b>Teclados sin intro:</b> <code>numberPad</code> y <code>decimalPad</code> no tienen tecla para cerrar: añade un botón «Listo» con <code>ToolbarItemGroup(placement: .keyboard)</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Botones, menús, compartir y fotos</h4>
+    <ul>
+      <li><code>.buttonStyle(.borderedProminent)</code>: la <b>acción principal</b> (<code>.bordered</code> para secundarias). Icono + texto con <code>systemImage:</code>.</li>
+      <li><code>ShareLink</code>: abre el <b>menú de compartir del sistema</b>.</li>
+      <li><code>Menu</code>: lista de acciones secundarias; con <code>role: .destructive</code> sale <b>en rojo</b>.</li>
+      <li><code>PhotosPicker</code> (<code>import PhotosUI</code>): abre la fototeca <b>sin pedir permisos</b>.</li>
+    </ul>
+<pre><code>import PhotosUI
+HStack {
+    Button("Cómo llegar", systemImage: "car") { abrirEnMapas() }
+        .buttonStyle(.borderedProminent)
+    ShareLink(item: spot.webURL, subject: Text(spot.title))
+    Menu("Más", systemImage: "ellipsis.circle") {
+        Button("Favorito", systemImage: "heart") { viewModel.alternarFavorito(spot) }
+        Button("Eliminar", systemImage: "trash", role: .destructive) { confirmar = true }
+    }
+}
+
+PhotosPicker(selection: $fotoElegida, matching: .images) {
+    Label("Añadir foto", systemImage: "photo.badge.plus")
+}
+.onChange(of: fotoElegida) { _, nueva in
+    Task {
+        if let datos = try? await nueva?.loadTransferable(type: Data.self) {
+            imagen = UIImage(data: datos)
+        }
+    }
+}</code></pre>
+    <div class="key"><code>PhotosPicker</code> y <code>ShareLink</code> <b>no necesitan permisos</b>: el sistema gestiona la privacidad. La foto elegida se carga de forma asíncrona con <code>loadTransferable(type: Data.self)</code> dentro de un <code>Task</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Gestos: toque, pulsación larga, arrastrar, pellizcar y girar</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Gesto</th><th>API</th><th>Ejemplo de uso</th></tr>
+      <tr><td>Toque (doble)</td><td><code>.onTapGesture(count: 2)</code></td><td>Doble toque: favorito</td></tr>
+      <tr><td>Mantener pulsado (0,5 s)</td><td><code>.onLongPressGesture</code></td><td>Opciones (o mejor <code>.contextMenu</code>)</td></tr>
+      <tr><td>Arrastrar</td><td><code>DragGesture</code></td><td>Mover una tarjeta</td></tr>
+      <tr><td>Pellizcar</td><td><code>MagnifyGesture</code> (iOS 17)</td><td>Ampliar una foto</td></tr>
+      <tr><td>Girar</td><td><code>RotateGesture</code></td><td>Rotar una imagen</td></tr>
+    </table></div>
+<pre><code>struct TarjetaGestosView: View {
+    @State private var desplazamiento = CGSize.zero
+    @State private var escala = 1.0
+    @State private var esFavorito = false
+    var body: some View {
+        SpotCardView(spot: .ejemplo)
+            .onTapGesture(count: 2) { esFavorito.toggle() } // doble toque
+            .onLongPressGesture { mostrarOpciones() } // mantener pulsado
+            .offset(desplazamiento)
+            .gesture(
+                DragGesture() // arrastrar
+                    .onChanged { desplazamiento = $0.translation }
+                    .onEnded { _ in withAnimation(.spring) { desplazamiento = .zero } }
+            )
+            .scaleEffect(escala)
+            .simultaneousGesture(
+                MagnifyGesture() // pellizcar (iOS 17)
+                    .onChanged { escala = $0.magnification }
+            )
+    }
+}</code></pre>
+    <div class="key">El gesto cambia un <code>@State</code> y la vista se mueve o crece: <b>la misma reactividad de siempre</b>.</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>.gesture</code> añade un gesto; <code>.simultaneousGesture</code> permite que se reconozca <b>a la vez</b> que otro (aquí, pellizcar mientras se arrastra).</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Estilos propios reutilizables: ViewModifier y ButtonStyle</h4>
+    <ul>
+      <li>Si repites la misma cadena de modificadores, <b>dale un nombre</b>: copiada en cada sitio, un cambio obliga a tocarla en todos.</li>
+      <li><code>ViewModifier</code>: agrupa modificadores en uno propio (<code>func body(content: Content) -> some View</code>). Con una <b>extensión de View</b> se usa como uno del sistema.</li>
+      <li><code>ButtonStyle</code>: el aspecto de un botón, <b>también al pulsarlo</b> (<code>func makeBody(configuration: Configuration) -> some View</code>); <code>configuration.isPressed</code> vale <code>true</code> mientras el dedo está sobre el botón.</li>
+      <li>Un cambio en un sitio actualiza <b>toda la app</b>.</li>
+    </ul>
+<pre><code>struct EstiloTarjeta: ViewModifier { // 1. paquete de modificadores con nombre
+    func body(content: Content) -&gt; some View {
+        content
+            .padding()
+            .background(.background, in: .rect(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+    }
+}
+extension View {
+    func estiloTarjeta() -&gt; some View { modifier(EstiloTarjeta()) } // se usa como uno del sistema
+}
+struct BotonUCAM: ButtonStyle { // 2. aspecto de un botón, también al pulsarlo
+    func makeBody(configuration: Configuration) -&gt; some View {
+        configuration.label
+            .font(.headline).foregroundStyle(.white)
+            .padding(.vertical, 12).frame(maxWidth: .infinity)
+            .background(Color("MarcaUCAM"), in: .capsule)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+    }
+}
+// Uso: Text("Catedral").estiloTarjeta()   ·   Button("Entrar") { }.buttonStyle(BotonUCAM())</code></pre>
+  </div>
+</section>
+
+<section class="cat" id="sec9">
+  <h2 class="cat-title">9. Componentes que informan, gráficos, adaptación y accesibilidad</h2>
+  <div class="bloque">
+    <h4>Componentes que informan: estado, progreso y ausencia de datos</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Componente</th><th>Para qué</th></tr>
+      <tr><td><code>Label</code></td><td>Texto con icono coherente con el sistema</td></tr>
+      <tr><td><code>ProgressView</code></td><td><b>Indeterminado</b> (<code>ProgressView("Cargando…")</code>) o <b>con porcentaje</b> (<code>ProgressView(value:)</code>)</td></tr>
+      <tr><td><code>Gauge</code> (iOS 16)</td><td>Valor dentro de un rango (valoración sobre 5)</td></tr>
+      <tr><td><code>ContentUnavailableView</code> (iOS 17)</td><td>Sin datos o sin resultados (<code>.search(text:)</code>)</td></tr>
+      <tr><td><code>.badge</code> y <code>.refreshable</code></td><td>Contadores y «tirar para actualizar» en listas</td></tr>
+    </table></div>
+<pre><code>List {
+    ForEach(viewModel.spotsFiltrados) { spot in
+        HStack {
+            Label(spot.title, systemImage: "mappin")
+            Spacer()
+            Gauge(value: spot.rating, in: 0...5) { Text("Valoración") } currentValueLabel: {
+                Text(spot.rating.formatted(.number.precision(.fractionLength(1))))
+            }
+            .gaugeStyle(.accessoryCircularCapacity)
+        }
+    }
+}
+.overlay {
+    if viewModel.cargando {
+        ProgressView("Cargando lugares…")
+    } else if viewModel.spotsFiltrados.isEmpty {
+        ContentUnavailableView.search(text: viewModel.textoBusqueda)
+    }
+}
+.refreshable { await viewModel.cargar() }</code></pre>
+    <div class="key"><code>.refreshable</code> añade «tirar para actualizar» y <b>espera a que termine la función async</b>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Gráficos con Swift Charts (<code>import Charts</code>)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Marca</th><th>Para qué</th></tr>
+      <tr><td><code>BarMark</code></td><td>Comparar cantidades por categoría</td></tr>
+      <tr><td><code>LineMark</code> + <code>PointMark</code></td><td>Evolución en el tiempo</td></tr>
+      <tr><td><code>AreaMark</code></td><td>Área bajo una evolución</td></tr>
+      <tr><td><code>RuleMark</code></td><td>Umbral (línea de referencia)</td></tr>
+      <tr><td><code>SectorMark</code> (iOS 17)</td><td>Proporciones de un total (circular / anillo con <code>innerRadius</code>)</td></tr>
+    </table></div>
+<pre><code>import Charts
+
+struct ResumenCategoria: Identifiable { let id = UUID(); let categoria: String; let total: Int }
+
+struct GraficoCategoriasView: View {
+    let datos: [ResumenCategoria]
+    var body: some View {
+        Chart(datos) { dato in
+            BarMark(x: .value("Categoría", dato.categoria),
+                    y: .value("Lugares", dato.total))
+                .foregroundStyle(by: .value("Categoría", dato.categoria)) // color por categoría
+                .annotation(position: .top) { Text("\(dato.total)").font(.caption) }
+        }
+        .chartLegend(.hidden)
+        .frame(height: 220)
+    }
+}
+// Otras marcas: LineMark (evolución), PointMark, AreaMark, RuleMark (umbral)
+// Circular (iOS 17): SectorMark(angle: .value("Total", dato.total), innerRadius: .ratio(0.6))</code></pre>
+    <p><code>.value("Nombre", dato)</code> da nombre a cada eje; ese nombre aparece en la <b>leyenda y en VoiceOver</b>.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Adaptarse a iPhone y iPad: ViewThatFits y horizontalSizeClass</h4>
+    <ul>
+      <li><code>ViewThatFits(in: .horizontal)</code> usa la <b>primera disposición que quepa</b> en el ancho disponible: en iPhone (<code>.compact</code>) no cabe en fila → VStack; en iPad (<code>.regular</code>) cabe → HStack.</li>
+      <li><code>@Environment(\.horizontalSizeClass)</code> dice si el ancho es <code>.compact</code> o <code>.regular</code> (por ejemplo, para más margen en iPad).</li>
+      <li><code>GeometryReader</code> da medidas exactas, pero úsalo <b>solo cuando estas opciones no basten</b>.</li>
+    </ul>
+<pre><code>struct CabeceraSpot: View {
+    let spot: Spot
+    @Environment(\.horizontalSizeClass) private var anchura
+
+    var body: some View {
+        // Usa la primera disposición que quepa en el ancho disponible
+        ViewThatFits(in: .horizontal) {
+            HStack { titulo; Spacer(); acciones }
+            VStack(alignment: .leading, spacing: 8) { titulo; acciones }
+        }
+        .padding(anchura == .regular ? 32 : 16)
+    }
+
+    private var titulo: some View {
+        Text(spot.title).font(.title.bold())
+    }
+    private var acciones: some View {
+        HStack { ShareLink(item: spot.webURL); Button("Favorito", systemImage: "heart") {} }
+    }
+}</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Accesibilidad: VoiceOver, agrupación, texto grande e identificadores</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Ajuste</th><th>Modificador</th><th>Por qué</th></tr>
+      <tr><td>Etiquetas para VoiceOver</td><td><code>.accessibilityLabel("Añadir a favoritos")</code></td><td>Todo botón con icono necesita un texto; sin etiqueta VoiceOver diría «heart»</td></tr>
+      <tr><td>Agrupar una fila</td><td><code>.accessibilityElement(children: .combine)</code></td><td>VoiceOver la lee de una vez («Catedral, Monumento, 4,8»): una parada en lugar de tres</td></tr>
+      <tr><td>Imagen decorativa</td><td><code>.accessibilityHidden(true)</code></td><td>Que VoiceOver la salte</td></tr>
+      <tr><td>Dynamic Type</td><td><code>.dynamicTypeSize(...DynamicTypeSize.accessibility2)</code>, <code>isAccessibilitySize</code></td><td>La interfaz debe aguantar el texto grande (HStack → VStack); prueba con Accessibility Inspector</td></tr>
+      <tr><td>Pruebas de interfaz</td><td><code>.accessibilityIdentifier("login.email")</code></td><td><b>No lo oye nadie</b>: sirve para encontrar la vista en XCUITest</td></tr>
+    </table></div>
+<pre><code>// Botón solo con icono: qué debe decir VoiceOver
+Button { vm.alternarFavorito(spot) } label: { Image(systemName: "heart") }
+    .accessibilityLabel("Añadir a favoritos")
+// Fila: que VoiceOver la lea de una vez («Catedral, Monumento, 4,8»)
+HStack { Text(spot.title); Text(spot.category); Text(spot.rating.formatted()) }
+    .accessibilityElement(children: .combine)
+// Imagen decorativa: que VoiceOver la salte
+Image("fondo").accessibilityHidden(true)
+// Limitar el crecimiento del texto en una zona estrecha
+Text(spot.title).font(.headline).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+// Cambiar la disposición con texto muy grande
+@Environment(\.dynamicTypeSize) private var tamano
+if tamano.isAccessibilitySize { VStack { titulo; acciones } } else { HStack { titulo; acciones } }
+// Identificador para las pruebas de interfaz (XCUITest, entrega final)
+TextField("Correo", text: $auth.email).accessibilityIdentifier("login.email")
+// En el test:
+let app = XCUIApplication(); app.launch()
+app.textFields["login.email"].tap()
+app.textFields["login.email"].typeText("ana@ucam.edu")</code></pre>
+  </div>
+</section>
+
+<section class="cat" id="sec10">
+  <h2 class="cat-title">10. Liquid Glass, idiomas, icono y pantalla de arranque</h2>
+  <div class="bloque">
+    <h4>Liquid Glass: el diseño de iOS 26</h4>
+    <ul>
+      <li>Barras, pestañas y hojas son de <b>cristal sin escribir nada</b>: el contenido pasa por debajo y se ve a través.</li>
+      <li>La barra de pestañas <b>se encoge al hacer scroll</b>: <code>.tabBarMinimizeBehavior(.onScrollDown)</code>.</li>
+      <li><b>Accesorio inferior</b> fijo sobre las pestañas (audioguía): <code>.tabViewBottomAccessory { … }</code>.</li>
+      <li>Pestaña de búsqueda separada a la derecha: <code>role: .search</code>.</li>
+      <li>Botones <code>.glass</code> y <code>.glassProminent</code>; <code>.glassEffect()</code> para vistas propias; <code>GlassEffectContainer</code> funde las vistas de cristal al acercarse.</li>
+    </ul>
+<pre><code>// Las barras, pestañas y hojas ya son de cristal sin escribir nada
+TabView {
+    Tab("Explorar", systemImage: "list.bullet") { ExplorarView() }
+    Tab("Mapa", systemImage: "map") { MapaView() }
+    Tab("Buscar", systemImage: "magnifyingglass", role: .search) { BuscarView() }
+}
+.tabBarMinimizeBehavior(.onScrollDown) // la barra se encoge al hacer scroll
+.tabViewBottomAccessory { AudioguiaMiniView() } // vista fija sobre las pestañas
+
+// Botones de cristal
+Button("Cómo llegar") { abrirEnMapas() }.buttonStyle(.glassProminent)
+Button("Compartir", systemImage: "square.and.arrow.up") { }.buttonStyle(.glass)
+
+// Cristal en vistas propias; el contenedor las funde al acercarse
+GlassEffectContainer(spacing: 20) {
+    HStack(spacing: 20) {
+        Image(systemName: "location").padding().glassEffect(.regular.interactive())
+        Image(systemName: "plus").padding().glassEffect(.regular.tint(.orange))
+    }
+}</code></pre>
+    <div class="warn">Si el mínimo de la app es iOS 17 o 18, envuelve estas API en <code>if #available(iOS 26, *)</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Idiomas: String Catalogs (<code>Localizable.xcstrings</code>)</h4>
+    <ol>
+      <li>En Xcode, selecciona el grupo o carpeta donde guardar el archivo (con tu target marcado).</li>
+      <li><b>File &gt; New &gt; File from Template</b> (Cmd + N).</li>
+      <li>Escribe <b>String Catalog</b> en el filtro, selecciónalo y pulsa Next.</li>
+      <li>Déjalo con el nombre predeterminado <b>Localizable</b> (Xcode añade <code>.xcstrings</code>) y pulsa Create.</li>
+      <li>Compila con <b>Product &gt; Build (Cmd + B)</b>: Xcode extrae automáticamente las cadenas localizables de tu código al catálogo.</li>
+      <li>Selecciona el proyecto y ve a <b>Project &gt; Info &gt; Localizations</b>.</li>
+      <li>Pulsa <b>+</b> y añade los idiomas que necesites.</li>
+      <li>Abre <code>Localizable.xcstrings</code> e introduce traducciones, plurales o variaciones por dispositivo; el progreso se muestra en porcentaje por idioma.</li>
+    </ol>
+<pre><code>// Se añaden solos al catálogo: textos literales en vistas
+Text("Explorar")
+Button("Añadir a favoritos") { }
+Label("Monumento", systemImage: "tag")
+Text("\(numero) lugares")                           // clave «%lld lugares»: admite plurales
+
+// Fuera de una vista: String(localized:)
+let titulo = String(localized: "Sin conexión")
+
+// Un String de una variable NO se traduce (viene de datos)
+Text(spot.title)
+
+// Probar otro idioma
+// Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Options ▸ App Language
+#Preview { ExplorarView().environment(\.locale, Locale(identifier: "en")) }</code></pre>
+    <div class="key">Los <b>textos literales</b> de las vistas se traducen solos; los que vienen de <b>variables, no</b>. Plurales («1 lugar» / «3 lugares») con <b>Vary by Plural</b>. En el catálogo, una clave nueva aparece con estado <b>NEW</b> y las traducidas con <b>OK</b>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Icono de la app y pantalla de arranque</h4>
+    <ul>
+      <li><b>AppIcon</b> en Assets: <b>una sola imagen de 1024 × 1024 px</b>; Xcode genera el resto.</li>
+      <li>Variantes <b>oscura y tintada</b> desde iOS 18 (además de la clara).</li>
+      <li><b>Icon Composer</b> (Xcode 26): icono por capas para Liquid Glass.</li>
+      <li>Pantalla de arranque en <b>Info.plist ▸ Launch Screen</b>: arranque sencillo, <b>color de fondo e imagen, sin texto</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cat" id="sec11">
+  <h2 class="cat-title">11. Animaciones y transiciones</h2>
+  <div class="bloque">
+    <h4>Cómo anima SwiftUI: del estado anterior al nuevo</h4>
+    <p>Con <code>withAnimation(.spring) { esFavorito.toggle() }</code> el botón pasa de <b>false</b> (♡ gris, ×1) a <b>true</b> (♥ rojo, ×2): <b>SwiftUI calcula los fotogramas intermedios</b>. Con una curva <code>.spring</code> el tamaño <b>se pasa del final</b> (×2,10 a los 200 ms) <b>y vuelve</b> (×2,00 a los 300 ms).</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Forma</th><th>Cómo se escribe</th><th>Qué anima</th></tr>
+      <tr><td><b>Implícita</b></td><td><code>.animation(.spring(duration: 0.4, bounce: 0.3), value: expandida)</code></td><td>La vista <b>vigila un valor</b>: anima los cambios de ESE valor en esta vista</td></tr>
+      <tr><td><b>Explícita</b></td><td><code>withAnimation(.easeInOut(duration: 0.6)) { girando.toggle() }</code></td><td>Animas el cambio <b>en el momento de hacerlo</b>: todo lo que cambie dentro del bloque</td></tr>
+    </table></div>
+<pre><code>struct TarjetaAnimadaView: View {
+    @State private var expandida = false
+    @State private var girando = false
+    var body: some View {
+        VStack(spacing: 24) {
+            // Implícita: anima los cambios de ESTE valor en esta vista
+            RoundedRectangle(cornerRadius: 16).fill(.blue.gradient)
+                .frame(height: expandida ? 300 : 120)
+                .animation(.spring(duration: 0.4, bounce: 0.3), value: expandida)
+                .onTapGesture { expandida.toggle() }
+            // Explícita: anima todo lo que cambie dentro del bloque
+            Button("Recargar", systemImage: "arrow.clockwise") {
+                withAnimation(.easeInOut(duration: 0.6)) { girando.toggle() }
+            }
+            Image(systemName: "arrow.clockwise")
+                .rotationEffect(.degrees(girando ? 360 : 0))
+        }
+        .padding()
+    }
+}
+// Curvas: .linear · .easeInOut · .spring · .bouncy · .snappy   (duración en segundos)</code></pre>
+  </div>
+
+  <div class="bloque">
+    <h4>Animaciones con sentido: símbolos y vibración</h4>
+<pre><code>struct BotonFavorito: View {
+    @Binding var esFavorito: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.spring(duration: 0.3, bounce: 0.5)) { esFavorito.toggle() }
+        } label: {
+            Image(systemName: esFavorito ? "heart.fill" : "heart")
+                .contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(esFavorito ? Color.red : Color.secondary)
+                .scaleEffect(esFavorito ? 1.2 : 1)
+        }
+        .sensoryFeedback(.success, trigger: esFavorito)
+    }
+}
+
+// Aparición y desaparición de una vista
+if mostrarAviso {
+    AvisoView()
+        .transition(.move(edge: .top).combined(with: .opacity))
+}</code></pre>
+    <ul>
+      <li><code>.contentTransition(.symbolEffect(.replace))</code>: el SF Symbol <b>cambia</b> de ♡ a ♥ con transición.</li>
+      <li><code>.sensoryFeedback(.success, trigger: esFavorito)</code>: <b>vibración</b> cada vez que cambia el disparador.</li>
+    </ul>
+    <div class="key"><b>Anima para explicar un cambio de estado, no para decorar.</b></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Transiciones: cómo entra y sale una vista</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Transición</th><th>Efecto</th></tr>
+      <tr><td><code>.opacity</code></td><td>Aparece difuminándose</td></tr>
+      <tr><td><code>.scale</code></td><td>Crece desde el centro</td></tr>
+      <tr><td><code>.slide</code></td><td>Entra por un lado y sale por el otro</td></tr>
+      <tr><td><code>.move(edge: .top)</code></td><td>Entra desde el borde indicado</td></tr>
+      <tr><td><code>.push(from: .trailing)</code></td><td>Empuja a la anterior (iOS 16)</td></tr>
+      <tr><td><code>.asymmetric(insertion:removal:)</code></td><td>Una transición al entrar y otra al salir</td></tr>
+      <tr><td><code>.combined(with:)</code></td><td>Combina dos (mover + opacidad)</td></tr>
+    </table></div>
+<pre><code>struct AvisosView: View {
+    @State private var mostrarAviso = false
+    @State private var paso = 0
+    var body: some View {
+        VStack {
+            Button("Mostrar aviso") { withAnimation(.snappy) { mostrarAviso.toggle() } }
+            if mostrarAviso { // la vista entra y sale del árbol
+                AvisoView()
+                    .transition(.asymmetric(insertion: .move(edge: .top), removal: .opacity))
+            }
+            // Cambiar de contenido empujando el anterior (pasos de un asistente)
+            PasoView(numero: paso)
+                .id(paso) // nueva identidad = vista nueva
+                .transition(.push(from: .trailing))
+            Button("Siguiente") { withAnimation { paso += 1 } }
+        }
+    }
+}
+// Sin withAnimation la vista aparece de golpe: la transición necesita una animación</code></pre>
+    <div class="warn"><b>Errores típicos:</b> (1) poner <code>.transition</code> y cambiar el <code>if</code> <b>sin <code>withAnimation</code></b>: aparece de golpe; (2) esperar una transición en una vista que no entra ni sale del árbol: usa <code>.id(paso)</code> para forzar una <b>identidad nueva</b>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Animaciones lanzadas por el estado: símbolos, fases, bucles y aparición</h4>
+<pre><code>// Estado del ejemplo: numeroAvisos, cargando, esFavorito, enDirecto, visible (@State)
+Image(systemName: "bell.fill")
+    .symbolEffect(.bounce, value: numeroAvisos) // rebota en cada aviso nuevo (iOS 17)
+Image(systemName: "wifi")
+    .symbolEffect(.pulse, isActive: cargando) // late mientras dure la carga
+
+// Por fases: recorre las fases cada vez que cambia el disparador (iOS 17)
+Image(systemName: "heart.fill")
+    .phaseAnimator([1.0, 1.4, 1.0], trigger: esFavorito) { contenido, escala in
+        contenido.scaleEffect(escala)
+    } animation: { _ in .spring(duration: 0.25) }
+
+// Continua mientras un estado esté activo
+Circle().fill(.orange).frame(width: 12, height: 12)
+    .opacity(enDirecto ? 0.3 : 1)
+    .animation(enDirecto ? .easeInOut(duration: 0.8).repeatForever() : .default, value: enDirecto)
+
+// Al aparecer: animar desde un estado inicial
+Text("¡Bienvenido!").opacity(visible ? 1 : 0).offset(y: visible ? 0 : 20)
+    .onAppear { withAnimation(.easeOut(duration: 0.5)) { visible = true } }</code></pre>
+    <p>Todas se disparan al cambiar un valor de estado: <code>value</code>, <code>trigger</code>, <code>isActive</code> o el propio <code>if</code>.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Transiciones entre pantallas</h4>
+    <div class="figure"><img src="img/admsx-transiciones-pantalla.jpg" alt="Cuatro transiciones de pantalla: push por defecto, zoom con navigationTransition, sheet que sube desde abajo y fullScreenCover que lo cubre todo" loading="lazy" style="width:100%;max-width:760px"><div class="figcaption">Push (el detalle entra por la derecha), <code>.navigationTransition(.zoom)</code> (la tarjeta crece hasta el detalle, iOS 18), <code>.sheet</code> (sube desde abajo; se cierra deslizando) y <code>.fullScreenCover</code> (sube y lo cubre todo). Imagen 53.</div></div>
+<pre><code>struct GaleriaView: View { // dentro de un NavigationStack
+    let spots: [Spot]
+    @Namespace private var zoom // espacio de nombres compartido
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
+                ForEach(spots) { spot in
+                    NavigationLink(value: spot) {
+                        SpotCardView(spot: spot)
+                            .matchedTransitionSource(id: spot.id, in: zoom) // origen
+                    }
+                }
+            }
+        }
+        .navigationDestination(for: Spot.self) { spot in
+            SpotDetailView(spot: spot)
+                .navigationTransition(.zoom(sourceID: spot.id, in: zoom)) // destino
+        }
+    }
+}</code></pre>
+    <div class="key">El <b>mismo id</b> une la tarjeta de origen (<code>.matchedTransitionSource</code>) con el destino (<code>.navigationTransition(.zoom(sourceID:in:))</code>); <code>@Namespace</code> agrupa los ids de la animación.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Resumen: herramientas de animación</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Herramienta</th><th>Qué hace</th><th>Se lanza con</th></tr>
+      <tr><td><code>withAnimation { }</code></td><td>Anima lo que cambie dentro</td><td>Una acción (botón, gesto)</td></tr>
+      <tr><td><code>.animation(_:value:)</code></td><td>Anima los cambios de un valor</td><td>Cambio de ese estado</td></tr>
+      <tr><td><code>.transition()</code></td><td>Cómo entra y sale una vista</td><td>Un <code>if</code> que cambia + animación</td></tr>
+      <tr><td><code>.contentTransition()</code></td><td>Cambio de texto o símbolo</td><td>Cambio del contenido</td></tr>
+      <tr><td><code>.symbolEffect()</code></td><td>Efectos de SF Symbols</td><td><code>value</code> o <code>isActive</code></td></tr>
+      <tr><td><code>.phaseAnimator()</code></td><td>Secuencia de fases</td><td><code>trigger</code></td></tr>
+      <tr><td><code>matchedGeometryEffect</code></td><td>Una vista «viaja» a otro sitio</td><td>Cambio de estado</td></tr>
+      <tr><td><code>.navigationTransition()</code></td><td>Zoom al navegar (iOS 18)</td><td>Navegar o presentar</td></tr>
+      <tr><td><code>.sensoryFeedback()</code></td><td>Vibración</td><td><code>trigger</code></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec12">
+  <h2 class="cat-title">12. Laboratorio del Entregable 2, IA, ideas clave, glosario y errores típicos</h2>
+  <div class="bloque">
+    <h4>Laboratorio · requisito del Entregable 2: pestañas y vista dividida en UrbanExplorer</h4>
+    <ol>
+      <li>Crea <code>enum Pestana</code> y <code>RaizView</code> con <code>TabView</code> de <b>4 pestañas</b>: Explorar, Mapa, Favoritos y Ajustes.</li>
+      <li>Crea el <b>ViewModel una vez en la raíz</b> y pásalo a Explorar, Mapa y Favoritos.</li>
+      <li>En Explorar, sustituye la pila por <code>NavigationSplitView</code> con <code>List(selection:)</code> y <b>estado vacío</b>.</li>
+      <li>Añade <code>.badge</code> con el número de favoritos y una vista <b>Ajustes provisional</b>.</li>
+      <li>Prueba en un simulador de <b>iPhone y de iPad</b> (vertical y horizontal).</li>
+      <li>Añade una <b>prueba de <code>numeroFavoritos</code></b> y comprueba que las anteriores siguen en verde.</li>
+    </ol>
+    <div class="key"><b>Checklist rápido:</b> enum <code>Hashable</code> para la selección · <code>@State private var viewModel</code> en la raíz · <code>.tag()</code> en cada pestaña (o <code>Tab(value:)</code>) · <code>ContentUnavailableView</code> en el detalle sin selección · <code>.badge(viewModel.numeroFavoritos)</code> · test unitario en verde.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>La IA para explorar componentes: pide alternativas y explicaciones, no solo código</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Objetivo</th><th>Prompt de ejemplo</th></tr>
+      <tr><td>Elegir componente</td><td>«Para mostrar 200 fotos de un lugar en iPhone y iPad, ¿LazyVGrid, List o ScrollView con LazyVStack? Compara rendimiento y adaptación.»</td></tr>
+      <tr><td>Migrar con criterio</td><td>«Convierte esta ExplorarView con NavigationStack a NavigationSplitView para iOS 17. Explica qué cambia en la navegación en iPhone.»</td></tr>
+      <tr><td>Revisar accesibilidad</td><td>«Revisa esta vista con Dynamic Type grande y VoiceOver. Sugiere Label, accessibilityLabel o ViewThatFits donde haga falta.»</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Recuerda: ideas clave de la sesión</h4>
+    <ul>
+      <li><b>TabView</b> para secciones; <b>pila</b> para jerarquías.</li>
+      <li><b>NavigationSplitView</b> se colapsa solo en iPhone.</li>
+      <li><b>Lazy</b> para colecciones grandes.</li>
+      <li>El <b>control</b> lo decide el <b>tipo de dato</b>.</li>
+      <li><b>Anima</b> para explicar un cambio, no para decorar.</li>
+      <li><b>Subvistas</b>: la lista decide qué filas; la celda, cómo se ven.</li>
+      <li><b>Dueño</b>: <code>@State</code>; los demás, <code>@Binding</code>, <code>@Bindable</code> o <code>@Environment</code>.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Glosario de la sesión</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Término</th><th>Significado</th><th>Término</th><th>Significado</th></tr>
+      <tr><td>TabView</td><td>Barra de pestañas o páginas</td><td>NavigationSplitView</td><td>Columnas lista y detalle</td></tr>
+      <tr><td>LazyVGrid</td><td>Rejilla perezosa adaptable</td><td>ScrollView</td><td>Contenido desplazable</td></tr>
+      <tr><td>Picker</td><td>Elegir una opción de varias</td><td>@FocusState</td><td>Controla el foco del teclado</td></tr>
+      <tr><td>ContentUnavailableView</td><td>Estado vacío del sistema</td><td>ViewThatFits</td><td>Elige la vista que cabe</td></tr>
+      <tr><td>NavigationStack</td><td>Pila de navegación por valor</td><td>.toolbar</td><td>Botones de la barra</td></tr>
+      <tr><td>presentationDetents</td><td>Alturas de una hoja</td><td>.searchable</td><td>Campo de búsqueda</td></tr>
+      <tr><td>Subvista</td><td>Celda o tarjeta reutilizable</td><td>Map</td><td>Mapa de MapKit</td></tr>
+      <tr><td>WebView</td><td>Página web integrada (iOS 26)</td><td>@Bindable</td><td>Enlaces a un @Observable</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Versiones mínimas que aparecen en el catálogo</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Versión</th><th>API</th></tr>
+      <tr><td>iOS 13</td><td><code>TabView</code>, <code>.sheet</code></td></tr>
+      <tr><td>iOS 14</td><td><code>TabView .page</code>, <code>.fullScreenCover</code></td></tr>
+      <tr><td>iOS 16</td><td><code>NavigationStack</code>, <code>NavigationSplitView</code>, <code>Grid</code>, <code>Gauge</code>, <code>.push(from:)</code></td></tr>
+      <tr><td>iOS 16.4</td><td><code>.searchScopes</code>, <code>presentationBackgroundInteraction</code></td></tr>
+      <tr><td>iOS 17</td><td><code>@Observable</code>, <code>.inspector</code>, <code>ContentUnavailableView</code>, <code>MagnifyGesture</code>, <code>SectorMark</code>, <code>.symbolEffect</code>, <code>.phaseAnimator</code>, <code>.scrollPosition(id:)</code>, carrusel con <code>scrollTargetBehavior</code>, <code>Map</code> con marcadores y selección</td></tr>
+      <tr><td>iOS 18</td><td><code>Tab</code>, <code>.sidebarAdaptable</code>, <code>Tab(role: .search)</code>, <code>.navigationTransition(.zoom)</code>, icono oscuro y tintado</td></tr>
+      <tr><td>iOS 26</td><td>Liquid Glass (<code>.glass</code>, <code>.glassEffect</code>, <code>.tabBarMinimizeBehavior</code>, <code>.tabViewBottomAccessory</code>), <code>WebView</code>/<code>WebPage</code>; Icon Composer (Xcode 26)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Errores típicos (recopilados de las diapositivas)</h4>
+    <ul>
+      <li>Cambiar la pantalla «a mano» en vez de <b>cambiar el dato</b>; <b>duplicar</b> un dato en dos vistas (se desincroniza).</li>
+      <li>Pasar un estado a un hijo que lo modifica <b>sin <code>$</code></b> (recibe una copia) o declarar <code>let</code> en lugar de <code>@Binding</code>.</li>
+      <li>Usar <code>$filtros.x</code> en una subvista que recibe el modelo como <code>var</code>: necesita <code>@Bindable</code>. Con un objeto de <code>@Environment</code>, declarar <code>@Bindable var auth = auth</code> dentro de <code>body</code>.</li>
+      <li>Olvidar <code>@Observable</code> en la clase: la pantalla muestra el valor antiguo.</li>
+      <li>Orden de modificadores: <code>.background</code> antes de <code>.padding</code> deja el margen fuera del fondo.</li>
+      <li><code>.font(.system(size: 17))</code> en lugar de estilos: no crece con Dynamic Type.</li>
+      <li>Usar pestañas para acciones; más de 5 pestañas; más de 5 páginas en un onboarding.</li>
+      <li><code>NavigationLink(value: spot)</code> con un tipo que no es <b>Hashable</b>, o sin <code>.navigationDestination(for:)</code>.</li>
+      <li>Un <code>.fullScreenCover</code> sin botón para salir (no se cierra deslizando).</li>
+      <li><code>VStack</code> con cientos de elementos dentro de <code>ScrollView</code>: usa <code>LazyVStack</code>.</li>
+      <li><code>onDelete</code>/<code>onMove</code> sobre la fila en vez de sobre el <code>ForEach</code>.</li>
+      <li><code>numberPad</code>/<code>decimalPad</code> sin botón «Listo» (no tienen intro).</li>
+      <li>Botón solo con icono sin <code>.accessibilityLabel</code> (VoiceOver dice «heart»).</li>
+      <li>Esperar que <code>Text(spot.title)</code> se traduzca: los Strings de variables no se traducen.</li>
+      <li><code>.transition</code> sin <code>withAnimation</code>: la vista aparece de golpe.</li>
+      <li>No pausar el <code>AVPlayer</code> en <code>.onDisappear</code>: sigue sonando al salir.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Referencias de las diapositivas</h4>
+    <ul>
+      <li>Apple Inc. (2026). <i>Human Interface Guidelines</i>: Tab bars, Split views, Sheets, Toolbars, Popovers, Motion.</li>
+      <li>Apple Inc. (2026). SwiftUI: TabView, NavigationSplitView, NavigationStack, LazyVGrid, LazyVStack, Controls and indicators, Model data, Animations.</li>
+      <li>Apple Inc. (2026). <i>Adding a search interface to your app</i>; <i>MapKit for SwiftUI</i>; <i>WebKit for SwiftUI</i>; <i>Migrating from the Observable Object protocol to the Observable macro</i>.</li>
+      <li>Google (2026). <i>Material Design 3: Components</i>.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="next"><a class="btn primary" href="adm-swift-catalogo.html">Hacer el test (176 preguntas)</a><a class="btn" href="../index.html">Volver al inicio</a></div>
+  Basado en las diapositivas «Sesión extra · Catálogo visual de SwiftUI» (Aplicaciones para Dispositivos Móviles · Programación de Aplicaciones iOS con Swift y SwiftUI).
+</footer>
+</main>
+
+</body>
+</html>

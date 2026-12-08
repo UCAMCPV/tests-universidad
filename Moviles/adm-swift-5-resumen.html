@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen ADM · Clase 5 · Persistencia local, detalle y web</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="ADM · Clase 5 · Resumen">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Aplicaciones para Dispositivos Móviles · iOS con Swift y SwiftUI · Clase 5</span>
+  <h1>Resumen: persistencia local, detalle y web</h1>
+  <p class="lead">Dónde guardar cada dato (UserDefaults, archivos, SwiftData, Keychain), <code>@AppStorage</code>, tipos propios con Codable en un servicio inyectado, búsqueda con ámbitos y orden, pruebas con Swift Testing, detalle por secciones, galería, MapKit con la posición del usuario, <code>WebView</code>/<code>WKWebView</code> y, para saber más, SwiftData. Incluye el taller de UrbanExplorer y la rúbrica del Entregable 3.</p>
+  <div class="actions-row"><a class="btn primary" href="adm-swift-5.html">Hacer el test</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc"><a href="#sec0">1. Dónde guardar cada dato</a><a href="#sec1">2. UserDefaults y @AppStorage</a><a href="#sec2">3. Codable y servicio inyectado</a><a href="#sec3">4. Búsqueda y orden</a><a href="#sec4">5. Pruebas</a><a href="#sec5">6. Secciones y galería</a><a href="#sec6">7. Mapas y ubicación</a><a href="#sec7">8. Contenido web</a><a href="#sec8">9. SwiftData (para saber más)</a><a href="#sec9">10. Taller UrbanExplorer</a><a href="#sec10">11. Entregable 3 y repaso</a></nav>
+
+<section class="cat" id="sec0">
+  <h2 class="cat-title">1. Dónde guardar cada dato</h2>
+  <div class="bloque">
+    <h4>Objetivos de la sesión</h4>
+    <ul>
+      <li>Elegir dónde guardar cada dato: <code>@AppStorage</code>, <code>UserDefaults</code> o una base de datos.</li>
+      <li>Guardar tipos propios con <b>Codable</b> en un <b>servicio inyectado</b> en el ViewModel.</li>
+      <li>Buscar con <b>ámbitos</b>, sin mayúsculas ni tildes, y <b>ordenar</b> resultados.</li>
+      <li>Organizar una pantalla en <b>secciones</b> con mapas, posición del usuario y web nativa.</li>
+      <li>Reconocer cuándo compensa <b>SwiftData</b> y cómo se declara un modelo.</li>
+    </ul>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Bloque</th><th>Duración</th><th>Contenido</th></tr>
+      <tr><td>1 · Datos locales</td><td>45 min</td><td>Almacenes locales, <code>@AppStorage</code>, Codable en UserDefaults, servicio inyectado, búsqueda, orden y pruebas</td></tr>
+      <tr><td>2 · Secciones, mapas y web</td><td>45 min</td><td>Selector segmentado, galería, anotaciones y posición en el mapa, selección en el mapa y WebView</td></tr>
+      <tr><td>3 · SwiftData</td><td>30 min</td><td>Para saber más: <code>@Model</code>, relaciones, contenedor, <code>@Query</code> y <code>#Predicate</code> (<b>no evaluable</b>)</td></tr>
+      <tr><td>4 · Práctica</td><td>60 min</td><td>Live coding de UrbanExplorer, prompts de IA y 10 preguntas de autoevaluación</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Estrategias de persistencia en iOS</h4>
+    <p>Cada dato tiene su almacén: <b>no todo va a una base de datos</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Opción</th><th>Tipo de datos</th><th>Caso de uso principal</th><th>Complejidad</th></tr>
+      <tr><td><b>UserDefaults</b></td><td>Clave-valor simples (Bool, String, Int)</td><td>Preferencias y ajustes</td><td>Muy baja · solo datos pequeños</td></tr>
+      <tr><td><b>Sistema de archivos</b></td><td>Archivos binarios, imágenes, JSON</td><td>Documentos, descargas, caché</td><td>Media · depende del tamaño</td></tr>
+      <tr><td><b>SwiftData</b></td><td>Objetos y relaciones</td><td>Base de datos de la app, modo sin conexión</td><td>Baja (declarativa) · <b>SQLite debajo</b></td></tr>
+      <tr><td><b>Keychain</b></td><td>Secretos cifrados</td><td>Contraseñas, tokens, claves privadas</td><td>Alta · API de bajo nivel</td></tr>
+    </table></div>
+    <div class="key"><b>Regla de la clase:</b> preferencias de la interfaz en <code>@AppStorage</code>; datos del modelo (favoritos, notas, tareas…) en un <b>servicio</b> inyectado en el ViewModel; secretos en el Keychain; y SwiftData cuando los datos crecen.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec1">
+  <h2 class="cat-title">2. Almacenamiento ligero: UserDefaults y @AppStorage</h2>
+  <div class="bloque">
+    <h4>Imperativo frente a declarativo</h4>
+    <ul>
+      <li><b>UserDefaults</b> guarda pares <b>clave-valor</b> en un archivo <code>.plist</code> del sandbox de la app.</li>
+      <li>Leerlo a mano es <b>imperativo</b>: la vista <b>no se entera</b> si el valor cambia.</li>
+      <li><b><code>@AppStorage</code></b> enlaza una propiedad de la vista con una clave y <b>redibuja al cambiar</b>.</li>
+    </ul>
+<pre><code>// Imperativo: lectura puntual, sin reactividad
+let inversa = UserDefaults.standard.bool(forKey: "ordenacionInversa")
+UserDefaults.standard.set(true, forKey: "ordenacionInversa")
+
+// Declarativo: SwiftUI lee, escribe y observa la clave
+struct CabeceraView: View {
+    @AppStorage("ordenacionInversa") private var inversa = false
+
+    var body: some View {
+        Text(inversa ? "Orden inverso" : "Orden normal")
+    }
+}</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> si la clave no existe, <code>bool(forKey:)</code> devuelve <code>false</code>, <code>integer(forKey:)</code> devuelve <code>0</code> y <code>string(forKey:)</code>/<code>data(forKey:)</code> devuelven <code>nil</code>. En <code>@AppStorage</code>, el valor tras el <code>=</code> es el valor por defecto mientras la clave no exista.</div>
+  </div>
+  <div class="bloque">
+    <h4>Pantalla de ajustes con @AppStorage</h4>
+    <p>Un <code>Form</code> con controles enlazados a UserDefaults. <b>Los enums con valor bruto <code>String</code> se guardan directamente</b>.</p>
+<pre><code>enum Tema: String, CaseIterable, Identifiable {
+    case sistema = "Sistema", claro = "Claro", oscuro = "Oscuro"
+    var id: Self { self }
+}
+
+struct AjustesView: View {
+    @AppStorage("tema") private var tema = Tema.sistema
+    @AppStorage("tamanoLetra") private var tamano = 16.0
+    @AppStorage("avisos") private var avisos = true
+
+    var body: some View {
+        Form {
+            Picker("Tema", selection: $tema) {
+                ForEach(Tema.allCases) { Text($0.rawValue).tag($0) }
+            }
+            Stepper("Letra: \(Int(tamano))", value: $tamano, in: 12...24)
+            Toggle("Avisos", isOn: $avisos)
+            Button("Restablecer", role: .destructive) {
+                tema = .sistema; tamano = 16; avisos = true
+            }
+        }
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Pieza</th><th>Qué hace</th></tr>
+      <tr><td><code>Picker</code> + <code>ForEach(Tema.allCases)</code> + <code>.tag($0)</code></td><td>Elige el tema; <code>CaseIterable</code> da <code>allCases</code> e <code>Identifiable</code> (con <code>id: Self</code>) permite el <code>ForEach</code></td></tr>
+      <tr><td><code>Stepper(…, value: $tamano, in: 12...24)</code></td><td>Tamaño de letra entre 12 y 24; <code>tamano</code> es <code>Double</code> (por el <code>16.0</code>)</td></tr>
+      <tr><td><code>Toggle("Avisos", isOn: $avisos)</code></td><td>Interruptor Bool</td></tr>
+      <tr><td><code>Button("Restablecer", role: .destructive)</code></td><td>Vuelve a los valores por defecto; al asignar, se escribe en UserDefaults y la interfaz se redibuja</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec2">
+  <h2 class="cat-title">3. Tipos propios con Codable y un servicio detrás de un protocolo</h2>
+  <div class="bloque">
+    <h4>Guardar tipos propios con Codable</h4>
+    <ul>
+      <li>UserDefaults <b>solo admite tipos de property list</b>.</li>
+      <li>Un tipo propio se <b>codifica a <code>Data</code> con <code>JSONEncoder</code></b> y se lee con <code>JSONDecoder</code>. Solo para <b>datos pequeños</b>.</li>
+      <li>Si la decodificación falla (datos dañados o de una versión antigua), <b>se empieza de cero</b>: la app no se cierra.</li>
+    </ul>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> los tipos de property list son <code>Bool</code>, <code>String</code>, números (<code>Int</code>, <code>Double</code>…), <code>Data</code>, <code>Date</code> y arrays y diccionarios de esos tipos. Un <code>struct</code> propio no lo es, aunque sea Codable: hay que pasarlo antes a <code>Data</code>.</div>
+<pre><code>struct Tarea: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var titulo: String
+    var hecha = false
+}
+
+func guardarTareas(_ tareas: [Tarea], en defaults: UserDefaults = .standard) {
+    if let datos = try? JSONEncoder().encode(tareas) {
+        defaults.set(datos, forKey: "tareas")
+    }
+}
+
+func cargarTareas(de defaults: UserDefaults = .standard) -&gt; [Tarea] {
+    guard let datos = defaults.data(forKey: "tareas") else { return [] }
+    do {
+        return try JSONDecoder().decode([Tarea].self, from: datos)
+    } catch {
+        return []   // datos dañados o de una versión antigua: se empieza de cero
+    }
+}</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>Un servicio detrás de un protocolo (inyección de dependencias)</h4>
+    <p>El ViewModel <b>no sabe dónde se guardan los datos</b>: depende de un protocolo. La app pasa <code>UserDefaults.standard</code> y las pruebas, un almacén aislado.</p>
+    <div class="figure"><svg viewBox="0 0 640 170" role="img" aria-label="La vista usa el ViewModel, que depende del protocolo AlmacenTareas; lo implementan TareasUserDefaults con .standard en la app y con una suite aislada en las pruebas"><title>Inyección del almacén en el ViewModel</title><defs><marker id="adms5a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box" x="8" y="60" width="100" height="50" rx="8"/><text x="58" y="82" text-anchor="middle" style="font-size:12px;font-weight:600">Vista</text><text x="58" y="98" text-anchor="middle" class="small" style="font-size:10px">usa el ViewModel</text>
+      <path class="arrow" d="M109 85 H136" marker-end="url(#adms5a1)"/>
+      <rect class="box" x="138" y="60" width="150" height="50" rx="8"/><text x="213" y="82" text-anchor="middle" style="font-size:12px;font-weight:600">TareasViewModel</text><text x="213" y="98" text-anchor="middle" class="small" style="font-size:10px">init(almacen:)</text>
+      <path class="arrow" d="M289 85 H316" marker-end="url(#adms5a1)"/>
+      <rect class="box-accent" x="318" y="60" width="140" height="50" rx="8"/><text x="388" y="82" text-anchor="middle" style="font-size:12px;font-weight:600">AlmacenTareas</text><text x="388" y="98" text-anchor="middle" class="small" style="font-size:10px">protocolo @MainActor</text>
+      <path class="arrow" d="M472 38 H462 V70" marker-end="url(#adms5a1)" style="stroke-dasharray:4 3"/>
+      <path class="arrow" d="M472 132 H462 V100" marker-end="url(#adms5a1)" style="stroke-dasharray:4 3"/>
+      <rect class="box" x="474" y="14" width="158" height="48" rx="8"/><text x="553" y="34" text-anchor="middle" style="font-size:11px;font-weight:600">TareasUserDefaults</text><text x="553" y="50" text-anchor="middle" class="small" style="font-size:10px">app: UserDefaults.standard</text>
+      <rect class="box" x="474" y="108" width="158" height="48" rx="8"/><text x="553" y="128" text-anchor="middle" style="font-size:11px;font-weight:600">TareasUserDefaults</text><text x="553" y="144" text-anchor="middle" class="small" style="font-size:10px">pruebas: suite aislada</text>
+    </svg></div>
+<pre><code>@MainActor
+protocol AlmacenTareas: AnyObject {
+    var tareas: [Tarea] { get }
+    func guardar(_ tareas: [Tarea])
+}
+
+@MainActor
+final class TareasUserDefaults: AlmacenTareas {
+    private let defaults: UserDefaults
+    private(set) var tareas: [Tarea]
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        tareas = cargarTareas(de: defaults)
+    }
+    func guardar(_ tareas: [Tarea]) {
+        self.tareas = tareas
+        guardarTareas(tareas, en: defaults)
+    }
+}
+
+@MainActor @Observable
+final class TareasViewModel {
+    private(set) var tareas: [Tarea]
+    private let almacen: any AlmacenTareas
+    init(almacen: any AlmacenTareas = TareasUserDefaults()) { self.almacen = almacen; tareas = almacen.tareas }
+    func alternar(_ tarea: Tarea) {
+        guard let i = tareas.firstIndex(of: tarea) else { return }
+        tareas[i].hecha.toggle(); almacen.guardar(tareas)
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Detalle</th><th>Por qué</th></tr>
+      <tr><td><code>protocol AlmacenTareas: AnyObject</code></td><td>Solo lo pueden adoptar <b>clases</b> (tipos referencia)</td></tr>
+      <tr><td><code>private(set) var tareas</code></td><td>Se lee desde fuera, pero solo la propia clase la modifica</td></tr>
+      <tr><td><code>any AlmacenTareas</code></td><td>El ViewModel acepta cualquier implementación: la real o la de pruebas</td></tr>
+      <tr><td><code>= TareasUserDefaults()</code></td><td>Valor por defecto: la app escribe <code>TareasViewModel()</code> y usa <code>.standard</code></td></tr>
+      <tr><td><code>firstIndex(of:)</code></td><td>Necesita que <code>Tarea</code> sea <b>Equatable</b></td></tr>
+      <tr><td><code>@MainActor</code></td><td>Todo el estado se toca desde el hilo principal, el de la interfaz</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec3">
+  <h2 class="cat-title">4. Búsqueda con ámbitos y orden</h2>
+  <div class="bloque">
+    <h4>.searchable + .searchScopes; la lógica en el ViewModel</h4>
+    <ul>
+      <li><code>localizedStandardContains</code> <b>no distingue mayúsculas ni tildes</b> y respeta el idioma: «limon» encuentra «Limón», «gaudi» encuentra «Gaudí».</li>
+      <li>El texto se recorta con <code>trimmingCharacters(in: .whitespaces)</code>: si queda vacío se muestran <b>todas</b> las recetas.</li>
+      <li>El orden por nombre usa <code>localizedStandardCompare</code>; el orden por tiempo, <code>&lt;</code> sobre los minutos (de menor a mayor).</li>
+    </ul>
+<pre><code>enum Ambito: String, CaseIterable, Identifiable {
+    case todo = "Todo", nombre = "Nombre", ingredientes = "Ingredientes"
+    var id: Self { self }
+}
+enum Orden { case nombre, tiempo }
+
+@MainActor @Observable
+final class RecetasViewModel {
+    var recetas: [Receta] = []
+    var texto = ""
+    var ambito = Ambito.todo
+    var orden = Orden.nombre
+
+    var filtradas: [Receta] {
+        let t = texto.trimmingCharacters(in: .whitespaces)
+        let lista = t.isEmpty ? recetas : recetas.filter { coincide($0, t) }
+        switch orden {
+        case .nombre: return lista.sorted { $0.nombre.localizedStandardCompare($1.nombre) == .orderedAscending }
+        case .tiempo: return lista.sorted { $0.minutos &lt; $1.minutos }
+        }
+    }
+
+    private func coincide(_ r: Receta, _ t: String) -&gt; Bool {
+        let enIngredientes = r.ingredientes.contains { $0.localizedStandardContains(t) }
+        switch ambito {
+        case .nombre: return r.nombre.localizedStandardContains(t)
+        case .ingredientes: return enIngredientes
+        case .todo: return r.nombre.localizedStandardContains(t) || enIngredientes
+        }
+    }
+}
+// Vista: .searchable(text: $vm.texto)
+//        .searchScopes($vm.ambito) { ForEach(Ambito.allCases) { Text($0.rawValue).tag($0) } }</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Ámbito</th><th>Busca en</th></tr>
+      <tr><td><code>.nombre</code></td><td>Solo el nombre de la receta</td></tr>
+      <tr><td><code>.ingredientes</code></td><td>Solo la lista de ingredientes (basta con que uno coincida)</td></tr>
+      <tr><td><code>.todo</code></td><td>Nombre <b>o</b> ingredientes</td></tr>
+    </table></div>
+    <div class="key"><code>.searchScopes</code> muestra los ámbitos <b>bajo la barra de búsqueda</b>. Como la búsqueda y el orden viven en el ViewModel, <b>se prueban sin pantalla</b>.</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>localizedStandardCompare</code> ordena como el Finder: sin distinguir mayúsculas y comparando los números por su valor («Item 2» va antes que «Item 10»). Con <code>&lt;</code> normal de String, «Item 10» iría antes.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec4">
+  <h2 class="cat-title">5. Probar la persistencia sin tocar el simulador</h2>
+  <div class="bloque">
+    <h4>Swift Testing con UserDefaults aislado</h4>
+    <p>Cada prueba usa una <b>suite con nombre único</b> (<code>UserDefaults(suiteName:)</code>): Swift Testing ejecuta las pruebas <b>en paralelo</b> y así no se pisan ni tocan los datos reales del simulador. <code>removePersistentDomain(forName:)</code> deja ese dominio vacío.</p>
+<pre><code>import Foundation
+import Testing
+@testable import MiApp
+
+@MainActor
+struct TareasTests {
+    func defaultsAislados() throws -&gt; UserDefaults {
+        let suite = "pruebas.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
+    }
+
+    @Test("Las tareas sobreviven a un reinicio")
+    func persisten() throws {
+        let defaults = try defaultsAislados()
+        TareasUserDefaults(defaults: defaults).guardar([Tarea(titulo: "Comprar pan")])
+        #expect(TareasUserDefaults(defaults: defaults).tareas.map(\.titulo) == ["Comprar pan"])
+    }
+
+    @Test("La búsqueda ignora tildes", arguments: ["limon", "LIMÓN"])
+    func busqueda(texto: String) {
+        let vm = RecetasViewModel()
+        vm.recetas = [Receta(nombre: "Tarta de limón", minutos: 40, ingredientes: ["limón"])]
+        vm.texto = texto
+        #expect(vm.filtradas.count == 1)
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Elemento</th><th>Papel</th></tr>
+      <tr><td><code>@testable import MiApp</code></td><td>Da acceso a los tipos <code>internal</code> de la app desde el target de pruebas</td></tr>
+      <tr><td><code>try #require(…)</code></td><td>Desenvuelve el opcional; si es <code>nil</code>, la prueba falla y se detiene</td></tr>
+      <tr><td><code>@Test("…")</code></td><td>Marca la función como prueba con un nombre legible</td></tr>
+      <tr><td><code>arguments: ["limon", "LIMÓN"]</code></td><td>Prueba parametrizada: se ejecuta una vez por argumento</td></tr>
+      <tr><td><code>#expect(…)</code></td><td>Comprueba una condición y registra el fallo si no se cumple</td></tr>
+      <tr><td>Dos instancias de <code>TareasUserDefaults</code> sobre el mismo <code>defaults</code></td><td>Simulan un <b>reinicio</b>: la segunda carga lo que guardó la primera</td></tr>
+    </table></div>
+    <div class="key"><b>Recuerda (datos locales):</b> preferencias de la interfaz en <code>@AppStorage</code>; datos del modelo en un servicio. Codable convierte tus tipos en <code>Data</code>; si la lectura falla, se empieza de cero. La búsqueda y el orden viven en el ViewModel y se prueban sin pantalla.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec5">
+  <h2 class="cat-title">6. Secciones con un selector fijo y galería</h2>
+  <div class="bloque">
+    <h4>Picker segmentado en .safeAreaInset(edge: .top)</h4>
+    <p>Alternativa a un <b>TabView anidado</b>: no añade una segunda barra de pestañas y el selector <b>no se mueve</b>. <code>.safeAreaInset(edge: .top)</code> fija el selector bajo la barra de navegación y desplaza el contenido para que no quede tapado.</p>
+<pre><code>enum Seccion: String, CaseIterable, Identifiable {
+    case ingredientes = "Ingredientes", pasos = "Pasos", video = "Vídeo"
+    var id: Self { self }
+}
+
+struct RecetaView: View {
+    let receta: Receta
+    @State private var seccion = Seccion.ingredientes
+
+    var body: some View {
+        Group {
+            switch seccion {
+            case .ingredientes: List(receta.ingredientes, id: \.self) { Text($0) }
+            case .pasos:        PasosView(pasos: receta.pasos)
+            case .video:        VideoView(url: receta.video)
+            }
+        }
+        .safeAreaInset(edge: .top) {                 // fijo bajo la barra de navegación
+            Picker("Sección", selection: $seccion) {
+                ForEach(Seccion.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented).padding([.horizontal, .bottom]).background(.bar)
+        }
+        .navigationTitle(receta.nombre).navigationBarTitleDisplayMode(.inline)
+    }
+}</code></pre>
+    <div class="figure"><img src="img/adms5-detalle-secciones.jpg" alt="Maqueta del detalle de la Catedral en UrbanExplorer: selector segmentado Info, Fotos, Mapa y Web bajo la barra de navegación; imagen, descripción, categoría y valoración, nota del usuario y opiniones; abajo la barra de pestañas Explorar, Mapa, Favoritos (2) y Ajustes" loading="lazy" style="width:100%;max-width:300px"></div>
+    <p class="figcaption">Detalle con el selector de secciones (maqueta de la diapositiva 36): una sola barra de pestañas abajo y el selector fijo arriba.</p>
+    <div class="warn"><b>Error típico:</b> meter un <code>TabView</code> dentro del detalle. Habría <b>dos barras de pestañas</b>, una encima de otra; un Picker segmentado fijo cumple la función sin confundir.</div>
+  </div>
+  <div class="bloque">
+    <h4>Galería en cuadrícula con visor</h4>
+    <p><code>LazyVGrid</code> adaptable + <code>fullScreenCover(item:)</code>. <code>fullScreenCover(item:)</code> necesita un tipo <b>Identifiable</b>; <code>ContentUnavailableView</code> cubre el caso vacío.</p>
+<pre><code>struct Foto: Identifiable { let url: URL; var id: URL { url } }
+
+struct AlbumView: View {
+    let fotos: [Foto]
+    @State private var abierta: Foto?
+    private let columnas = [GridItem(.adaptive(minimum: 110), spacing: 6)]
+
+    var body: some View {
+        ScrollView {
+            if fotos.isEmpty {
+                ContentUnavailableView("Sin fotos", systemImage: "photo.on.rectangle")
+            }
+            LazyVGrid(columns: columnas, spacing: 6) {
+                ForEach(fotos) { foto in
+                    AsyncImage(url: foto.url) { $0.resizable().scaledToFill() }
+                        placeholder: { Color.gray.opacity(0.2) }
+                        .frame(height: 110).clipped()
+                        .onTapGesture { abierta = foto }
+                        .accessibilityAddTraits(.isButton)
+                }
+            }
+            .padding(6)
+        }
+        .fullScreenCover(item: $abierta) { foto in VisorView(url: foto.url) }
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Pieza</th><th>Qué hace</th></tr>
+      <tr><td><code>GridItem(.adaptive(minimum: 110), spacing: 6)</code></td><td>Tantas columnas de al menos 110 puntos como quepan en el ancho</td></tr>
+      <tr><td><code>AsyncImage(url:) { … } placeholder: { … }</code></td><td>Descarga la imagen; mientras tanto, un rectángulo gris</td></tr>
+      <tr><td><code>.frame(height: 110).clipped()</code></td><td>Celdas de alto fijo; recorta lo que sobra del <code>scaledToFill</code></td></tr>
+      <tr><td><code>.onTapGesture { abierta = foto }</code></td><td>Al rellenar <code>abierta</code> se presenta el visor a pantalla completa</td></tr>
+      <tr><td><code>.accessibilityAddTraits(.isButton)</code></td><td>VoiceOver anuncia la foto como botón (tiene un gesto de toque)</td></tr>
+      <tr><td><code>var id: URL { url }</code></td><td>La propia URL sirve de identificador, así <code>Foto</code> es Identifiable</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec6">
+  <h2 class="cat-title">7. Mapas con la posición del usuario</h2>
+  <div class="bloque">
+    <h4>Annotation, puntos de interés y UserAnnotation</h4>
+    <p>Ejemplo: la ficha de una cafetería. <code>.mapStyle</code> decide qué <b>puntos de interés</b> muestra el mapa.</p>
+<pre><code>import MapKit
+
+struct MapaCafeteriaView: View {
+    let nombre: String
+    let coordenada: CLLocationCoordinate2D
+    @State private var ubicacion = UbicacionService()
+
+    var body: some View {
+        Map(initialPosition: .region(MKCoordinateRegion(center: coordenada,
+                                     latitudinalMeters: 600, longitudinalMeters: 600))) {
+            Annotation(nombre, coordinate: coordenada) {
+                Label(nombre, systemImage: "cup.and.saucer.fill")       // cartel propio
+                    .font(.caption.bold()).padding(6)
+                    .background(.brown, in: .rect(cornerRadius: 8)).foregroundStyle(.white)
+            }
+            UserAnnotation()                                          // punto azul del usuario
+        }
+        .mapStyle(.standard(pointsOfInterest: .including([.cafe, .restaurant, .park])))
+        .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+        .task { ubicacion.pedirPermiso() }                            // permiso con contexto
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Elemento</th><th>Para qué</th></tr>
+      <tr><td><code>Map(initialPosition: .region(…))</code></td><td>Arranca centrado en la cafetería, con una región de 600 × 600 metros</td></tr>
+      <tr><td><code>Annotation(nombre, coordinate:) { vista }</code></td><td>Anotación con una <b>vista propia</b> (el cartel marrón)</td></tr>
+      <tr><td><code>Marker(…)</code></td><td>Globo estándar del sistema con título e icono (se usa en el ejemplo de las estaciones)</td></tr>
+      <tr><td><code>UserAnnotation()</code></td><td>El <b>punto azul</b> con la posición del usuario</td></tr>
+      <tr><td><code>.mapStyle(.standard(pointsOfInterest: .including([…])))</code></td><td>Solo muestra los puntos de interés de esas categorías (cafés, restaurantes, parques)</td></tr>
+      <tr><td><code>.mapControls { … }</code></td><td>Botón de mi ubicación, brújula y escala</td></tr>
+      <tr><td><code>.task { ubicacion.pedirPermiso() }</code></td><td>Pide el permiso <b>con contexto</b>: cuando se muestra el mapa, no al abrir la app</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Permiso de ubicación con contexto</h4>
+    <p>Un servicio que <b>retiene</b> su <code>CLLocationManager</code>: si el gestor no se conserva en una propiedad, <b>el diálogo del sistema no llega a mostrarse</b>.</p>
+<pre><code>import CoreLocation
+
+@MainActor @Observable
+final class UbicacionService {
+    @ObservationIgnored private let gestor = CLLocationManager()
+
+    var autorizado: Bool {
+        [.authorizedWhenInUse, .authorizedAlways].contains(gestor.authorizationStatus)
+    }
+
+    func pedirPermiso() {
+        guard gestor.authorizationStatus == .notDetermined else { return }
+        gestor.requestWhenInUseAuthorization()          // muestra el diálogo del sistema
+    }
+}
+
+// Info del target:   NSLocationWhenInUseUsageDescription
+//                    "Usamos tu posición para mostrarte en el mapa."
+// Simulador:         Features ▸ Location ▸ Custom Location</code></pre>
+    <div class="key"><b>Para mostrar la posición del usuario hacen falta tres cosas:</b> <code>UserAnnotation</code> en el <code>Map</code>, un <code>CLLocationManager</code> <b>retenido</b> que pida el permiso y el texto <code>NSLocationWhenInUseUsageDescription</code> en la Info del target. La pantalla debe seguir siendo útil aunque se deniegue el permiso.</div>
+    <ul>
+      <li><code>@ObservationIgnored</code>: el gestor no forma parte del estado observado por <code>@Observable</code>.</li>
+      <li>El <code>guard … == .notDetermined</code> evita pedirlo de nuevo si el usuario ya decidió.</li>
+      <li>En el simulador, la posición se fija en <b>Features ▸ Location ▸ Custom Location</b>.</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Seleccionar en el mapa para navegar</h4>
+    <p><code>Map(selection:)</code> y <code>navigationDestination(item:)</code>. Ejemplo: estaciones de bicicletas. Cada <code>Marker</code> lleva un <code>tag</code>; tocarlo rellena la selección.</p>
+    <div class="figure"><svg viewBox="0 0 640 70" role="img" aria-label="Tocar un Marker con tag rellena la selección, que activa navigationDestination y abre el detalle de la estación"><title>Del toque en el mapa al detalle</title><defs><marker id="adms5a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box" x="8.0" y="10" width="145.5" height="50" rx="8"/><text x="80.8" y="32" text-anchor="middle" style="font-size:11px;font-weight:600">Toque en Marker</text><text x="80.8" y="46" text-anchor="middle" style="font-size:10px">.tag(e.id)</text>
+      <path class="arrow" d="M154.5 35 H166.5" marker-end="url(#adms5a2)"/>
+      <rect class="box" x="167.5" y="10" width="145.5" height="50" rx="8"/><text x="240.2" y="32" text-anchor="middle" style="font-size:11px;font-weight:600">seleccion</text><text x="240.2" y="46" text-anchor="middle" style="font-size:10px">Estacion.ID? = id</text>
+      <path class="arrow" d="M314 35 H326" marker-end="url(#adms5a2)"/>
+      <rect class="box" x="327.0" y="10" width="145.5" height="50" rx="8"/><text x="399.8" y="32" text-anchor="middle" style="font-size:11px;font-weight:600">navigationDestination</text><text x="399.8" y="46" text-anchor="middle" style="font-size:10px">(item: $seleccion)</text>
+      <path class="arrow" d="M473.5 35 H485.5" marker-end="url(#adms5a2)"/>
+      <rect class="box-accent" x="486.5" y="10" width="145.5" height="50" rx="8"/><text x="559.2" y="32" text-anchor="middle" style="font-size:11px;font-weight:600">EstacionDetalleView</text><text x="559.2" y="46" text-anchor="middle" style="font-size:10px">busca la estación por id</text>
+    </svg></div>
+<pre><code>struct Estacion: Identifiable, Hashable {
+    let id: Int, nombre: String, bicis: Int, latitud: Double, longitud: Double
+    var coordenada: CLLocationCoordinate2D { .init(latitude: latitud, longitude: longitud) }
+}
+
+struct EstacionesView: View {
+    let estaciones: [Estacion]
+    @State private var seleccion: Estacion.ID?
+
+    var body: some View {
+        NavigationStack {
+            Map(selection: $seleccion) {
+                ForEach(estaciones) { e in
+                    Marker(e.nombre, systemImage: "bicycle", coordinate: e.coordenada)
+                        .tint(e.bicis &gt; 0 ? .green : .red)
+                        .tag(e.id)
+                }
+            }
+            .navigationTitle("Estaciones")
+            .navigationDestination(item: $seleccion) { id in
+                if let e = estaciones.first(where: { $0.id == id }) { EstacionDetalleView(estacion: e) }
+            }
+        }
+    }
+}</code></pre>
+    <ul>
+      <li><code>Estacion.ID</code> es <code>Int</code> (el tipo de <code>id</code>); la selección es opcional porque al principio no hay nada seleccionado.</li>
+      <li>El marcador es <b>verde</b> si quedan bicis y <b>rojo</b> si no.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cat" id="sec7">
+  <h2 class="cat-title">8. Contenido web: WebView nativo y alternativa con WKWebView</h2>
+  <div class="bloque">
+    <h4>WebView y WebPage (iOS 26 · Xcode 26)</h4>
+    <p><code>import WebKit</code>. <code>WebPage</code> es el modelo de la página (carga, <code>isLoading</code>…) y <code>WebView(pagina)</code> la dibuja. <code>ProgressView()</code> <b>sin valor</b> dibuja el indicador circular.</p>
+<pre><code>import SwiftUI
+import WebKit
+
+@available(iOS 26, *)
+struct PaginaWebView: View {
+    let url: URL
+    @State private var pagina = WebPage()
+    @State private var hayError = false
+    @State private var mensajeError = ""
+
+    var body: some View {
+        WebView(pagina)
+            .overlay { if pagina.isLoading { ProgressView().controlSize(.large) } }
+            .task(id: url) {
+                do {
+                    for try await _ in pagina.load(URLRequest(url: url)) {}
+                } catch {
+                    mensajeError = error.localizedDescription
+                    hayError = true
+                }
+            }
+            .alert("No se pudo cargar la página", isPresented: $hayError) {
+                Button("Aceptar", role: .cancel) {}
+            } message: { Text(mensajeError) }
+    }
+}</code></pre>
+    <ul>
+      <li><code>pagina.isLoading</code> controla el <code>overlay</code>: el indicador <b>desaparece al terminar o fallar</b>.</li>
+      <li><code>for try await _ in pagina.load(…) {}</code> recorre los eventos de la navegación hasta que termina; si falla, salta al <code>catch</code>, que rellena el mensaje y activa la alerta.</li>
+      <li><code>.task(id: url)</code> lanza la carga al aparecer la vista (y de nuevo si cambia la URL).</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Compatibilidad: iOS 17 y Xcode 16</h4>
+    <p><code>WebView</code> <b>no existe en el SDK de Xcode 16</b>: <code>#available</code> no basta (se comprueba en ejecución, pero el código tiene que compilar), hace falta <code>#if compiler(&gt;=6.2)</code>.</p>
+    <div class="figure"><svg viewBox="0 0 640 206" role="img" aria-label="Con Xcode 26 se comprueba iOS 26: WebView o enlace a Safari; con Xcode 16 se usa WKWebView"><title>Elegir la vista web según compilador y versión</title><defs><marker id="adms5a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box-accent" x="220" y="8" width="200" height="36" rx="8"/><text x="320" y="31" text-anchor="middle" style="font-size:12px;font-weight:600">#if compiler(&gt;=6.2)</text>
+      <path class="arrow" d="M280 44 V62 H170 V78" marker-end="url(#adms5a3)"/><path class="arrow" d="M360 44 V62 H506 V78" marker-end="url(#adms5a3)"/>
+      <text x="200" y="57" text-anchor="middle" class="small" style="font-size:10px">Xcode 26 (Swift 6.2)</text><text x="450" y="57" text-anchor="middle" class="small" style="font-size:10px">#else · Xcode 16</text>
+      <rect class="box" x="60" y="80" width="220" height="36" rx="8"/><text x="170" y="103" text-anchor="middle" style="font-size:12px;font-weight:600">if #available(iOS 26, *)</text>
+      <rect class="box" x="380" y="80" width="252" height="50" rx="8"/><text x="506" y="100" text-anchor="middle" style="font-size:11px;font-weight:600">PaginaWebLegacyView</text><text x="506" y="116" text-anchor="middle" style="font-size:10px">WKWebView + UIViewRepresentable</text>
+      <path class="arrow" d="M130 116 V136 H93 V154" marker-end="url(#adms5a3)"/><path class="arrow" d="M210 116 V136 H275 V154" marker-end="url(#adms5a3)"/>
+      <text x="100" y="132" text-anchor="end" class="small" style="font-size:10px">iOS 26</text><text x="250" y="132" text-anchor="start" class="small" style="font-size:10px">iOS 17-18</text>
+      <rect class="box" x="8" y="156" width="170" height="44" rx="8"/><text x="93" y="175" text-anchor="middle" style="font-size:11px;font-weight:600">PaginaWebView</text><text x="93" y="190" text-anchor="middle" style="font-size:10px">WebView + WebPage</text>
+      <rect class="box" x="190" y="156" width="170" height="44" rx="8"/><text x="275" y="175" text-anchor="middle" style="font-size:11px;font-weight:600">Link</text><text x="275" y="190" text-anchor="middle" style="font-size:10px">«Abrir en Safari»</text>
+    </svg></div>
+<pre><code>struct PaginaWebCompatible: View {
+    let url: URL
+
+    var body: some View {
+        #if compiler(&gt;=6.2)                             // Xcode 26 (Swift 6.2)
+        if #available(iOS 26, *) {
+            PaginaWebView(url: url)
+        } else {
+            Link("Abrir en Safari", destination: url)   // iOS 17-18
+        }
+        #else                                           // Xcode 16
+        PaginaWebLegacyView(url: url)                   // WKWebView + UIViewRepresentable
+        #endif
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Comprobación</th><th>Cuándo se evalúa</th><th>Para qué aquí</th></tr>
+      <tr><td><code>#if compiler(&gt;=6.2)</code></td><td>Al <b>compilar</b>: el código de la otra rama ni se compila</td><td>Que el proyecto compile en Xcode 16, donde <code>WebView</code> no existe</td></tr>
+      <tr><td><code>if #available(iOS 26, *)</code></td><td>En <b>ejecución</b>, según la versión del dispositivo</td><td>Usar <code>WebView</code> solo en iOS 26; en iOS 17-18, un <code>Link</code> a Safari</td></tr>
+      <tr><td><code>@available(iOS 26, *)</code></td><td>Anotación de la declaración</td><td>Marca <code>PaginaWebView</code> como disponible solo desde iOS 26</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Alternativa para Xcode 16: WKWebView</h4>
+    <p><code>UIViewRepresentable</code> con un <b>Coordinator delegado</b>. <code>PaginaWebLegacyView</code> envuelve esta vista con el mismo <code>.overlay</code> de <code>ProgressView</code> y la misma <code>.alert</code>.</p>
+<pre><code>import SwiftUI
+import WebKit
+
+struct WebKitVista: UIViewRepresentable {
+    let url: URL
+    @Binding var cargando: Bool
+    @Binding var error: String?
+
+    func makeUIView(context: Context) -&gt; WKWebView {
+        let web = WKWebView()
+        web.navigationDelegate = context.coordinator
+        web.load(URLRequest(url: url))
+        return web
+    }
+    func updateUIView(_ web: WKWebView, context: Context) {}
+    func makeCoordinator() -&gt; Coordinador { Coordinador(padre: self) }
+
+    final class Coordinador: NSObject, WKNavigationDelegate {
+        let padre: WebKitVista
+        init(padre: WebKitVista) { self.padre = padre }
+        func webView(_ w: WKWebView, didStartProvisionalNavigation n: WKNavigation?) { padre.cargando = true }
+        func webView(_ w: WKWebView, didFinish n: WKNavigation?) { padre.cargando = false }
+        func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation?, withError e: any Error) {
+            padre.cargando = false; padre.error = e.localizedDescription
+        }
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Método</th><th>Papel</th></tr>
+      <tr><td><code>makeUIView(context:)</code></td><td>Crea el <code>WKWebView</code> una vez, le asigna el delegado y lanza la carga</td></tr>
+      <tr><td><code>updateUIView(_:context:)</code></td><td>Se llamaría cuando cambia el estado de SwiftUI; aquí vacío</td></tr>
+      <tr><td><code>makeCoordinator()</code></td><td>Crea el <code>Coordinador</code>, que hace de <code>WKNavigationDelegate</code> (por eso hereda de <code>NSObject</code>)</td></tr>
+      <tr><td><code>didStartProvisionalNavigation</code> / <code>didFinish</code> / <code>didFailProvisionalNavigation</code></td><td>Ponen <code>cargando</code> a <code>true</code>/<code>false</code> y rellenan <code>error</code> a través de los <code>@Binding</code></td></tr>
+    </table></div>
+    <div class="key"><b>Recuerda (secciones, mapas y web):</b> secciones con un selector fijo, nunca un segundo TabView. Permisos con contexto y una pantalla útil aunque se denieguen. WebView carga la página; el indicador desaparece al terminar o fallar.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec8">
+  <h2 class="cat-title">9. Para saber más: SwiftData (no evaluable en el E3)</h2>
+  <div class="bloque">
+    <h4>SwiftData: la evolución de Core Data</h4>
+    <p>Una base de datos local para cuando los datos crecen. <b>Mismo motor, API declarativa.</b> Se explica, pero <b>no se evalúa en el Entregable 3</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Aspecto</th><th>Core Data (desde 2005)</th><th>SwiftData (iOS 17+)</th></tr>
+      <tr><td>Definición del esquema</td><td>Editor visual <code>.xcdatamodeld</code></td><td>Código Swift con la macro <code>@Model</code></td></tr>
+      <tr><td>Entidades</td><td>Subclases de <code>NSManagedObject</code></td><td>Clases Swift normales</td></tr>
+      <tr><td>Consultas</td><td><code>NSFetchRequest</code> + <code>NSPredicate</code> (texto)</td><td><code>@Query</code> + <code>#Predicate</code> (comprobado por el compilador)</td></tr>
+      <tr><td>Integración con SwiftUI</td><td><code>@FetchRequest</code></td><td><code>@Query</code>, <code>.modelContainer</code>, objetos observables</td></tr>
+      <tr><td>Almacenamiento</td><td>SQLite</td><td>SQLite (por defecto)</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Declarar el modelo: la macro @Model</h4>
+    <p>Una <b>clase</b> Swift se convierte en una tabla persistente: toda clase con <code>@Model</code> se persiste, sus propiedades son <b>columnas</b> y se observan como en <code>@Observable</code>. Admite <code>String</code>, <code>Int</code>, <code>Double</code>, <code>Bool</code>, <code>Date</code>, <code>UUID</code>, <code>URL</code>, arrays y tipos Codable.</p>
+<pre><code>import SwiftData
+
+@Model
+final class SpotEntity {
+    @Attribute(.unique) var id: UUID
+    var titulo: String
+    var detalles: String
+    var categoria: String
+    var rating: Double
+    var esFavorito: Bool
+    var fechaCreacion: Date
+    init(id: UUID = UUID(), titulo: String, detalles: String, categoria: String,
+         rating: Double, esFavorito: Bool = false, fechaCreacion: Date = .now) {
+        self.id = id; self.titulo = titulo; self.detalles = detalles
+        self.categoria = categoria; self.rating = rating
+        self.esFavorito = esFavorito; self.fechaCreacion = fechaCreacion
+    }
+}</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>Relaciones y atributos: @Attribute y @Relationship</h4>
+    <ul>
+      <li><code>@Attribute(.unique)</code>: valor único; al insertar un id repetido, <b>actualiza</b> en lugar de duplicar.</li>
+      <li><code>@Relationship(deleteRule: .cascade)</code>: borrar el padre <b>borra sus hijos</b>; <code>inverse:</code> enlaza ambos lados de la relación.</li>
+    </ul>
+    <div class="figure"><svg viewBox="0 0 640 176" role="img" aria-label="Relación uno a muchos: un SpotEntity tiene muchas UserNoteEntity; cada nota apunta a su spot; borrado en cascada"><title>Relación 1:N entre SpotEntity y UserNoteEntity</title>
+      <rect class="box" x="8" y="8" width="230" height="160" rx="8"/><rect class="box-accent" x="8" y="8" width="230" height="28" rx="8"/><text x="123" y="27" text-anchor="middle" style="font-size:12px;font-weight:600">SpotEntity</text>
+      <text x="18" y="54" style="font-size:11px">id</text><text x="228" y="54" text-anchor="end" class="small" style="font-size:10px">UUID · unique</text>
+      <text x="18" y="74" style="font-size:11px">titulo</text><text x="228" y="74" text-anchor="end" class="small" style="font-size:10px">String</text>
+      <text x="18" y="94" style="font-size:11px">categoria</text><text x="228" y="94" text-anchor="end" class="small" style="font-size:10px">String</text>
+      <text x="18" y="114" style="font-size:11px">rating</text><text x="228" y="114" text-anchor="end" class="small" style="font-size:10px">Double</text>
+      <text x="18" y="134" style="font-size:11px">esFavorito</text><text x="228" y="134" text-anchor="end" class="small" style="font-size:10px">Bool</text>
+      <text x="18" y="156" style="font-size:11px;font-weight:600">notas</text><text x="228" y="156" text-anchor="end" class="small" style="font-size:10px">[UserNoteEntity]</text>
+      <rect class="box" x="402" y="58" width="230" height="110" rx="8"/><rect class="box-accent" x="402" y="58" width="230" height="28" rx="8"/><text x="517" y="77" text-anchor="middle" style="font-size:12px;font-weight:600">UserNoteEntity</text>
+      <text x="412" y="104" style="font-size:11px">texto</text><text x="622" y="104" text-anchor="end" class="small" style="font-size:10px">String</text>
+      <text x="412" y="128" style="font-size:11px">fecha</text><text x="622" y="128" text-anchor="end" class="small" style="font-size:10px">Date</text>
+      <text x="412" y="156" style="font-size:11px;font-weight:600">spot</text><text x="622" y="156" text-anchor="end" class="small" style="font-size:10px">SpotEntity?</text>
+      <path class="arrow" d="M238 152 H402"/>
+      <text x="246" y="145" style="font-size:12px;font-weight:600">1</text><text x="392" y="145" text-anchor="end" style="font-size:12px;font-weight:600">N</text>
+      <text x="320" y="110" text-anchor="middle" style="font-size:10px">@Relationship</text><text x="320" y="124" text-anchor="middle" style="font-size:10px">deleteRule: .cascade</text><text x="320" y="172" text-anchor="middle" class="small" style="font-size:10px">borrar un lugar borra sus notas</text>
+    </svg></div>
+<pre><code>@Model final class SpotEntity {
+    @Relationship(deleteRule: .cascade,
+                  inverse: \UserNoteEntity.spot)
+    var notas: [UserNoteEntity] = []
+}
+@Model final class UserNoteEntity {
+    var texto: String
+    var fecha: Date
+    var spot: SpotEntity?
+    init(texto: String) {
+        self.texto = texto; fecha = .now
+    }
+}</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>ModelContainer y ModelContext: del archivo SQLite a la vista</h4>
+    <ul>
+      <li><b>ModelContainer</b>: gestiona la base de datos en disco: esquema, configuración, ubicación y migraciones.</li>
+      <li><b>ModelContext</b>: espacio de trabajo <b>en memoria</b> donde se insertan, editan, consultan y borran objetos <b>antes de guardarlos</b>.</li>
+      <li>Las vistas <b>leen con <code>@Query</code></b> y <b>escriben con el contexto</b> del entorno.</li>
+    </ul>
+    <div class="figure"><svg viewBox="0 0 640 262" role="img" aria-label="Capas de SwiftData: Vista SwiftUI, ModelContext, ModelContainer y SQLite"><title>Arquitectura de capas en SwiftData</title><defs><marker id="adms5a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+      <rect class="box" x="140" y="8" width="360" height="46" rx="8"/><text x="320" y="27" text-anchor="middle" style="font-size:12px;font-weight:600">Vista SwiftUI</text><text x="320" y="44" text-anchor="middle" style="font-size:10px">lee con @Query · escribe a través del contexto</text>
+      <path class="arrow" d="M320 55 V72" marker-start="url(#adms5a4)" marker-end="url(#adms5a4)"/><text x="332" y="67" class="small" style="font-size:10px">insert · delete · cambios</text>
+      <rect class="box-accent" x="140" y="74" width="360" height="46" rx="8"/><text x="320" y="93" text-anchor="middle" style="font-size:12px;font-weight:600">ModelContext</text><text x="320" y="110" text-anchor="middle" style="font-size:10px">@Environment(\.modelContext) · cambios pendientes en memoria</text>
+      <path class="arrow" d="M320 121 V138" marker-end="url(#adms5a4)"/><text x="332" y="133" class="small" style="font-size:10px">save() · autoguardado</text>
+      <rect class="box" x="140" y="140" width="360" height="46" rx="8"/><text x="320" y="159" text-anchor="middle" style="font-size:12px;font-weight:600">ModelContainer</text><text x="320" y="176" text-anchor="middle" style="font-size:10px">.modelContainer(for:) · esquema, migraciones y ubicación</text>
+      <path class="arrow" d="M320 187 V204" marker-end="url(#adms5a4)"/>
+      <rect class="box" x="140" y="206" width="360" height="46" rx="8"/><text x="320" y="225" text-anchor="middle" style="font-size:12px;font-weight:600">SQLite</text><text x="320" y="242" text-anchor="middle" style="font-size:10px">default.store en el sandbox de la app</text>
+    </svg></div>
+  </div>
+  <div class="bloque">
+    <h4>Inyectar el contenedor: .modelContainer</h4>
+    <p>Una línea en la App y el contexto llega a todas las vistas. <code>.modelContainer(for:)</code> <b>crea (o abre)</b> la base de datos SQLite al arrancar; las vistas obtienen el contexto con <code>@Environment(\.modelContext)</code>.</p>
+<pre><code>import SwiftUI
+import SwiftData
+
+@main
+struct UrbanExplorerApp: App {
+    var body: some Scene {
+        WindowGroup {
+            SpotListView()
+        }
+        .modelContainer(for: [SpotEntity.self, UserNoteEntity.self])
+    }
+}
+
+// En cualquier vista descendiente
+struct SpotDetailView: View {
+    @Environment(\.modelContext) private var context
+    // ...
+}</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>Consultas reactivas: la macro @Query</h4>
+    <p><code>@Query</code> lee del contexto y <b>vuelve a dibujar la vista</b> al insertar, editar o borrar. Ordenación declarativa con <code>sort</code> y <code>order</code>; varios criterios con <code>SortDescriptor</code>.</p>
+<pre><code>struct FavoritosView: View {
+    @Query(filter: #Predicate&lt;SpotEntity&gt; { $0.esFavorito },
+           sort: \SpotEntity.fechaCreacion, order: .reverse)
+    private var favoritos: [SpotEntity]
+
+    var body: some View {
+        List(favoritos) { spot in
+            Text(spot.titulo)
+        }
+        .overlay {
+            if favoritos.isEmpty {
+                ContentUnavailableView("Sin favoritos", systemImage: "star")
+            }
+        }
+    }
+}</code></pre>
+    <p>Aquí: solo los favoritos, <b>del más reciente al más antiguo</b> (<code>order: .reverse</code> sobre <code>fechaCreacion</code>), y un estado vacío si no hay ninguno.</p>
+  </div>
+  <div class="bloque">
+    <h4>Operaciones CRUD: insert, editar la propiedad y delete</h4>
+    <p>El contexto registra los cambios y los guarda.</p>
+<pre><code>struct SpotListView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \SpotEntity.titulo) private var spots: [SpotEntity]
+
+    var body: some View {
+        List {
+            ForEach(spots) { spot in
+                Text(spot.titulo).swipeActions(edge: .leading) {
+                    Button("Favorito") { spot.esFavorito.toggle() }        // editar
+                }
+            }
+            .onDelete { offsets in
+                offsets.forEach { context.delete(spots[$0]) }             // eliminar
+            }
+        }
+        .toolbar {
+            Button("Añadir", systemImage: "plus") {
+                context.insert(SpotEntity(titulo: "Nuevo lugar", detalles: "",
+                                          categoria: "Monumento", rating: 3)) // crear
+            }
+        }
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Operación</th><th>Cómo</th></tr>
+      <tr><td>Crear</td><td><code>context.insert(objeto)</code></td></tr>
+      <tr><td>Leer</td><td><code>@Query</code> en la vista, o <code>context.fetch(FetchDescriptor(…))</code></td></tr>
+      <tr><td>Editar</td><td>Modificar la propiedad directamente (<code>spot.esFavorito.toggle()</code>): la entidad es observable</td></tr>
+      <tr><td>Borrar</td><td><code>context.delete(objeto)</code> (en <code>.onDelete</code>, por cada índice de <code>offsets</code>)</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Filtrado con #Predicate</h4>
+    <p><code>#Predicate&lt;T&gt;</code> comprueba tipos y propiedades <b>al compilar</b> y se traduce a una consulta SQLite: filtra <b>en la base de datos</b>, sin cargar todos los registros en memoria.</p>
+<pre><code>// Filtro fijo: favoritos con valoración alta
+@Query(filter: #Predicate&lt;SpotEntity&gt; { $0.esFavorito &amp;&amp; $0.rating &gt;= 4.0 })
+private var destacados: [SpotEntity]
+
+// Búsqueda por texto sin distinguir mayúsculas ni tildes
+let texto = "catedral"
+let porTitulo = #Predicate&lt;SpotEntity&gt; { spot in
+    spot.titulo.localizedStandardContains(texto)
+}
+let resultados = try context.fetch(FetchDescriptor(predicate: porTitulo))</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>SwiftData y MVVM: quién hace qué</h4>
+    <p>Ajuste de la arquitectura de la Clase 3:</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Responsabilidad</th><th>Dónde va</th><th>Motivo</th></tr>
+      <tr><td>Leer y mostrar listas</td><td><code>@Query</code> en la vista</td><td>Solo funciona dentro de vistas y mantiene la lista sincronizada</td></tr>
+      <tr><td>Filtros y orden</td><td>Parámetros de la subvista (<code>@AppStorage</code>, <code>.searchable</code>)</td><td>La consulta se reconstruye al cambiar</td></tr>
+      <tr><td>Carga inicial y servicios</td><td><code>SeedService</code> (o un ViewModel) con el <code>ModelContext</code></td><td>Lógica testeable fuera de las vistas</td></tr>
+      <tr><td>Editar un objeto</td><td>Directamente en el <code>@Model</code> (<code>@Bindable</code>)</td><td>Las entidades ya son observables</td></tr>
+    </table></div>
+    <div class="key"><b>Recuerda (SwiftData):</b> leer con <code>@Query</code>; escribir con el contexto o modificando el objeto. Filtrar con <code>#Predicate</code> en la base de datos, no con <code>filter</code> en memoria. <b>Sembrar solo si <code>fetchCount</code> es 0</b>, para no duplicar datos.</div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> la siembra condicional sería algo como <code>if try context.fetchCount(FetchDescriptor&lt;SpotEntity&gt;()) == 0 { … insertar los datos iniciales … }</code>.</div>
+  </div>
+</section>
+
+<section class="cat" id="sec9">
+  <h2 class="cat-title">10. Taller de live coding: UrbanExplorer (Xcode 26)</h2>
+  <div class="bloque">
+    <h4>Ejercicio guiado · 40 minutos</h4>
+    <p>UrbanExplorer recuerda ajustes, favoritos y notas, y su detalle se organiza en secciones.</p>
+    <ol>
+      <li>Crea <code>AlmacenUsuario</code> y <code>AlmacenUserDefaults</code> e inyéctalo en el ViewModel.</li>
+      <li>Completa <code>AjustesView</code> con las tres preferencias.</li>
+      <li>Añade la búsqueda ampliada con ámbitos y el orden.</li>
+      <li>Reorganiza el detalle: <b>Info · Fotos · Mapa · Web</b>.</li>
+      <li>Cierra la app y comprueba que todo persiste.</li>
+    </ol>
+  </div>
+  <div class="bloque">
+    <h4>Solución de referencia (1/2): RaizView, el ViewModel se crea una sola vez</h4>
+    <p>Todas las pestañas comparten el mismo ViewModel: un favorito cambia <b>a la vez</b> en la lista, el badge y el mapa.</p>
+<pre><code>struct RaizView: View {
+    @State private var viewModel = SpotListViewModel()      // una sola vez (E2)
+    @State private var pestana = Pestana.explorar
+
+    var body: some View {
+        TabView(selection: $pestana) {
+            ExplorarView(viewModel: viewModel)
+                .tabItem { Label("Explorar", systemImage: "list.bullet") }.tag(Pestana.explorar)
+            MapaLugarView(viewModel: viewModel)
+                .tabItem { Label("Mapa", systemImage: "map") }.tag(Pestana.mapa)
+            FavoritosView(viewModel: viewModel)
+                .tabItem { Label("Favoritos", systemImage: "heart") }.tag(Pestana.favoritos)
+                .badge(viewModel.favoritos.count)
+            AjustesView()
+                .tabItem { Label("Ajustes", systemImage: "gear") }.tag(Pestana.ajustes)
+        }
+        .task { await viewModel.cargar() }                     // JSONLoader del E2
+    }
+}</code></pre>
+  </div>
+  <div class="bloque">
+    <h4>Solución de referencia (2/2): ExplorarView, preferencias, búsqueda y deslizar</h4>
+<pre><code>struct ExplorarView: View {
+    @Bindable var viewModel: SpotListViewModel
+    @AppStorage(Clave.categoria) private var categoria = Categoria.todas
+    @AppStorage(Clave.orden) private var orden = CriterioOrden.nombre
+    @AppStorage(Clave.inversa) private var inversa = false
+
+    var body: some View {
+        NavigationStack {
+            List(viewModel.spotsFiltrados) { spot in
+                NavigationLink(value: spot) { SpotRowView(spot: spot, favorito: viewModel.esFavorito(spot)) }
+                    .swipeActions(edge: .leading) {
+                        Button("Favorito", systemImage: "star") { viewModel.alternarFavorito(spot) }.tint(.orange)
+                    }
+            }
+            .animation(.default, value: viewModel.spotsFiltrados)
+            .searchable(text: $viewModel.textoBusqueda)
+            .searchScopes($viewModel.ambito) { ForEach(AmbitoBusqueda.allCases) { Text($0.rawValue).tag($0) } }
+            .navigationTitle("Explorar")
+            .navigationDestination(for: Spot.self) { SpotDetailView(spot: $0, viewModel: viewModel) }
+        }
+        .onAppear { viewModel.categoria = categoria; viewModel.orden = orden; viewModel.inversa = inversa }
+        .onChange(of: categoria) { viewModel.categoria = categoria }
+        .onChange(of: orden) { viewModel.orden = orden }
+        .onChange(of: inversa) { viewModel.inversa = inversa }
+    }
+}</code></pre>
+    <ul>
+      <li><code>@Bindable</code> permite crear bindings (<code>$viewModel.textoBusqueda</code>) a un ViewModel <code>@Observable</code> recibido por parámetro.</li>
+      <li>Las preferencias viven en <code>@AppStorage</code> y se <b>copian</b> al ViewModel al aparecer (<code>.onAppear</code>) y cada vez que cambian (<code>.onChange</code>).</li>
+      <li><code>.swipeActions(edge: .leading)</code>: deslizar desde el borde inicial marca o desmarca el favorito.</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Prompts de IA gratuita para el Entregable 3</h4>
+    <p>Pide <b>UserDefaults e iOS 17+</b>, y <b>revisa cada API</b>.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Prompt</th><th>Texto</th></tr>
+      <tr><td>1 · Almacén del usuario</td><td>«Escribe en Swift 6 un protocolo @MainActor AlmacenUsuario y una clase AlmacenUserDefaults que guarde favoritos (<code>Set&lt;String&gt;</code>) y notas Codable en UserDefaults inyectado por el init. <b>Sin SwiftData ni Core Data.</b>»</td></tr>
+      <tr><td>2 · Detalle por secciones</td><td>«Organiza una vista de detalle SwiftUI en cuatro secciones con un Picker .segmented fijo en .safeAreaInset(edge: .top). <b>No uses un TabView anidado.</b>»</td></tr>
+      <tr><td>3 · Explicar un error</td><td>«Explica este error de Xcode con WebView/WebPage o MapKit y cómo corregirlo para <b>iOS 17 como mínimo</b>: [pega aquí el mensaje].»</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="cat" id="sec10">
+  <h2 class="cat-title">11. Entregable parcial 3, autoevaluación e ideas clave</h2>
+  <div class="bloque">
+    <h4>Entregable parcial 3: UrbanExplorer (rúbrica, 10 puntos)</h4>
+    <p>Se entrega al final de la Clase 5.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Criterio</th><th>Descripción</th><th>Puntos</th></tr>
+      <tr><td>Ajustes con <code>@AppStorage</code></td><td><code>AjustesView</code> con las tres preferencias aplicadas a la lista y botón Restablecer</td><td>1,5</td></tr>
+      <tr><td>Almacén del usuario</td><td><code>AlmacenUsuario</code> + <code>AlmacenUserDefaults</code> con Codable; datos dañados sin cierres</td><td>1,5</td></tr>
+      <tr><td>MVVM y búsqueda</td><td>Almacén inyectado, pestañas sincronizadas, mapa que abre el detalle, búsqueda ampliada y orden</td><td>1,5</td></tr>
+      <tr><td>Favoritos y nota</td><td>Favorito y nota (límite y fecha) persistentes al reiniciar</td><td>1,0</td></tr>
+      <tr><td>Detalle por secciones</td><td>Selector fijo, opiniones, mapa con tu posición y web con indicador y alerta</td><td>1,5</td></tr>
+      <tr><td>Gestos y transiciones</td><td><code>swipeActions</code>, <code>contextMenu</code>, visor con zoom desde Fotos y respuesta háptica</td><td>1,5</td></tr>
+      <tr><td>Pruebas y regresión</td><td>≥ 4 pruebas: almacén aislado y búsqueda; las anteriores siguen pasando</td><td>1,5</td></tr>
+      <tr><td><b>Total</b></td><td></td><td><b>10</b></td></tr>
+    </table></div>
+    <div class="warn">SwiftData <b>no se evalúa</b> en el E3: el almacén del usuario se hace con UserDefaults y Codable.</div>
+  </div>
+  <div class="bloque">
+    <h4>Autoevaluación (respuestas de las diapositivas)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>#</th><th>Pregunta</th><th>Respuesta</th></tr>
+      <tr><td>1</td><td>¿Por qué los datos del modelo no se leen con <code>@AppStorage</code> en la vista?</td><td><code>@AppStorage</code> es para preferencias simples de la interfaz; los datos del modelo van en un servicio inyectado en el ViewModel, que se prueba aislado y se puede sustituir.</td></tr>
+      <tr><td>2</td><td>¿Cómo se guarda un tipo propio en UserDefaults?</td><td>Se codifica a <code>Data</code> con <code>JSONEncoder</code> y se lee con <code>JSONDecoder</code>: UserDefaults solo admite tipos de property list.</td></tr>
+      <tr><td>3</td><td>¿Qué debe pasar si los datos guardados están dañados?</td><td>El almacén captura el error de decodificación y empieza con valores vacíos; la app no se cierra.</td></tr>
+      <tr><td>4</td><td>¿Por qué las pruebas usan <code>UserDefaults(suiteName:)</code>?</td><td>Trabajan sobre un dominio aislado que no toca los datos reales del simulador; <code>removePersistentDomain</code> lo deja vacío.</td></tr>
+      <tr><td>5</td><td>¿Qué aporta <code>localizedStandardContains</code> a la búsqueda?</td><td>Busca sin distinguir mayúsculas ni tildes y respetando el idioma: «gaudi» encuentra «Gaudí».</td></tr>
+      <tr><td>6</td><td>¿Por qué no usar un <code>TabView</code> dentro de una pantalla de detalle?</td><td>Habría dos barras de pestañas, una encima de otra; un Picker segmentado fijo cumple la función sin confundir.</td></tr>
+      <tr><td>7</td><td>¿Qué hace <code>.safeAreaInset(edge: .top)</code> con el selector?</td><td>Fija el selector bajo la barra de navegación y desplaza el contenido para que no quede tapado.</td></tr>
+      <tr><td>8</td><td>¿Qué necesita la app para mostrar la posición del usuario?</td><td><code>UserAnnotation</code> en el <code>Map</code>, un <code>CLLocationManager</code> retenido que pida el permiso y el texto <code>NSLocationWhenInUseUsageDescription</code>.</td></tr>
+      <tr><td>9</td><td>¿Cómo se muestra que la página web está cargando?</td><td>Con <code>isLoading</code> de <code>WebPage</code> (iOS 26) o con el delegado de <code>WKWebView</code>; <code>ProgressView()</code> sin valor dibuja la rueda.</td></tr>
+      <tr><td>10</td><td>¿Qué hace quien no puede instalar Xcode 26?</td><td>Usa <code>WKWebView</code> en un <code>UIViewRepresentable</code>, lo indica en el README y separa las versiones con <code>#if compiler(&gt;=6.2)</code>.</td></tr>
+    </table></div>
+  </div>
+  <div class="bloque">
+    <h4>Ideas clave y palabras clave</h4>
+    <ul>
+      <li>Preferencias en <code>@AppStorage</code>; datos del modelo en un servicio inyectado.</li>
+      <li>Secciones con un selector fijo: <b>nunca un segundo TabView</b>.</li>
+      <li>Permisos con contexto: la ubicación se pide cuando hace falta.</li>
+      <li>SwiftData, para cuando los datos crecen: hoy no se evalúa.</li>
+    </ul>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Término</th><th>Definición</th></tr>
+      <tr><td><b>UserDefaults</b></td><td>Almacén clave-valor para datos pequeños</td></tr>
+      <tr><td><b>@AppStorage</b></td><td>Propiedad de vista enlazada a UserDefaults</td></tr>
+      <tr><td><b>Codable</b></td><td>Convierte un tipo propio en <code>Data</code> y viceversa</td></tr>
+      <tr><td><b>Inyección</b></td><td>El ViewModel recibe sus servicios por el init</td></tr>
+      <tr><td><b>localizedStandardContains</b></td><td>Búsqueda sin mayúsculas ni tildes</td></tr>
+      <tr><td><b>.searchScopes</b></td><td>Ámbitos de búsqueda bajo la barra</td></tr>
+      <tr><td><b>.safeAreaInset</b></td><td>Fija el selector bajo la navegación</td></tr>
+      <tr><td><b>UserAnnotation</b></td><td>Posición del usuario en un <code>Map</code></td></tr>
+      <tr><td><b>WebView / WebPage</b></td><td>Contenido web nativo en SwiftUI (iOS 26)</td></tr>
+      <tr><td><b>SwiftData</b></td><td>Base de datos local declarativa (no evaluable)</td></tr>
+    </table></div>
+    <p>Próxima clase: backend en la nube y async/await.</p>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="next"><a class="btn primary" href="adm-swift-5.html">Hacer el test</a><a class="btn" href="../index.html">Volver al inicio</a></div>
+  Basado en las diapositivas «Tema 5 · Persistencia local, detalle y web» (Programación de Aplicaciones iOS con Swift y SwiftUI).
+</footer>
+</main>
+
+</body>
+</html>

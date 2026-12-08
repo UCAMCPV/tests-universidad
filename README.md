@@ -9,7 +9,7 @@ Está hecha con HTML, CSS y JavaScript sin frameworks, dependencias externas, ba
 | Asignatura | Material disponible |
 | --- | --- |
 | Administración de Bases de Datos | Resúmenes y tests de los temas 1 (fundamentos), 2 (Oracle y ecosistema de datos) y 3 (arquitectura de un SGBD, apartados 3.0–3.2), más la guía de estudio del primer parcial (temas 1–4): 300 preguntas guiadas de seis tipos en 13 etapas, con solucionario comentado, diagramas, formulario y autoevaluación. |
-| Aplicaciones para Dispositivos Móviles | Resumen y test del tema 2 (Kotlin), más 16 ejercicios resueltos. |
+| Aplicaciones para Dispositivos Móviles | Resumen y test del tema 2 (Kotlin), más 16 ejercicios resueltos. Bloque de iOS con Swift y SwiftUI: resúmenes y tests de las clases 1 (Swift práctico), 2 (SwiftUI declarativo y Codable), 3 (MVVM y estado), 4 (navegación, MapKit y SPM) y 5 (persistencia local, detalle y web), más la sesión extra «Catálogo visual de SwiftUI» como resumen de consulta y test. |
 | Ingeniería del Conocimiento | Resúmenes y tests de los temas 1, 1.1, 2, 2.1, 2.2, 2.3 y 2.4, más un examen parcial de 30 preguntas, un simulacro de 30 preguntas con su guía de estudio un test global del primer parcial de 119 preguntas (examen real, Parcial 1 tipo A, Wooclap 2.1–2.3 de clase y simulacro), seis simulacros más (dos al estilo del Parcial 1 tipo A y cuatro al del examen parcial) una guía para el examen basada en los exámenes reales y un generador de preguntas de 287 preguntas con filtros por tema y origen. |
 | Calidad de Software | Resúmenes y tests de los temas 1 (concepto de calidad del software) y 2 (técnicas de revisión, secciones 2.0–2.5), más el banco guiado del primer parcial: 300 preguntas en 13 etapas, con solucionario, 30 diagramas interactivos, formulario y autoevaluación. |
 | Administración de Sistemas | Resúmenes y tests de los temas 1 (sistemas de información), 2 (virtualización) y 3 (gestión de dominios y políticas en Windows). En la portada, cada tema agrupa su material complementario, cada documento con su resumen y su test: la ampliación del Tema 1 (tipos de clústers), las prácticas P2-0, P2-1 y P2-2 del Tema 2 (AWS EC2, Docker y almacenamiento en Docker) y las ampliaciones 3.1–3.4 del Tema 3 (bosques y dominios, presentación de AD, controladores de dominio y niveles funcionales), más la replicación de AD y la actualización de GPO. Todas las preguntas tienen tres opciones, dos de ellas casi idénticas, y la correcta nunca es la más larga. |
@@ -76,7 +76,7 @@ El progreso depende del navegador y del origen utilizado: cambiar de dominio, pu
 │   └── styles.css              # Estilos comunes y diseño adaptable
 ├── ABD/                        # Administración de Bases de Datos
 │   └── guia-t1-4/              # Datos (data.js) e imágenes de la guía de los temas 1–4
-├── Moviles/                    # Kotlin: resumen, test y ejercicios
+├── Moviles/                    # Kotlin (resumen, test y ejercicios) y Swift/SwiftUI (clases 1–5 y catálogo)
 ├── IngenieriaConocimiento/     # Resúmenes, tests y examen parcial
 ├── CalidadSoftware/            # Resúmenes y tests de calidad del software
 ├── Sistemas/                   # Temas, ampliaciones y prácticas (resumen y test); apuntes en Unidad1/*.md

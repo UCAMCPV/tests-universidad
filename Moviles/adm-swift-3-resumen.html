@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen ADM · Clase 3 · Arquitectura MVVM y gestión del estado</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="ADM · Clase 3 · Resumen">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Aplicaciones para Dispositivos Móviles · iOS con Swift y SwiftUI · Clase 3</span>
+  <h1>Resumen: arquitectura MVVM y gestión del estado</h1>
+  <p class="lead">Model-View-ViewModel, fuente única de verdad, <code>@State</code> y <code>@Binding</code>, ViewModels con <code>@Observable</code>, <code>@Bindable</code> y <code>@Environment</code>, flujo unidireccional, estados de pantalla, pruebas con Swift Testing y el refactor de UrbanExplorer a MVVM con búsqueda y filtros.</p>
+  <div class="actions-row"><a class="btn primary" href="adm-swift-3.html">Hacer el test</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc">
+  <a href="#sec0">1. Objetivos y agenda</a>
+  <a href="#sec1">2. MVVM y fuente única de verdad</a>
+  <a href="#sec2">3. @State y @Binding</a>
+  <a href="#sec3">4. Combine frente a Observation</a>
+  <a href="#sec4">5. ViewModel con @Observable</a>
+  <a href="#sec5">6. let, @Bindable y @Environment</a>
+  <a href="#sec6">7. Flujo y responsabilidades</a>
+  <a href="#sec7">8. Estados de pantalla y pruebas</a>
+  <a href="#sec8">9. Taller: UrbanExplorer a MVVM</a>
+  <a href="#sec9">10. IA, autoevaluación y errores</a>
+  <a href="#sec10">11. Clase 4, ideas clave y glosario</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section class="cat" id="sec0">
+  <h2 class="cat-title">1. Objetivos y agenda de la sesión</h2>
+  <div class="bloque">
+    <h4>Lo que sabrás hacer al terminar</h4>
+    <ul>
+      <li>Aplicar el patrón <b>Model-View-ViewModel</b> a interfaces declarativas.</li>
+      <li>Identificar la <b>fuente única de verdad</b> de cada dato de la app.</li>
+      <li>Usar <code>@State</code> para estado local y <code>@Binding</code> para delegar su edición a subvistas.</li>
+      <li>Crear ViewModels con <code>@Observable</code> y enlazarlos a controles con <code>@Bindable</code>.</li>
+      <li>Representar los <b>estados de pantalla</b> (cargando, vacío, error) desde el ViewModel.</li>
+    </ul>
+  </div>
+  <div class="bloque">
+    <h4>Agenda: cuatro bloques prácticos de 45 minutos (sesión de 3 horas)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Bloque</th><th>Duración</th><th>Contenido</th></tr>
+      <tr><td>1 · MVVM</td><td>45 min</td><td>Capas Model, View y ViewModel; fuente única de verdad</td></tr>
+      <tr><td>2 · Estado local</td><td>45 min</td><td><code>@State</code>, <code>@Binding</code> y el prefijo <code>$</code></td></tr>
+      <tr><td>3 · Observables</td><td>45 min</td><td><code>@Observable</code>, <code>@Bindable</code>, <code>@Environment</code>, flujo unidireccional, estados y tests</td></tr>
+      <tr><td>4 · Práctica</td><td>45 min</td><td>Refactor de UrbanExplorer a MVVM con búsqueda y filtros, IA y autoevaluación</td></tr>
+    </table></div>
+    <p>Módulo de la clase: <b><code>@Observable</code>, <code>@State</code>, <code>@Binding</code> y <code>@Bindable</code></b>. Cierre: integración con la Clase 4, ideas clave y palabras clave.</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="cat" id="sec1">
+  <h2 class="cat-title">2. Arquitectura MVVM y fuente única de verdad</h2>
+  <div class="bloque">
+    <h4>Tres capas, dependencias en un solo sentido</h4>
+    <p>Cada pieza con <b>una sola responsabilidad</b>: datos, presentación y lógica de pantalla.</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Capa</th><th>Qué es</th><th>Tipo Swift</th></tr>
+      <tr><td><b>Model</b></td><td>Datos puros y reglas de dominio</td><td><code>struct</code> con <code>Codable</code></td></tr>
+      <tr><td><b>View</b></td><td>Representación declarativa; <b>no procesa reglas de negocio</b></td><td><code>struct</code> conforme a <code>View</code></td></tr>
+      <tr><td><b>ViewModel</b></td><td>Expone el estado de la pantalla, procesa eventos y transforma el modelo para mostrarlo</td><td><code>class</code> (<code>@Observable</code>)</td></tr>
+    </table></div>
+    <div class="figure">
+      <svg viewBox="0 0 640 190" role="img" aria-label="MVVM: la View envía acciones al ViewModel y observa su estado; el ViewModel lee y modifica el Model y recibe datos">
+        <title>Arquitectura MVVM y flujo reactivo en SwiftUI</title>
+        <defs><marker id="adms3ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+        <rect class="box" x="8" y="15" width="160" height="160" rx="10"/>
+        <text x="88" y="42" text-anchor="middle" style="font-weight:700">View</text>
+        <text class="small" x="88" y="60" text-anchor="middle">struct · View</text>
+        <text x="20" y="92" style="font-size:12px">• Dibuja el estado</text>
+        <text x="20" y="114" style="font-size:12px">• Envía acciones</text>
+        <text x="20" y="136" style="font-size:12px">• Sin lógica de</text>
+        <text x="30" y="152" style="font-size:12px">negocio</text>
+        <rect class="box-accent" x="240" y="15" width="160" height="160" rx="10"/>
+        <text x="320" y="42" text-anchor="middle" style="font-weight:700">ViewModel</text>
+        <text class="small" x="320" y="60" text-anchor="middle">@Observable class</text>
+        <text x="252" y="92" style="font-size:12px">• Estado de la pantalla</text>
+        <text x="252" y="114" style="font-size:12px">• Filtra, valida,</text>
+        <text x="262" y="130" style="font-size:12px">formatea</text>
+        <text x="252" y="152" style="font-size:12px">• Coordina servicios</text>
+        <rect class="box" x="472" y="15" width="160" height="160" rx="10"/>
+        <text x="552" y="42" text-anchor="middle" style="font-weight:700">Model</text>
+        <text class="small" x="552" y="60" text-anchor="middle">struct · Codable</text>
+        <text x="484" y="92" style="font-size:12px">• Datos puros (Spot)</text>
+        <text x="484" y="114" style="font-size:12px">• Reglas de dominio</text>
+        <text x="484" y="136" style="font-size:12px">• Servicios:</text>
+        <text x="494" y="152" style="font-size:12px">JSONLoader</text>
+        <path class="arrow" d="M170 82 H237" marker-end="url(#adms3ah1)"/>
+        <text class="small" x="204" y="74" text-anchor="middle" style="font-size:11px">acción</text>
+        <path class="arrow" d="M238 122 H171" marker-end="url(#adms3ah1)"/>
+        <text class="small" x="204" y="140" text-anchor="middle" style="font-size:11px">estado</text>
+        <path class="arrow" d="M402 82 H469" marker-end="url(#adms3ah1)"/>
+        <text class="small" x="436" y="60" text-anchor="middle" style="font-size:11px">lee /</text>
+        <text class="small" x="436" y="74" text-anchor="middle" style="font-size:11px">modifica</text>
+        <path class="arrow" d="M470 122 H403" marker-end="url(#adms3ah1)"/>
+        <text class="small" x="436" y="140" text-anchor="middle" style="font-size:11px">datos</text>
+      </svg>
+      <div class="figcaption">La vista envía acciones (p. ej. <code>buscar("Parque")</code>) y observa el estado (<code>spotsFiltrados</code>); el ViewModel lee y modifica el modelo.</div>
+    </div>
+    <div class="key"><b>Idea clave:</b> la View solo <b>declara</b> la interfaz; la lógica de presentación (filtrar, validar, formatear, cargar) vive en el ViewModel; el Model no sabe nada de la vista.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Fuente única de verdad (Single Source of Truth)</h4>
+    <ul>
+      <li><b>Sin duplicar estado:</b> cada dato existe en un único sitio; las vistas lo <b>leen</b>. Al cambiar, SwiftUI recalcula el <code>body</code> de quien lo lee.</li>
+      <li>Pregunta clave en cada propiedad: <b>¿quién es el dueño de este dato?</b></li>
+    </ul>
+<pre><code>// ✗ Copia duplicada: la lista y el detalle pueden mostrar valores distintos
+struct SpotDetailView: View {
+    let spot: Spot
+    @State private var esFavorito = false      // copia que nadie sincroniza
+}
+// ✓ Una sola fuente: el ViewModel es el dueño; el detalle solo lee y pide cambios
+struct SpotDetailView: View {
+    let spot: Spot
+    let viewModel: SpotListViewModel
+    var body: some View {
+        Button(viewModel.esFavorito(spot) ? "Quitar favorito" : "Añadir favorito") {
+            viewModel.alternarFavorito(spot)
+        }
+    }
+}</code></pre>
+    <div class="warn"><b>Error típico:</b> guardar en el detalle un <code>@State</code> con una copia del dato (<code>esFavorito</code>). Nadie la sincroniza: marcas favorito en el detalle y la lista sigue mostrando el valor viejo. El detalle debe <b>leer</b> del dueño y <b>pedirle</b> los cambios (<code>viewModel.alternarFavorito(spot)</code>).</div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="cat" id="sec2">
+  <h2 class="cat-title">3. Estado local: @State y @Binding</h2>
+  <div class="bloque">
+    <h4>@State: datos privados que solo le importan a esta vista</h4>
+    <ul>
+      <li>Para estado <b>privado y local</b>: texto de un campo, visibilidad de un modal, un interruptor.</li>
+      <li>SwiftUI <b>guarda el valor fuera del struct</b> de la vista, que se recrea constantemente.</li>
+      <li><b>Regla de calidad:</b> márcalo siempre <code>private</code>; el prefijo <code>$</code> crea un <b>binding</b> para los controles.</li>
+    </ul>
+<pre><code>struct BuscadorView: View {
+    @State private var textoBusqueda = ""
+    @State private var mostrarFiltros = false
+
+    var body: some View {
+        VStack {
+            TextField("Buscar...", text: $textoBusqueda)
+            Toggle("Filtros avanzados", isOn: $mostrarFiltros)
+            if mostrarFiltros {
+                Text("Aquí irán los filtros")
+            }
+        }
+        .padding()
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Expresión</th><th>Tipo</th><th>Uso</th></tr>
+      <tr><td style="white-space:nowrap"><code>textoBusqueda</code></td><td style="white-space:nowrap"><code>String</code></td><td>Leer el valor (p. ej. en un <code>Text</code> o un <code>if</code>)</td></tr>
+      <tr><td style="white-space:nowrap"><code>$textoBusqueda</code></td><td style="white-space:nowrap"><code>Binding&lt;String&gt;</code></td><td>Pasarlo a un control que lo edita (<code>TextField</code>, <code>Toggle</code>…) o a una subvista con <code>@Binding</code></td></tr>
+    </table></div>
+    <div class="key"><b>¿Por qué <code>private</code>?</b> <code>@State</code> es estado interno de esa vista; siendo <code>private</code>, ninguna vista externa altera esa fuente de verdad sin control.</div>
+    <div class="warn"><b>Sin envoltorio no compila:</b> si modificas una propiedad normal de una <code>View</code> (sin <code>@State</code> ni <code>@Binding</code>) obtienes un <b>error de compilación</b> (<i>'self' is immutable</i>): las vistas son <code>struct</code> inmutables y el estado mutable debe vivir en un envoltorio.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>@Binding: prestar un dato a una subvista (enlace bidireccional)</h4>
+    <ul>
+      <li>La subvista <b>lee y modifica</b> un dato cuya fuente de verdad está en la vista padre.</li>
+      <li><b>No es propietaria</b>: el padre le pasa <code>$esFavorito</code> desde su <code>@State</code>.</li>
+    </ul>
+<pre><code>struct ControlFavoritoView: View {
+    @Binding var esFavorito: Bool
+
+    var body: some View {
+        Button {
+            esFavorito.toggle()
+        } label: {
+            Image(systemName: esFavorito ? "star.fill" : "star")
+        }
+    }
+}</code></pre>
+    <div class="figure">
+      <svg viewBox="0 0 640 130" role="img" aria-label="La vista padre, dueña del dato con @State, pasa $esFavorito a la subvista con @Binding, que lee y escribe">
+        <title>Enlace entre vista padre (@State) y subvista (@Binding)</title>
+        <defs><marker id="adms3ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+        <rect class="box-accent" x="8" y="15" width="240" height="104" rx="10"/>
+        <text x="128" y="40" text-anchor="middle" style="font-weight:700">Vista padre</text>
+        <text class="small" x="128" y="58" text-anchor="middle">dueña del dato (fuente de verdad)</text>
+        <text x="128" y="86" text-anchor="middle" style="font-size:12px;font-family:monospace">@State private var</text>
+        <text x="128" y="104" text-anchor="middle" style="font-size:12px;font-family:monospace">esFavorito = false</text>
+        <rect class="box" x="392" y="15" width="240" height="104" rx="10"/>
+        <text x="512" y="40" text-anchor="middle" style="font-weight:700">Subvista</text>
+        <text class="small" x="512" y="58" text-anchor="middle">no es dueña: solo enlaza</text>
+        <text x="512" y="86" text-anchor="middle" style="font-size:12px;font-family:monospace">@Binding var</text>
+        <text x="512" y="104" text-anchor="middle" style="font-size:12px;font-family:monospace">esFavorito: Bool</text>
+        <path class="arrow" d="M252 67 H388" marker-start="url(#adms3ah2)" marker-end="url(#adms3ah2)"/>
+        <text x="320" y="55" text-anchor="middle" style="font-size:12px;font-weight:600">pasa $esFavorito</text>
+        <text class="small" x="320" y="87" text-anchor="middle">lectura + escritura</text>
+      </svg>
+      <div class="figcaption">El padre conserva el dato; la subvista lo edita a través del binding (<code>esFavorito.toggle()</code> cambia el <code>@State</code> del padre).</div>
+    </div>
+<pre><code>// Complemento: la vista padre que usaría ControlFavoritoView
+struct FilaConFavorito: View {
+    @State private var esFavorito = false
+    var body: some View {
+        ControlFavoritoView(esFavorito: $esFavorito)   // con $: se presta el binding
+    }
+}</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> la vista padre <code>FilaConFavorito</code> es un ejemplo mínimo. Si se escribe <code>ControlFavoritoView(esFavorito: esFavorito)</code> <b>sin <code>$</code></b>, no compila: se pasaría un <code>Bool</code> donde se espera un <code>Binding&lt;Bool&gt;</code>.</div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="cat" id="sec3">
+  <h2 class="cat-title">4. Evolución del patrón observable: Combine frente a Observation</h2>
+  <div class="bloque">
+    <h4>La macro @Observable sustituye a ObservableObject y @Published</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Característica</th><th>Legacy · Combine (iOS 13-16)</th><th>Moderno · Observation (iOS 17+)</th></tr>
+      <tr><td><b>Mecanismo</b></td><td>Protocolo <code>ObservableObject</code></td><td>Macro <code>@Observable</code></td></tr>
+      <tr><td><b>Propiedades observadas</b></td><td><code>@Published</code> explícito en cada variable</td><td>Automático: toda propiedad almacenada <code>var</code></td></tr>
+      <tr><td><b>Crear en la vista</b></td><td><code>@StateObject</code></td><td><code>@State</code></td></tr>
+      <tr><td><b>Recibir en una subvista</b></td><td><code>@ObservedObject</code></td><td>Propiedad normal (<code>let</code>) o <code>@Bindable</code></td></tr>
+      <tr><td><b>Compartir en la jerarquía</b></td><td><code>@EnvironmentObject</code></td><td><code>@Environment</code></td></tr>
+      <tr><td><b>Actualización</b></td><td>La vista se invalida si cambia <b>cualquier</b> <code>@Published</code></td><td>Solo si cambia una propiedad <b>leída en <code>body</code></b></td></tr>
+    </table></div>
+    <div class="key"><b>Para el examen:</b> con <code>@Observable</code> SwiftUI solo redibuja una vista si cambia una propiedad que esa vista <b>lee en su <code>body</code></b>; con <code>ObservableObject</code>, ante <b>cualquier</b> cambio de un <code>@Published</code>. Equivalencias: <code>@StateObject</code> → <code>@State</code>, <code>@ObservedObject</code> → <code>let</code>/<code>@Bindable</code>, <code>@EnvironmentObject</code> → <code>@Environment</code>.</div>
+<pre><code>// Complemento: la misma clase en los dos estilos
+// Legacy (Combine)
+final class ContadorVM: ObservableObject {
+    @Published var valor = 0
+}
+// Moderno (Observation)
+@Observable
+final class ContadorVM2 {
+    var valor = 0          // se observa sin anotar nada
+}</code></pre>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> el ejemplo de arriba solo ilustra la tabla. La macro <code>@Observable</code> se aplica a <b>clases</b>; ponerla en un <code>struct</code> da error de compilación.</div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="cat" id="sec4">
+  <h2 class="cat-title">5. Crear un ViewModel con @Observable</h2>
+  <div class="bloque">
+    <h4>Una clase sin SwiftUI, aislada en el hilo principal</h4>
+    <ul>
+      <li>La clase se decora con <code>@Observable</code>; <b>todas sus propiedades <code>var</code></b> se rastrean automáticamente.</li>
+      <li><code>@ObservationIgnored</code> <b>excluye</b> propiedades que no deben actualizar la interfaz (contadores, cachés, servicios).</li>
+      <li><code>@MainActor</code> garantiza en <b>Swift 6</b> que el estado de la UI solo se toca desde el <b>hilo principal</b>.</li>
+      <li>Se importa <code>Observation</code> (y <code>Foundation</code>), <b>no</b> <code>SwiftUI</code>.</li>
+    </ul>
+<pre><code>import Observation
+
+@MainActor
+@Observable
+final class SpotListViewModel {
+    private(set) var spots: [Spot] = []
+    var textoBusqueda = ""
+    var mensajeError: String?
+
+    @ObservationIgnored private var consultasRealizadas = 0
+
+    func cargarLugares() {
+        consultasRealizadas += 1
+        // carga y decodificación (bloque 4)
+    }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Elemento</th><th>Para qué sirve</th></tr>
+      <tr><td><code>@Observable</code></td><td>Macro que hace observable la clase: cada <code>var</code> almacenada se rastrea.</td></tr>
+      <tr><td><code>@MainActor</code></td><td>Aísla el código en el hilo principal (seguridad de concurrencia en Swift 6).</td></tr>
+      <tr><td><code>final class</code></td><td>Es una <b>clase</b> (tipo por referencia): todas las vistas comparten la misma instancia.</td></tr>
+      <tr><td><code>private(set) var spots</code></td><td>Lectura pública, escritura solo desde el ViewModel: <b>protege la fuente de verdad</b>.</td></tr>
+      <tr><td><code>@ObservationIgnored</code></td><td>Propiedad no rastreada: sus cambios <b>no</b> reevalúan la interfaz (<code>consultasRealizadas</code>).</td></tr>
+    </table></div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>private(set)</code> hace que desde fuera del tipo (por ejemplo, desde una vista) <code>viewModel.spots = []</code> no compile (<i>setter is inaccessible</i>); las vistas deben llamar a métodos como <code>cargar()</code> o <code>alternarFavorito(_:)</code>.</div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="cat" id="sec5">
+  <h2 class="cat-title">6. Integrar el ViewModel: @State, let, @Bindable y @Environment</h2>
+  <div class="bloque">
+    <h4>Quién crea la instancia y cómo se pasa</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Situación</th><th>Declaración</th></tr>
+      <tr><td><b>Crear</b>: la vista dueña de la pantalla</td><td><code>@State private var viewModel = SpotListViewModel()</code></td></tr>
+      <tr><td><b>Solo leer</b> en una subvista</td><td>Propiedad normal: <code>let viewModel: SpotListViewModel</code></td></tr>
+      <tr><td><b>Editar con controles</b> (<code>TextField</code>, <code>Toggle</code>, <code>Picker</code>)</td><td><code>@Bindable var viewModel: SpotListViewModel</code></td></tr>
+    </table></div>
+<pre><code>struct SpotListView: View {
+    @State private var viewModel = SpotListViewModel()      // dueña de la instancia
+
+    var body: some View {
+        NavigationStack {
+            ResumenView(viewModel: viewModel)                 // solo lectura
+            FiltroView(viewModel: viewModel)                  // edición
+        }
+    }
+}
+
+struct ResumenView: View {
+    let viewModel: SpotListViewModel
+    var body: some View { Text("\(viewModel.spots.count) lugares") }
+}</code></pre>
+    <div class="key"><b>Subvista que solo muestra datos:</b> no necesita <code>@Bindable</code>; basta con <code>let viewModel</code>. SwiftUI la actualiza igualmente al cambiar lo que lee. Al pasar el ViewModel a la subvista se escribe <code>viewModel</code> <b>sin <code>$</code></b>: se comparte la misma instancia (clase).</div>
+  </div>
+
+  <div class="bloque">
+    <h4>El envoltorio @Bindable: bindings sobre propiedades de una clase @Observable</h4>
+    <ul>
+      <li>Permite escribir <code>$viewModel.propiedad</code> en una vista que <b>recibe</b> el ViewModel.</li>
+      <li><code>@Binding</code> → tipos <b>por valor</b> (<code>Bool</code>, <code>String</code>, <code>struct</code>) · <code>@Bindable</code> → <b>solo clases <code>@Observable</code></b>.</li>
+    </ul>
+<pre><code>struct FiltroView: View {
+    @Bindable var viewModel: SpotListViewModel
+
+    var body: some View {
+        Form {
+            TextField("Buscar",
+                text: $viewModel.textoBusqueda)
+            Toggle("Solo favoritos",
+                isOn: $viewModel.soloFavoritos)
+        }
+    }
+}</code></pre>
+    <div class="figure">
+      <svg viewBox="0 0 640 196" role="img" aria-label="Elección del envoltorio: valor propio @State, valor del padre @Binding, crear ViewModel @State, editar ViewModel recibido @Bindable, solo leer ViewModel recibido let">
+        <title>Elección del envoltorio de propiedad según el dueño del dato</title>
+        <rect class="box-accent" x="4" y="4" width="632" height="30" rx="8"/>
+        <text x="320" y="24" text-anchor="middle" style="font-weight:700">¿Qué envoltorio necesito?</text>
+        <rect class="box" x="4" y="44" width="120" height="146" rx="8"/>
+        <text x="64" y="66" text-anchor="middle" style="font-size:11px">Valor simple</text>
+        <text x="64" y="80" text-anchor="middle" style="font-size:11px">propio de la vista</text>
+        <text x="64" y="122" text-anchor="middle" style="font-size:16px;font-weight:700;font-family:monospace">@State</text>
+        <text class="small" x="64" y="174" text-anchor="middle" style="font-size:11px">Dueño del dato</text>
+        <rect class="box" x="132" y="44" width="120" height="146" rx="8"/>
+        <text x="192" y="66" text-anchor="middle" style="font-size:11px">Valor de la vista</text>
+        <text x="192" y="80" text-anchor="middle" style="font-size:11px">padre que edito</text>
+        <text x="192" y="122" text-anchor="middle" style="font-size:16px;font-weight:700;font-family:monospace">@Binding</text>
+        <text class="small" x="192" y="174" text-anchor="middle" style="font-size:11px">Tipos por valor</text>
+        <rect class="box" x="260" y="44" width="120" height="146" rx="8"/>
+        <text x="320" y="66" text-anchor="middle" style="font-size:11px">Crear el ViewModel</text>
+        <text x="320" y="80" text-anchor="middle" style="font-size:11px">de la pantalla</text>
+        <text x="320" y="122" text-anchor="middle" style="font-size:16px;font-weight:700;font-family:monospace">@State</text>
+        <text class="small" x="320" y="174" text-anchor="middle" style="font-size:11px">Dueña de la instancia</text>
+        <rect class="box-accent" x="388" y="44" width="120" height="146" rx="8"/>
+        <text x="448" y="66" text-anchor="middle" style="font-size:11px">Editar un ViewModel</text>
+        <text x="448" y="80" text-anchor="middle" style="font-size:11px">recibido</text>
+        <text x="448" y="122" text-anchor="middle" style="font-size:16px;font-weight:700;font-family:monospace">@Bindable</text>
+        <text class="small" x="448" y="162" text-anchor="middle" style="font-size:11px">Solo clases</text>
+        <text class="small" x="448" y="176" text-anchor="middle" style="font-size:11px">@Observable</text>
+        <rect class="box" x="516" y="44" width="120" height="146" rx="8"/>
+        <text x="576" y="66" text-anchor="middle" style="font-size:11px">Solo leer un</text>
+        <text x="576" y="80" text-anchor="middle" style="font-size:11px">ViewModel recibido</text>
+        <text x="576" y="122" text-anchor="middle" style="font-size:16px;font-weight:700;font-family:monospace">let</text>
+        <text class="small" x="576" y="174" text-anchor="middle" style="font-size:11px">Sin envoltorio</text>
+      </svg>
+      <div class="figcaption">Elección del envoltorio de propiedad según el dueño del dato (Imagen 3 de las diapositivas).</div>
+    </div>
+    <div class="warn"><b>Errores típicos:</b> (1) escribir <code>$viewModel.textoBusqueda</code> en una vista que tiene <code>let viewModel</code> → no compila (<i>cannot find '$viewModel' in scope</i>): para editar hace falta <code>@Bindable</code> (o <code>@State</code> si la vista es la dueña). (2) Usar <code>@Bindable</code> con un <code>struct</code> o <code>@Binding</code> con un ViewModel: <code>@Bindable</code> es solo para clases <code>@Observable</code>.</div>
+    <div class="note"><b>Rareza de las diapositivas:</b> el <code>FiltroView</code> de la diapositiva 15 enlaza <code>$viewModel.soloFavoritos</code>, pero el <code>SpotListViewModel</code> de la diapositiva 13 todavía no tiene esa propiedad (aparece en la solución de referencia, diapositiva 24). Con la versión de la diapositiva 13 no compilaría.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Compartir estado en toda la app: @Environment</h4>
+    <p>Para <b>evitar pasar el mismo objeto por cinco niveles de vistas</b>. Estado global (sesión, ajustes): se <b>inyecta en la raíz</b> con <code>.environment(_:)</code> y se <b>lee</b> con <code>@Environment(Tipo.self)</code>.</p>
+<pre><code>@MainActor @Observable
+final class Favoritos { var ids: Set&lt;UUID&gt; = [] }
+
+@main
+struct UrbanExplorerApp: App {
+    @State private var favoritos = Favoritos()
+    var body: some Scene {
+        WindowGroup { SpotListView().environment(favoritos) }
+    }
+}
+
+struct InsigniaFavorito: View {
+    @Environment(Favoritos.self) private var favoritos
+    let spot: Spot
+    var body: some View {
+        Image(systemName: favoritos.ids.contains(spot.id) ? "star.fill" : "star")
+    }
+}</code></pre>
+    <div class="key"><b>Patrón completo:</b> crear con <code>@State</code> en la raíz (<code>App</code>) → inyectar con <code>.environment(favoritos)</code> → leer en cualquier descendiente con <code>@Environment(Favoritos.self) private var favoritos</code>. Sustituye a <code>@EnvironmentObject</code> del modelo Combine.</div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="cat" id="sec6">
+  <h2 class="cat-title">7. Flujo de datos unidireccional y separación de responsabilidades</h2>
+  <div class="bloque">
+    <h4>El estado baja, las acciones suben</h4>
+    <ol>
+      <li>La <b>vista</b> detecta una interacción.</li>
+      <li>Llama a un método del <b>ViewModel</b>: <code>viewModel.filtrar(por: "Parque")</code>.</li>
+      <li>El ViewModel <b>modifica su estado</b>.</li>
+      <li>SwiftUI detecta el cambio y <b>redibuja solo lo afectado</b>.</li>
+    </ol>
+    <div class="figure">
+      <svg viewBox="0 0 640 230" role="img" aria-label="Ciclo: 1 Vista, 2 Acción, 3 ViewModel, 4 SwiftUI y vuelta a la vista">
+        <title>Ciclo de flujo unidireccional en MVVM</title>
+        <defs><marker id="adms3ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>
+        <rect class="box" x="10" y="10" width="230" height="72" rx="10"/>
+        <text x="24" y="36" style="font-weight:700">1 · Vista</text>
+        <text class="small" x="24" y="58">El usuario escribe en la búsqueda</text>
+        <text class="small" x="24" y="73">o pulsa un botón</text>
+        <rect class="box-accent" x="400" y="10" width="230" height="72" rx="10"/>
+        <text x="414" y="36" style="font-weight:700">2 · Acción</text>
+        <text class="small" x="414" y="58">La vista llama al ViewModel:</text>
+        <text x="414" y="74" style="font-size:11px;font-family:monospace">vm.filtrar("Parque")</text>
+        <rect class="box-accent" x="400" y="148" width="230" height="72" rx="10"/>
+        <text x="414" y="174" style="font-weight:700">3 · ViewModel</text>
+        <text class="small" x="414" y="196">Modifica su estado:</text>
+        <text x="414" y="212" style="font-size:11px;font-family:monospace">categoria = "Parque"</text>
+        <rect class="box" x="10" y="148" width="230" height="72" rx="10"/>
+        <text x="24" y="174" style="font-weight:700">4 · SwiftUI</text>
+        <text class="small" x="24" y="196">Detecta el cambio y redibuja solo</text>
+        <text class="small" x="24" y="211">las vistas que leen esa propiedad</text>
+        <path class="arrow" d="M244 46 H396" marker-end="url(#adms3ah3)"/>
+        <path class="arrow" d="M515 85 V145" marker-end="url(#adms3ah3)"/>
+        <path class="arrow" d="M397 184 H244" marker-end="url(#adms3ah3)"/>
+        <path class="arrow" d="M125 145 V85" marker-end="url(#adms3ah3)"/>
+        <text x="320" y="112" text-anchor="middle" style="font-weight:700">Flujo unidireccional</text>
+        <text class="small" x="320" y="130" text-anchor="middle">el estado baja · las acciones suben</text>
+      </svg>
+      <div class="figcaption">Ciclo de flujo unidireccional en MVVM.</div>
+    </div>
+    <div class="key"><b>Regla:</b> la vista <b>nunca modifica el modelo directamente</b>; pide el cambio al ViewModel. Lema de la clase: <b>la interfaz es función del estado</b>: cambia el estado, no la vista.</div>
+    <div class="note"><b>Nota:</b> <code>filtrar(por:)</code> es un ejemplo del ciclo; en la solución de referencia el filtrado se hace cambiando <code>categoriaSeleccionada</code> / <code>textoBusqueda</code> y leyendo la propiedad calculada <code>spotsFiltrados</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Separación de responsabilidades: qué va en cada capa</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Capa</th><th>Sí debe contener</th><th>No debe contener</th></tr>
+      <tr><td><b>View</b></td><td>Estructura visual (<code>VStack</code>, <code>List</code>), modificadores de estilo, animaciones, presentación de modales</td><td>Formateo complejo, llamadas a red, filtrado, validación de campos</td></tr>
+      <tr><td><b>ViewModel</b></td><td>Estado de la pantalla (<code>spots</code>, <code>estado</code>), métodos de acción, datos preparados para mostrar</td><td><code>import SwiftUI</code>, tipos de vista (<code>Color</code>, <code>Image</code>), acceso directo a controles</td></tr>
+      <tr><td><b>Model</b></td><td>Datos (<code>Spot</code>), reglas de dominio, servicios de carga (<code>JSONLoader</code>)</td><td>Estado de pantalla, conocimiento de la vista o del ViewModel</td></tr>
+    </table></div>
+    <div class="warn"><b>Trampas de examen:</b> el filtrado y la validación <b>no</b> van en la View; <code>import SwiftUI</code>, <code>Color</code> o <code>Image</code> <b>no</b> van en el ViewModel; el servicio de carga <code>JSONLoader</code> está en la capa <b>Model</b> (servicios de carga), no en la vista.</div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="cat" id="sec7">
+  <h2 class="cat-title">8. Estados de interfaz y pruebas unitarias</h2>
+  <div class="bloque">
+    <h4>Carga, éxito, vacío y error: un enum en el ViewModel y un switch en la vista</h4>
+    <ul>
+      <li>Un <code>enum</code> <b>impide combinaciones imposibles</b> (cargando <b>y</b> error a la vez), cosa que sí permitirían varios <code>Bool</code> sueltos.</li>
+      <li>La vista se limita a <b>dibujar cada caso</b> con <code>switch</code>.</li>
+    </ul>
+<pre><code>@MainActor @Observable
+final class SpotListViewModel {
+    enum Estado { case cargando, cargado, vacio, error(String) }
+    private(set) var estado: Estado = .cargando
+}
+
+// En SpotListView
+switch viewModel.estado {
+case .cargando:             ProgressView("Cargando lugares…")
+case .vacio:                ContentUnavailableView("Sin lugares", systemImage: "map")
+case .error(let mensaje):   ContentUnavailableView("Error", systemImage: "exclamationmark.triangle",
+                                                   description: Text(mensaje))
+case .cargado:              List(viewModel.spotsFiltrados) { SpotRowView(spot: $0) }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Caso de <code>Estado</code></th><th>Vista que se dibuja</th></tr>
+      <tr><td><code>.cargando</code></td><td><code>ProgressView("Cargando lugares…")</code></td></tr>
+      <tr><td><code>.vacio</code></td><td><code>ContentUnavailableView("Sin lugares", systemImage: "map")</code></td></tr>
+      <tr><td><code>.error(let mensaje)</code></td><td><code>ContentUnavailableView("Error", …, description: Text(mensaje))</code>: el valor asociado lleva el mensaje</td></tr>
+      <tr><td><code>.cargado</code></td><td><code>List(viewModel.spotsFiltrados)</code> con una <code>SpotRowView</code> por lugar</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>MVVM facilita las pruebas unitarias</h4>
+    <ul>
+      <li>Probar la lógica <b>sin simulador ni interfaz</b>: el ViewModel es una clase Swift sin vistas; se prueba creando la instancia y comprobando su estado.</li>
+      <li><b>Swift Testing</b> (Xcode 16): <code>@Test</code> define una prueba y <code>#expect</code> comprueba un resultado.</li>
+    </ul>
+<pre><code>import Testing
+@testable import UrbanExplorer
+
+@MainActor
+struct SpotListViewModelTests {
+    @Test func filtraPorCategoria() {
+        let viewModel = SpotListViewModel(spots: [
+            .ejemplo(titulo: "Catedral de Murcia", categoria: "Monumento"),
+            .ejemplo(titulo: "Jardín de Floridablanca", categoria: "Parque")
+        ])
+        viewModel.categoriaSeleccionada = "Parque"
+        #expect(viewModel.spotsFiltrados.map(\.title) == ["Jardín de Floridablanca"])
+    }
+}</code></pre>
+    <div class="key"><b>Piezas del test:</b> <code>import Testing</code> (framework), <code>@testable import UrbanExplorer</code> (acceso a los tipos internos de la app), <code>@MainActor</code> (el ViewModel está aislado en el hilo principal), <code>init(spots:)</code> para inyectar datos sin leer el JSON y <code>Spot.ejemplo(…)</code> como fábrica de datos de prueba.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Recuerda: elegir el envoltorio correcto</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Situación</th><th>Envoltorio</th></tr>
+      <tr><td>Valor propio de la vista</td><td><code>@State private var</code></td></tr>
+      <tr><td>Valor del padre que edito</td><td><code>@Binding var</code></td></tr>
+      <tr><td>ViewModel que creo</td><td><code>@State</code></td></tr>
+      <tr><td>ViewModel que recibo</td><td><code>let</code> (solo leo) o <code>@Bindable</code> (si lo edito)</td></tr>
+      <tr><td>Estado global</td><td><code>.environment(_:)</code> + <code>@Environment(Tipo.self)</code></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="cat" id="sec8">
+  <h2 class="cat-title">9. Taller: refactor de UrbanExplorer a MVVM</h2>
+  <div class="bloque">
+    <h4>Ejercicio guiado de live coding (30 minutos)</h4>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1 1 300px">
+        <ol>
+          <li>Parte del proyecto del <b>Entregable 1</b>.</li>
+          <li>Crea <code>SpotListViewModel</code> con <code>@Observable</code> y <code>@MainActor</code>.</li>
+          <li>Mueve la carga de <code>spots.json</code> de la vista al ViewModel.</li>
+          <li>Añade búsqueda con <code>.searchable</code> y filtro por categoría.</li>
+          <li>Gestiona los estados cargando / vacío / error.</li>
+        </ol>
+        <p><b>Extra:</b> test de <code>spotsFiltrados</code>.</p>
+        <div class="note"><b>Rareza de la maqueta:</b> la imagen muestra el filtro como pastillas «Todas / Monumento / Parque», mientras que la solución usa un <code>Menu</code> con <code>Picker</code> en la barra; y coloca «Teatro Romano» (4.9) <b>después</b> de «Catedral de Murcia» (4.8), aunque <code>spotsFiltrados</code> ordena por <code>rating</code> descendente. Es solo una maqueta.</div>
+      </div>
+      <div class="figure" style="flex:0 1 230px;margin:0 auto">
+        <img src="img/adms3-maqueta.jpg" alt="Maqueta de UrbanExplorer con barra de búsqueda y filtro por categoría" loading="lazy" style="width:100%;max-width:230px">
+        <div class="figcaption">UrbanExplorer con búsqueda y filtro por categoría (maqueta).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (1/7) · ViewModel: estado e inyección del servicio</h4>
+    <p><code>private(set)</code> protege la fuente de verdad; el servicio se <b>inyecta en el <code>init</code></b>.</p>
+<pre><code>import Foundation
+import Observation
+
+@MainActor @Observable
+final class SpotListViewModel {
+    enum Estado { case cargando, cargado, vacio, error(String) }
+
+    private(set) var spots: [Spot]
+    private(set) var estado: Estado = .cargando
+    var textoBusqueda = ""
+    var categoriaSeleccionada: String?
+    var soloFavoritos = false
+
+    @ObservationIgnored private let loader: JSONLoader
+
+    init(spots: [Spot] = [], loader: JSONLoader = JSONLoader()) {
+        self.spots = spots
+        self.loader = loader
+    }
+}</code></pre>
+    <div class="key"><b>Inyección de dependencias:</b> los valores por defecto (<code>spots: []</code>, <code>loader: JSONLoader()</code>) permiten crear el ViewModel en la vista con <code>SpotListViewModel()</code> y, en los tests, pasarle datos de ejemplo con <code>SpotListViewModel(spots: [...])</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (2/7) · ViewModel: carga y datos derivados</h4>
+    <p><code>spotsFiltrados</code> es <b>calculada</b>: se deriva del estado y <b>nunca se desincroniza</b>.</p>
+<pre><code>extension SpotListViewModel {
+    func cargar() {
+        do {
+            spots = try loader.cargar([Spot].self, desde: "spots.json")
+            estado = spots.isEmpty ? .vacio : .cargado
+        } catch {
+            estado = .error("No se pudo leer spots.json: \(error.localizedDescription)")
+        }
+    }
+
+    var spotsFiltrados: [Spot] {
+        spots
+            .filter { categoriaSeleccionada == nil || $0.category == categoriaSeleccionada }
+            .filter { !soloFavoritos || $0.isFavorite }
+            .filter { textoBusqueda.isEmpty || $0.title.localizedStandardContains(textoBusqueda) }
+            .sorted { $0.rating &gt; $1.rating }
+    }
+
+    var categorias: [String] { Set(spots.map(\.category)).sorted() }
+}</code></pre>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Paso</th><th>Qué hace</th></tr>
+      <tr><td><code>categoriaSeleccionada == nil || …</code></td><td>Sin categoría (<code>nil</code> = «Todas») pasan todos; si no, solo los de esa categoría.</td></tr>
+      <tr><td><code>!soloFavoritos || $0.isFavorite</code></td><td>Si el interruptor está apagado pasan todos; si está encendido, solo favoritos.</td></tr>
+      <tr><td><code>textoBusqueda.isEmpty || …localizedStandardContains…</code></td><td>Búsqueda vacía = sin filtro; si no, título que contiene el texto.</td></tr>
+      <tr><td><code>.sorted { $0.rating &gt; $1.rating }</code></td><td>Ordena de <b>mayor a menor</b> valoración.</td></tr>
+      <tr><td><code>Set(spots.map(\.category)).sorted()</code></td><td>Categorías <b>sin repetir</b> y en orden alfabético (para el <code>Picker</code>).</td></tr>
+    </table></div>
+    <div class="note"><b>Complemento (no está en las diapositivas):</b> <code>localizedStandardContains</code> es la búsqueda «como el Finder»: no distingue mayúsculas ni tildes, así que «jardin» encuentra «Jardín de Floridablanca».</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (3/7) · ViewModel: favoritos y servicio JSONLoader</h4>
+    <p>Las acciones modifican el array del ViewModel, <b>nunca una copia</b>.</p>
+<pre><code>extension SpotListViewModel {
+    func esFavorito(_ spot: Spot) -&gt; Bool {
+        spots.first { $0.id == spot.id }?.isFavorite ?? false
+    }
+
+    func alternarFavorito(_ spot: Spot) {
+        guard let indice = spots.firstIndex(where: { $0.id == spot.id }) else { return }
+        spots[indice].isFavorite.toggle()
+    }
+}
+
+struct JSONLoader {
+    func cargar&lt;T: Decodable&gt;(_ tipo: T.Type, desde archivo: String) throws -&gt; T {
+        guard let url = Bundle.main.url(forResource: archivo, withExtension: nil) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(tipo, from: Data(contentsOf: url))
+    }
+}</code></pre>
+    <div class="key"><b>¿Por qué por índice?</b> <code>Spot</code> es un <code>struct</code> (tipo por valor): modificar una copia (<code>var s = spot; s.isFavorite.toggle()</code>) no cambia el array. Por eso se busca el índice y se modifica <code>spots[indice]</code>, la fuente de verdad. <code>esFavorito</code> devuelve <code>false</code> si el lugar no está (<code>?? false</code>).</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>JSONLoader</th><th>Detalle</th></tr>
+      <tr><td>Genérico <code>&lt;T: Decodable&gt;</code></td><td>Sirve para cualquier tipo decodificable: <code>cargar([Spot].self, desde: "spots.json")</code></td></tr>
+      <tr><td><code>Bundle.main.url(forResource: archivo, withExtension: nil)</code></td><td>Busca el archivo en el bundle; si no existe lanza <code>CocoaError(.fileNoSuchFile)</code></td></tr>
+      <tr><td><code>decoder.dateDecodingStrategy = .iso8601</code></td><td>Decodifica fechas en formato ISO 8601 (<code>createdAt</code>)</td></tr>
+      <tr><td><code>throws</code></td><td>El error sube a <code>cargar()</code> del ViewModel, que lo convierte en <code>.error(String)</code></td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (4/7) · SpotListView: crear el ViewModel y conectar la búsqueda</h4>
+    <p>La vista crea el ViewModel con <code>@State</code> y enlaza la búsqueda con <code>$viewModel</code>.</p>
+<pre><code>struct SpotListView: View {
+    @State private var viewModel = SpotListViewModel()
+
+    var body: some View {
+        NavigationStack {
+            contenido
+                .navigationTitle("UrbanExplorer")
+                .searchable(text: $viewModel.textoBusqueda, prompt: "Buscar lugar")
+                .toolbar { FiltroCategoriaMenu(viewModel: viewModel) }
+                .navigationDestination(for: Spot.self) { spot in
+                    SpotDetailView(spot: spot, viewModel: viewModel)
+                }
+        }
+        .task { viewModel.cargar() }
+    }
+}</code></pre>
+    <ul>
+      <li><code>.searchable(text: $viewModel.textoBusqueda, …)</code>: la barra de búsqueda escribe directamente en el ViewModel (binding).</li>
+      <li><code>.toolbar { FiltroCategoriaMenu(viewModel: viewModel) }</code>: el menú de filtro recibe la <b>misma instancia</b>.</li>
+      <li><code>.navigationDestination(for: Spot.self)</code>: el detalle recibe el <code>Spot</code> y el ViewModel (fuente única de verdad de los favoritos).</li>
+      <li><code>.task { viewModel.cargar() }</code>: lanza la carga al aparecer la vista.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (5/7) · SpotListView: un caso de la interfaz por cada estado</h4>
+    <p>La vista se limita a <b>traducir <code>viewModel.estado</code> en vistas</b>.</p>
+<pre><code>extension SpotListView {
+    @ViewBuilder var contenido: some View {
+        switch viewModel.estado {
+        case .cargando:
+            ProgressView("Cargando lugares…")
+        case .vacio:
+            ContentUnavailableView("Sin lugares", systemImage: "map")
+        case .error(let mensaje):
+            ContentUnavailableView("Error", systemImage: "exclamationmark.triangle",
+                                   description: Text(mensaje))
+        case .cargado:
+            List(viewModel.spotsFiltrados) { spot in
+                NavigationLink(value: spot) { SpotRowView(spot: spot) }
+            }
+            .overlay {
+                if viewModel.spotsFiltrados.isEmpty {
+                    ContentUnavailableView.search(text: viewModel.textoBusqueda)
+                }
+            }
+        }
+    }
+}</code></pre>
+    <div class="key"><b>Dos «vacíos» distintos:</b> <code>.vacio</code> significa que el JSON no trae lugares; en <code>.cargado</code>, si los filtros no dejan ninguno, el <code>.overlay</code> muestra <code>ContentUnavailableView.search(text:)</code> («sin resultados» para la búsqueda). <code>@ViewBuilder</code> permite devolver vistas de tipos distintos en cada rama del <code>switch</code>.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (6/7) · Filtro por categoría con @Bindable</h4>
+    <p>Subvista que <b>edita</b> el ViewModel recibido → <code>@Bindable</code>.</p>
+<pre><code>struct FiltroCategoriaMenu: View {
+    @Bindable var viewModel: SpotListViewModel
+
+    var body: some View {
+        Menu("Filtrar", systemImage: "line.3.horizontal.decrease.circle") {
+            Picker("Categoría", selection: $viewModel.categoriaSeleccionada) {
+                Text("Todas").tag(String?.none)
+                ForEach(viewModel.categorias, id: \.self) { categoria in
+                    Text(categoria).tag(Optional(categoria))
+                }
+            }
+            Toggle("Solo favoritos", isOn: $viewModel.soloFavoritos)
+        }
+    }
+}</code></pre>
+    <div class="key"><b>Etiquetas opcionales:</b> la selección es <code>String?</code>, así que las etiquetas también son <code>String?</code>: «Todas» es <code>String?.none</code> (<code>nil</code>, sin filtro) y cada categoría se envuelve en <code>Optional(categoria)</code>. <code>ForEach(…, id: \.self)</code> usa el propio <code>String</code> como identificador.</div>
+  </div>
+
+  <div class="bloque">
+    <h4>Solución (7/7) · Datos de ejemplo para tests y previews</h4>
+    <p>Una <b>fábrica de <code>Spot</code></b> evita depender del JSON en tests y en el canvas.</p>
+<pre><code>extension Spot {
+    static func ejemplo(titulo: String, categoria: String, rating: Double = 4.5) -&gt; Spot {
+        Spot(id: UUID(), title: titulo, description: "Descripción de ejemplo",
+             category: categoria, rating: rating, visitCount: 0, isFavorite: false,
+             createdAt: .now, tags: ["Ejemplo"], imageURL: nil, webURL: nil,
+             latitude: 37.98, longitude: -1.13)
+    }
+}
+
+#Preview("Fila") {
+    SpotRowView(spot: .ejemplo(titulo: "Catedral de Murcia", categoria: "Monumento"))
+}
+
+#Preview("Lista") {
+    SpotListView()
+}</code></pre>
+    <div class="note"><b>Comprobado:</b> el código completo de la solución (1/7–7/7, con el <code>Spot</code> de la Clase 2: <code>Codable, Identifiable, Hashable</code>) compila en modo Swift 6. <code>Spot</code> debe ser <code>Hashable</code> para <code>NavigationLink(value:)</code> y <code>.navigationDestination(for:)</code>.</div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="cat" id="sec9">
+  <h2 class="cat-title">10. Prompts de IA, autoevaluación y errores típicos</h2>
+  <div class="bloque">
+    <h4>Prompts de IA gratuita para revisar MVVM: pide explicaciones, no solo código</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Prompt</th><th>Texto</th></tr>
+      <tr><td><b>1 · Validar MVVM</b></td><td>«Revisa este código SwiftUI. ¿Hay lógica de negocio o de formateo en el body de la vista que debería mover al ViewModel? Explica cada cambio.»</td></tr>
+      <tr><td><b>2 · Migrar a @Observable</b></td><td>«Tengo una clase que usa ObservableObject y @Published. Refactorízala con la macro @Observable de Swift 6 y muestra cómo cambian @StateObject y @ObservedObject en las vistas.»</td></tr>
+      <tr><td><b>3 · Generar pruebas</b></td><td>«Escribe pruebas con Swift Testing (@Test y #expect) para la propiedad spotsFiltrados de este ViewModel, incluyendo búsqueda vacía y categoría sin resultados.»</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Autoevaluación (10 preguntas con su respuesta)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>#</th><th>Pregunta</th><th>Respuesta explicada</th></tr>
+      <tr><td>1</td><td>¿Rol principal del ViewModel en MVVM con SwiftUI?</td><td>Intermediario entre Modelo y Vista: mantiene el estado de la pantalla y procesa la lógica de presentación, para que la vista solo declare la interfaz.</td></tr>
+      <tr><td>2</td><td>¿Por qué <code>@State</code> debe ser <code>private</code>?</td><td>Es estado interno de esa vista; siendo <code>private</code>, ninguna vista externa altera esa fuente de verdad sin control.</td></tr>
+      <tr><td>3</td><td>Diferencia entre <code>@Binding</code> y <code>@Bindable</code></td><td><code>@Binding</code> enlaza tipos por valor (<code>Bool</code>, <code>String</code>, <code>struct</code>); <code>@Bindable</code> crea bindings sobre propiedades de clases <code>@Observable</code>.</td></tr>
+      <tr><td>4</td><td>¿Cómo invalida SwiftUI una vista con <code>@Observable</code> frente a <code>ObservableObject</code>?</td><td>Con <code>@Observable</code> solo redibuja si cambia una propiedad leída en <code>body</code>; con <code>ObservableObject</code>, ante cualquier cambio de un <code>@Published</code>.</td></tr>
+      <tr><td>5</td><td>¿Qué ocurre si modificas una propiedad de una View sin <code>@State</code> ni <code>@Binding</code>?</td><td>Error de compilación (<i>self is immutable</i>): las vistas son <code>struct</code> inmutables; el estado mutable debe vivir en un envoltorio.</td></tr>
+      <tr><td>6</td><td>¿Para qué sirve <code>@ObservationIgnored</code>?</td><td>Indica a <code>@Observable</code> que no rastree esa propiedad; sus cambios no reevalúan la interfaz (contadores, cachés, servicios).</td></tr>
+      <tr><td>7</td><td>¿Dónde se instancia por primera vez el ViewModel de una pantalla?</td><td>En la vista principal de la pantalla: <code>@State private var viewModel = MiViewModel()</code>.</td></tr>
+      <tr><td>8</td><td>Si una subvista solo muestra datos del ViewModel, ¿necesita <code>@Bindable</code>?</td><td>No: basta con <code>let viewModel: MiViewModel</code>. SwiftUI la actualiza igualmente al cambiar lo que lee.</td></tr>
+      <tr><td>9</td><td>¿Por qué MVVM facilita las pruebas unitarias?</td><td>La lógica vive en el ViewModel, una clase Swift sin vistas, que se prueba con <code>@Test</code> y <code>#expect</code> sin simulador.</td></tr>
+      <tr><td>10</td><td>¿Cómo modifica un <code>TextField</code> una propiedad del ViewModel?</td><td>Con el ViewModel en <code>@State</code> o <code>@Bindable</code> y pasando <code>$viewModel.propiedad</code>, que crea un binding bidireccional.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Errores típicos (recopilación)</h4>
+    <ul>
+      <li>Duplicar un dato con un <code>@State</code> en el detalle en vez de leerlo del ViewModel (rompe la fuente única de verdad).</li>
+      <li>Olvidar el <code>$</code> al pasar un <code>@State</code> a un control o a una subvista con <code>@Binding</code> → no compila (<code>Bool</code> no es <code>Binding&lt;Bool&gt;</code>).</li>
+      <li>Usar <code>$viewModel.x</code> con <code>let viewModel</code> → no compila: hace falta <code>@Bindable</code>.</li>
+      <li>Usar <code>@StateObject</code>/<code>@ObservedObject</code>/<code>@Published</code> con una clase <code>@Observable</code>: esos son del modelo Combine (legacy).</li>
+      <li>Poner filtrado, validación, formateo o llamadas a red dentro del <code>body</code> de la vista.</li>
+      <li><code>import SwiftUI</code> o tipos como <code>Color</code>/<code>Image</code> dentro del ViewModel.</li>
+      <li>Modelar los estados con varios <code>Bool</code> (<code>cargando</code>, <code>hayError</code>…) que permiten combinaciones imposibles, en lugar de un <code>enum Estado</code>.</li>
+      <li>Guardar la lista filtrada en otra propiedad almacenada en vez de calcularla (<code>spotsFiltrados</code>): se desincroniza.</li>
+      <li>Pasar el mismo objeto por cinco niveles de vistas en lugar de usar <code>.environment(_:)</code> + <code>@Environment</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="cat" id="sec10">
+  <h2 class="cat-title">11. Hacia la Clase 4, ideas clave y palabras clave</h2>
+  <div class="bloque">
+    <h4>Hacia la Clase 4 y el Entregable 2 (fin de la Clase 4)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Pieza actual</th><th>En la Clase 4</th><th>Por qué MVVM lo facilita</th></tr>
+      <tr><td style="white-space:nowrap"><code>SpotDetailView</code></td><td>Mapa con MapKit usando coordenada</td><td>La vista solo recibe el <code>Spot</code>; el mapa es otra subvista</td></tr>
+      <tr><td style="white-space:nowrap"><code>SpotRowView</code></td><td>Imagen remota con caché (Kingfisher vía SPM)</td><td>Se cambia un componente visual sin tocar la lógica</td></tr>
+      <tr><td style="white-space:nowrap"><code>Estado.cargando</code></td><td>Animación Lottie en lugar de <code>ProgressView</code></td><td>El <code>switch</code> de estados aísla cada pantalla</td></tr>
+      <tr><td style="white-space:nowrap"><code>NavigationStack</code></td><td>Rutas y navegación más completa</td><td>El ViewModel decide los datos; la vista, la navegación</td></tr>
+    </table></div>
+    <p>Próxima clase: <b>MapKit, SPM, Kingfisher y Lottie</b>.</p>
+  </div>
+
+  <div class="bloque">
+    <h4>Ideas clave de la sesión</h4>
+    <ul>
+      <li><b>La interfaz es función del estado</b>: cambia el estado, no la vista.</li>
+      <li><b>Fuente única de verdad</b>: cada dato tiene un solo dueño.</li>
+      <li>ViewModels con <code>@Observable</code> y <code>@MainActor</code>; <b>se crean con <code>@State</code></b>.</li>
+      <li><b>Vistas sin lógica</b>: filtrar, cargar y formatear va en el ViewModel.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h4>Palabras clave (glosario)</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Término</th><th>Definición</th></tr>
+      <tr><td><b>MVVM</b></td><td>Patrón Model-View-ViewModel</td></tr>
+      <tr><td><b>Single Source of Truth</b></td><td>Cada dato tiene un único dueño</td></tr>
+      <tr><td><code>@State</code></td><td>Estado local y privado de una vista</td></tr>
+      <tr><td><code>@Binding</code></td><td>Enlace de lectura y escritura a un valor ajeno</td></tr>
+      <tr><td><code>@Observable</code></td><td>Macro que hace observable una clase</td></tr>
+      <tr><td><code>@Bindable</code></td><td>Crea bindings sobre una clase <code>@Observable</code></td></tr>
+      <tr><td><code>@ObservationIgnored</code></td><td>Excluye una propiedad de la observación</td></tr>
+      <tr><td><code>@Environment</code></td><td>Lee un objeto inyectado en la jerarquía</td></tr>
+      <tr><td><code>@MainActor</code></td><td>Aísla el código en el hilo principal</td></tr>
+      <tr><td><b>Data Flow</b></td><td>Flujo unidireccional: estado baja, acciones suben</td></tr>
+    </table></div>
+  </div>
+
+  <div class="bloque">
+    <h4>Referencias de las diapositivas</h4>
+    <ul>
+      <li>Apple Inc. (2024). <i>Managing model data in your app</i> y <i>Observation</i> [Documentación].</li>
+      <li>Cacheaux, R. y Berlin, J. (2019). <i>Advanced iOS App Architecture</i>. Kodeco.</li>
+      <li>Tam, A. y Begbie, C. (2023). <i>SwiftUI Apprentice</i> (2.ª ed.). Kodeco.</li>
+      <li>Eidhof, C. y Kugler, F. (2020). <i>Thinking in SwiftUI</i>. objc.io.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <div class="next"><a class="btn primary" href="adm-swift-3.html">Hacer el test</a><a class="btn" href="../index.html">Volver al inicio</a></div>
+  Basado en las diapositivas «Arquitectura MVVM y gestión del estado».
+</footer>
+</main>
+
+</body>
+</html>
