@@ -24,13 +24,13 @@
 <div class="page-head">
   <span class="eyebrow">Desarrollo de Aplicaciones Distribuidas I · Examen final</span>
   <h1>Examen final - DAD I: biblioteca con RMI</h1>
-  <p class="lead">Pregunta 5 del examen final (6 puntos), copiada de la foto, con la solución completa.</p>
+  <p class="lead">Pregunta 5 del examen final (6 puntos), copiada de la foto, con la solución completa, y posibles preguntas teóricas: RMI, Channel Adapter y Message Router.</p>
   <div class="actions-row"><a class="btn" href="dad1-resumen.html">Apuntes</a><a class="btn" href="dad1-primer-parcial.html">Primer parcial</a><a class="btn" href="dad1-talleres.html">Talleres</a><a class="btn" href="../index.html">Inicio</a></div>
 </div>
 
-<nav class="toc" id="toc"><a href="#repaso">Repaso rápido de RMI</a><a href="#p5">Pregunta 5 (6 pts)</a></nav>
+<nav class="toc" id="toc"><a href="#repaso">Repaso rápido de RMI</a><a href="#p5">Pregunta 5 (6 pts)</a><a href="#posibles">Posibles preguntas</a></nav>
 <div class="toolbar"><button class="btn" type="button" onclick="toggleAll(true)">Mostrar todas las soluciones</button><button class="btn" type="button" onclick="toggleAll(false)">Ocultar todas</button></div>
-<div class="note"><b>Examen final DAD I</b>. La foto solo muestra la <b>pregunta 5 (6 puntos)</b>, sobre objetos remotos (RMI); el resto de preguntas no aparece. Intenta resolverla en papel antes de abrir la solución.</div>
+<div class="note"><b>Examen final DAD I</b>. La foto solo muestra la <b>pregunta 5 (6 puntos)</b>, sobre objetos remotos (RMI); el resto de preguntas no aparece. Intenta resolverla en papel antes de abrir la solución. Al final hay <a href="#posibles">posibles preguntas de examen</a> con su respuesta.</div>
 
 <section class="cat" id="repaso"><h2 class="cat-title">Repaso rápido de RMI</h2>
 <div class="ex"><div class="ex-text">
@@ -300,7 +300,194 @@ Obtener 111: null</code></pre>
 <div class="key"><b>Qué mira el corrector</b>: interfaz que extiende <code>Remote</code> con <code>throws RemoteException</code> en todos los métodos · implementación que extiende <code>UnicastRemoteObject</code> con constructor <code>throws RemoteException</code> · <code>Libro</code> (y <code>Valoracion</code>) <code>Serializable</code> · las seis operaciones (añadir, modificar, obtener, eliminar, valorar y listar) · orden <b>descendente</b> por número de valoraciones · servidor con <code>createRegistry</code> + <code>rebind</code> · cliente con <code>getRegistry</code> + <code>lookup</code> y cast a la interfaz.</div>
 <div class="note">Detalles: el cliente trabaja con la <b>interfaz</b> (<code>Biblioteca</code>), nunca con <code>BibliotecaImpl</code>. Como el <code>Libro</code> que devuelve <code>obtenerLibro</code> es una <b>copia</b>, cambiarlo en el cliente no modifica el servidor: para eso está <code>modificarLibro</code>, que conserva las valoraciones del libro. El orden se puede escribir también con <code>lista.sort((a, b) -&gt; b.getNumValoraciones() - a.getNumValoraciones())</code>. Solución compilada y probada con un servidor y un cliente reales.</div>
 </div></div></section>
-<footer class="page-foot">Pregunta 5 del examen final de DAD I, copiada de la foto. La solución ha sido compilada y probada.</footer>
+<section class="cat" id="posibles"><h2 class="cat-title">Posibles preguntas de examen</h2><div class="note">Preguntas probables según lo comentado en clase: <b>programación distribuida frente a programación local con RMI</b> (pregunta segura de RMI), y <b>motivación e implementación de los patrones Channel Adapter y Message Router</b> (probablemente no entre; si entra, será lo típico, nada rebuscado). Se añaden otras preguntas clásicas de RMI.</div><div class="ex"><div class="num">Posible pregunta 1 · RMI</div><div class="ex-text"><p>Diferencias entre la <b>programación local</b> y la <b>programación distribuida</b>. ¿Qué cambia cuando un objeto se invoca mediante RMI en lugar de localmente?</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp1" onclick="toggleSol('p1', this)">Ver solución</button></div><div class="sol" id="solp1">
+<p>En programación local el objeto vive en la <b>misma JVM</b> (mismo proceso y memoria); en programación distribuida vive en <b>otra JVM</b>, normalmente en otra máquina, y la llamada viaja por la red. RMI hace que la llamada remota <b>parezca</b> local (<code>biblioteca.obtenerLibro("111")</code>), pero por debajo cambia todo esto:</p>
+<table class="tbl"><tr><th>Aspecto</th><th>Programación local</th><th>Programación distribuida (RMI)</th></tr>
+<tr><td><b>Cómo se obtiene el objeto</b></td><td><code>new Biblioteca()</code></td><td>Se busca por nombre en el registro: <code>registry.lookup("Biblioteca")</code>, que devuelve un <i>stub</i>.</td></tr>
+<tr><td><b>Cómo se ejecuta la llamada</b></td><td>Salto directo al método, en la misma pila.</td><td>Stub → serializa (<i>marshalling</i>) → red (TCP) → skeleton → objeto real → la respuesta vuelve por el mismo camino.</td></tr>
+<tr><td><b>Latencia</b></td><td>Nanosegundos.</td><td>Milisegundos (miles de veces más lenta): conviene hacer pocas llamadas que hagan mucho, no muchas pequeñas.</td></tr>
+<tr><td><b>Fallos</b></td><td>Todo o nada: si falla, falla el programa entero.</td><td><b>Fallo parcial</b>: puede caer la red o el servidor mientras el cliente sigue vivo, y no sabes si la operación se llegó a ejecutar. Por eso todo método remoto declara <code>throws RemoteException</code> y el cliente está obligado a tratarla.</td></tr>
+<tr><td><b>Memoria y parámetros</b></td><td>Memoria compartida: los objetos se pasan <b>por referencia</b>.</td><td>No hay memoria compartida: los objetos normales se pasan <b>por valor</b> (copia serializada, deben ser <code>Serializable</code>); solo los objetos <code>Remote</code> viajan como referencia (stub).</td></tr>
+<tr><td><b>Concurrencia</b></td><td>La controla el programador (hilos que él crea).</td><td>El servidor atiende cada llamada en un hilo distinto, así que varios clientes ejecutan a la vez sobre el mismo objeto: hay que usar <code>synchronized</code>.</td></tr>
+<tr><td><b>Otros</b></td><td>-</td><td>Seguridad (los datos viajan por la red), heterogeneidad de máquinas, despliegue (arrancar el servidor antes que el cliente), puertos y cortafuegos.</td></tr></table>
+<div class="key"><b>Idea clave</b>: RMI da <b>transparencia de acceso</b> (se llama igual que a un método local), pero no puede ocultar la <b>latencia</b>, el <b>fallo parcial</b>, la <b>falta de memoria compartida</b> ni la <b>concurrencia</b>. Por eso la interfaz remota es explícita (<code>extends Remote</code>, <code>throws RemoteException</code>): obliga al programador a saber que la llamada es remota.</div>
+</div></div><div class="ex"><div class="num">Posible pregunta 2 · RMI</div><div class="ex-text"><p>¿Qué es RMI? Explica su arquitectura (stub, skeleton y registro) y qué ocurre en una invocación remota.</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp2" onclick="toggleSol('p2', this)">Ver solución</button></div><div class="sol" id="solp2">
+<p><b>RMI</b> (<i>Remote Method Invocation</i>) es el mecanismo de Java para invocar métodos de objetos que están en otra JVM. Es la versión orientada a objetos de las llamadas a procedimientos remotos (RPC).</p>
+<ul><li><b>Stub</b> (lado cliente): representante local del objeto remoto. Implementa la misma interfaz remota; serializa los parámetros, los envía y deserializa el resultado.</li>
+<li><b>Skeleton</b> (lado servidor): recibe la petición, deserializa los parámetros, llama al objeto real y devuelve el resultado serializado. Desde Java 1.2 no hace falta skeleton (el servidor usa reflexión) y desde Java 5 el stub se genera dinámicamente (antes se generaban con <code>rmic</code>).</li>
+<li><b>Registro RMI</b> (<code>rmiregistry</code>, puerto 1099): servicio de nombres. El servidor publica el objeto con <code>bind</code>/<code>rebind</code> y el cliente lo busca con <code>lookup</code>.</li>
+<li><b>Capa de transporte</b>: la comunicación va sobre TCP (protocolo JRMP).</li></ul>
+<p><b>Pasos de una llamada</b>: (1) el servidor crea el objeto y lo registra; (2) el cliente hace <code>lookup</code> y recibe el stub; (3) el cliente llama al método sobre el stub; (4) el stub serializa y envía; (5) el skeleton recibe, llama al objeto real y envía el resultado; (6) el stub lo deserializa y se lo devuelve al cliente (o lanza la excepción).</p>
+</div></div><div class="ex"><div class="num">Posible pregunta 3 · RMI</div><div class="ex-text"><p>Enumera los pasos para desarrollar una aplicación con RMI.</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp3" onclick="toggleSol('p3', this)">Ver solución</button></div><div class="sol" id="solp3">
+<ol><li><b>Interfaz remota</b>: <code>interface X extends Remote</code>, cada método con <code>throws RemoteException</code>. La comparten cliente y servidor.</li>
+<li><b>Implementación</b>: <code>class XImpl extends UnicastRemoteObject implements X</code>, con constructor <code>throws RemoteException</code>.</li>
+<li><b>Clases de datos</b> que viajan como parámetro o resultado: <code>implements Serializable</code>.</li>
+<li><b>Servidor</b>: <code>LocateRegistry.createRegistry(1099)</code> y <code>registry.rebind("nombre", new XImpl())</code>.</li>
+<li><b>Cliente</b>: <code>LocateRegistry.getRegistry(host, 1099)</code>, <code>(X) registry.lookup("nombre")</code> y llamar a los métodos tratando <code>RemoteException</code> (y <code>NotBoundException</code> del <code>lookup</code>).</li>
+<li><b>Ejecutar</b>: primero el servidor y luego el cliente.</li></ol>
+</div></div><div class="ex"><div class="num">Posible pregunta 4 · RMI</div><div class="ex-text"><p>¿Cómo se pasan los parámetros en RMI? Diferencia entre paso por valor y por referencia.</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp4" onclick="toggleSol('p4', this)">Ver solución</button></div><div class="sol" id="solp4">
+<ul><li><b>Tipos primitivos</b> (<code>int</code>, <code>double</code>…): por valor.</li>
+<li><b>Objetos normales</b>: por <b>valor</b>. Se serializan y el otro extremo recibe una <b>copia</b>; por eso deben implementar <code>Serializable</code> (si no, la llamada falla con una <code>MarshalException</code>, que es una <code>RemoteException</code>, causada por <code>NotSerializableException</code>).</li>
+<li><b>Objetos remotos</b> (que implementan <code>Remote</code> y están exportados): por <b>referencia</b>. Lo que viaja es un stub, y las llamadas sobre él vuelven al objeto original.</li></ul>
+<p><b>Consecuencia</b>: en la biblioteca, si el cliente hace <code>obtenerLibro("111").setTitulo("X")</code>, solo cambia su copia; el libro del servidor no cambia. Para modificarlo hay que llamar a un método remoto (<code>modificarLibro</code>).</p>
+</div></div><div class="ex"><div class="num">Posible pregunta 5 · RMI</div><div class="ex-text"><p>Diferencias entre comunicar dos aplicaciones con <b>sockets</b> y con <b>RMI</b>.</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp5" onclick="toggleSol('p5', this)">Ver solución</button></div><div class="sol" id="solp5">
+<table class="tbl"><tr><th>Sockets</th><th>RMI</th></tr>
+<tr><td>Bajo nivel: se envían bytes o líneas de texto.</td><td>Alto nivel: se invocan métodos de objetos.</td></tr>
+<tr><td>El programador define el protocolo (comandos, formato, <code>split</code>…).</td><td>El protocolo lo pone RMI; el contrato es la interfaz remota.</td></tr>
+<tr><td>El programador crea los buffers y serializa a mano.</td><td>La serialización (<i>marshalling</i>) es automática.</td></tr>
+<tr><td>Hay que crear un hilo por cliente.</td><td>El servidor RMI ya atiende cada llamada en un hilo.</td></tr>
+<tr><td>Independiente del lenguaje: un cliente en Python puede hablar con un servidor Java.</td><td>Solo Java ↔ Java.</td></tr>
+<tr><td>Más control y menos sobrecarga.</td><td>Más cómodo, menos código y menos errores.</td></tr></table>
+<p>RMI funciona por debajo sobre sockets TCP.</p>
+</div></div><div class="ex"><div class="num">Posible pregunta 6 · patrones de integración</div><div class="ex-text"><p>Explica la <b>motivación</b> y la <b>implementación</b> del patrón de integración <b>Channel Adapter</b> (adaptador de canal).</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp6" onclick="toggleSol('p6', this)">Ver solución</button></div><div class="sol" id="solp6">
+<p><b>Contexto</b>: en la integración basada en mensajería las aplicaciones se comunican enviando mensajes a <b>canales</b> (colas). Para eso cada aplicación tiene que saber usar la API de mensajería.</p>
+<p><b>Motivación (problema)</b>: muchas aplicaciones <b>no se diseñaron para la mensajería</b> (aplicaciones antiguas, paquetes comerciales, software de terceros) y no se pueden o no se quieren modificar. ¿Cómo se conectan al sistema de mensajería sin tocar su código?</p>
+<p><b>Solución</b>: un <b>Channel Adapter</b>, un componente intermedio que conoce <b>las dos partes</b>: la API o los datos de la aplicación y la API del sistema de mensajería. Lo que la aplicación ya hace lo convierte en mensajes que publica en un canal, o al revés. La aplicación no sabe que existe la mensajería. Es la misma idea que el patrón <b>Adapter</b> de GoF (convertir una interfaz en otra que el cliente espera), pero a nivel de sistemas.</p>
+<ul><li><b>Adaptador de entrada</b> (<i>inbound</i>): aplicación → canal (lee datos o eventos de la aplicación y publica mensajes).</li>
+<li><b>Adaptador de salida</b> (<i>outbound</i>): canal → aplicación (consume mensajes y llama a la aplicación).</li>
+<li><b>Dónde se engancha</b>: a la <b>lógica de negocio/API</b> (lo preferible), a la <b>base de datos</b> (triggers o consultas periódicas, sin pasar por la lógica) o a la <b>interfaz de usuario</b> (<i>screen scraping</i>, último recurso).</li></ul>
+<p><b>Implementación</b>, en cuatro pasos: (1) conectarse a la aplicación (API, BD, fichero); (2) detectar los datos nuevos, por sondeo periódico (<i>polling</i>) o por eventos; (3) traducirlos a mensaje (cabeceras + cuerpo); (4) publicarlos en el canal. En la salida, los mismos pasos al revés.</p>
+<p>Ejemplo en Java, con un canal sencillo hecho con <code>BlockingQueue</code> (en un sistema real sería una cola JMS, RabbitMQ, Kafka…):</p>
+<pre><code>import java.util.HashMap;
+import java.util.Map;
+
+// Mensaje = cabeceras + cuerpo
+public class Mensaje {
+    private Map&lt;String, String&gt; cabeceras = new HashMap&lt;String, String&gt;();
+    private String cuerpo;
+
+    public Mensaje(String cuerpo) { this.cuerpo = cuerpo; }
+
+    public String getCuerpo() { return cuerpo; }
+    public String getCabecera(String clave) { return cabeceras.get(clave); }
+    public void setCabecera(String clave, String valor) { cabeceras.put(clave, valor); }
+}</code></pre>
+<pre><code>import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+
+// Canal de mensajes punto a punto (en un sistema real: una cola JMS, RabbitMQ, Kafka...)
+public class Canal {
+    private String nombre;
+    private BlockingQueue&lt;Mensaje&gt; cola = new LinkedBlockingQueue&lt;Mensaje&gt;();
+
+    public Canal(String nombre) { this.nombre = nombre; }
+
+    public String getNombre() { return nombre; }
+    public void enviar(Mensaje m) throws InterruptedException { cola.put(m); }
+    public Mensaje recibir() throws InterruptedException { return cola.take(); }  // bloquea hasta que llega uno
+}</code></pre>
+<pre><code>import java.util.Arrays;
+import java.util.List;
+
+// Aplicacion antigua que NO sabe nada de mensajeria (no se puede modificar)
+public class AppPedidosLegacy {
+    public List&lt;String&gt; getPedidosPendientes() {
+        return Arrays.asList("P1;Murcia;ES;120.50", "P2;Lisboa;PT;80.00", "P3;Madrid;ES;45.90");
+    }
+}</code></pre>
+<pre><code>// CHANNEL ADAPTER (de entrada): saca los datos de la aplicacion con SU propia API
+// y los publica como mensajes en el canal. La aplicacion no se toca.
+public class AdaptadorPedidos implements Runnable {
+    private AppPedidosLegacy app;
+    private Canal salida;
+
+    public AdaptadorPedidos(AppPedidosLegacy app, Canal salida) {
+        this.app = app;
+        this.salida = salida;
+    }
+
+    @Override
+    public void run() {
+        try {
+            for (String registro : app.getPedidosPendientes()) {   // 1. leer de la aplicacion
+                String[] campos = registro.split(";");
+                Mensaje m = new Mensaje(registro);                   // 2. traducir a mensaje
+                m.setCabecera("id", campos[0]);
+                m.setCabecera("pais", campos[2]);
+                salida.enviar(m);                                    // 3. publicar en el canal
+                System.out.println("[Adaptador] publicado " + campos[0] + " en " + salida.getNombre());
+            }
+            salida.enviar(new Mensaje("FIN"));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+<p><b>En frameworks de integración</b> los adaptadores ya vienen hechos: en Apache Camel, <code>from("file:pedidos/entrada").to("jms:queue:pedidos")</code> usa el componente <code>file</code> como adaptador de entrada; en Spring Integration se llaman <code>inbound-channel-adapter</code> y <code>outbound-channel-adapter</code>.</p>
+<div class="key"><b>Resumen para el examen</b>: <i>problema</i> = la aplicación no habla «mensajería» y no se puede modificar · <i>solución</i> = componente que traduce entre la API de la aplicación y el canal · <i>ventaja</i> = integrar sin tocar la aplicación, desacoplamiento · <i>inconveniente</i> = un componente más que mantener, y depende de la API o BD de la aplicación.</div>
+</div></div><div class="ex"><div class="num">Posible pregunta 7 · patrones de integración</div><div class="ex-text"><p>Explica la <b>motivación</b> y la <b>implementación</b> del patrón de integración <b>Message Router</b> (enrutador de mensajes).</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp7" onclick="toggleSol('p7', this)">Ver solución</button></div><div class="sol" id="solp7">
+<p><b>Motivación (problema)</b>: a menudo una función lógica está repartida entre <b>varios sistemas</b>. Por ejemplo, los pedidos nacionales los gestiona un almacén y los internacionales otro. Si el <b>emisor</b> decide a qué canal enviar cada mensaje, queda <b>acoplado</b> a cuántos destinos hay y a las reglas de reparto: cada vez que cambia un destino o una regla hay que modificar todos los emisores.</p>
+<p><b>Solución</b>: un <b>Message Router</b>, un filtro especial que <b>consume de un canal</b> y <b>reenvía cada mensaje a otro canal</b> según unas condiciones. El emisor solo conoce un canal (<code>pedidos</code>) y el router decide el destino.</p>
+<ul><li><b>No modifica el mensaje</b>: solo decide adónde va (transformarlo es cosa del <i>Message Translator</i>).</li>
+<li><b>Desacopla</b> emisores y receptores: añadir un destino o cambiar una regla solo afecta al router.</li>
+<li><b>Inconvenientes</b>: concentra la lógica de enrutado, puede convertirse en cuello de botella o punto único de fallo, y añade un salto (algo más de latencia).</li>
+<li><b>Variantes</b>: <b>Content-Based Router</b> (según el contenido o las cabeceras del mensaje, el más típico), <b>Message Filter</b> (deja pasar o descarta), <b>Recipient List</b> (envía a varios destinos), <b>Dynamic Router</b> (las reglas cambian en ejecución), y relacionados como <b>Splitter</b> y <b>Aggregator</b>.</li></ul>
+<p><b>Implementación</b>: bucle que (1) recibe un mensaje del canal de entrada, (2) evalúa la regla (contenido o cabecera), (3) lo envía sin modificarlo al canal de salida que corresponde. Siguiendo el ejemplo anterior:</p>
+<pre><code>// MESSAGE ROUTER (basado en contenido): consume de un canal y reenvia cada mensaje,
+// SIN modificarlo, al canal de salida que le corresponde segun una regla.
+public class RouterPedidos implements Runnable {
+    private Canal entrada;
+    private Canal nacional;
+    private Canal internacional;
+
+    public RouterPedidos(Canal entrada, Canal nacional, Canal internacional) {
+        this.entrada = entrada;
+        this.nacional = nacional;
+        this.internacional = internacional;
+    }
+
+    @Override
+    public void run() {
+        try {
+            while (true) {
+                Mensaje m = entrada.recibir();
+                if (m.getCuerpo().equals("FIN")) break;
+
+                Canal destino = "ES".equals(m.getCabecera("pais")) ? nacional : internacional;  // regla
+                destino.enviar(m);
+                System.out.println("[Router] " + m.getCabecera("id") + " -&gt; " + destino.getNombre());
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+<pre><code>public class Demo {
+    public static void main(String[] args) throws InterruptedException {
+        Canal pedidos = new Canal("pedidos");
+        Canal nacional = new Canal("pedidos.nacional");
+        Canal internacional = new Canal("pedidos.internacional");
+
+        Thread adaptador = new Thread(new AdaptadorPedidos(new AppPedidosLegacy(), pedidos));
+        Thread router = new Thread(new RouterPedidos(pedidos, nacional, internacional));
+        adaptador.start();
+        router.start();
+        adaptador.join();
+        router.join();
+    }
+}</code></pre>
+<p><b>Salida</b> (el orden de las líneas puede variar, porque adaptador y router son dos hilos):</p>
+<pre><code>[Adaptador] publicado P1 en pedidos
+[Router] P1 -&gt; pedidos.nacional
+[Adaptador] publicado P2 en pedidos
+[Router] P2 -&gt; pedidos.internacional
+[Adaptador] publicado P3 en pedidos
+[Router] P3 -&gt; pedidos.nacional</code></pre>
+<p><b>En Apache Camel</b>:</p>
+<pre><code>from("jms:queue:pedidos")
+    .choice()
+        .when(header("pais").isEqualTo("ES")).to("jms:queue:pedidos.nacional")
+        .otherwise().to("jms:queue:pedidos.internacional");</code></pre>
+<div class="key"><b>Resumen para el examen</b>: <i>problema</i> = el emisor no debería conocer los destinos ni las reglas de reparto · <i>solución</i> = componente que lee de un canal y reenvía a otro según una condición, sin modificar el mensaje · <i>ventaja</i> = desacoplamiento y reglas centralizadas · <i>inconveniente</i> = posible cuello de botella o punto único de fallo.</div>
+</div></div><div class="ex"><div class="num">Posible pregunta 8 · patrones de integración</div><div class="ex-text"><p>¿Qué diferencia hay entre un <b>Channel Adapter</b> y un <b>Message Router</b>? ¿Se pueden usar juntos?</p></div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="solp8" onclick="toggleSol('p8', this)">Ver solución</button></div><div class="sol" id="solp8">
+<table class="tbl"><tr><th></th><th>Channel Adapter</th><th>Message Router</th></tr>
+<tr><td><b>Conecta</b></td><td>Una <b>aplicación</b> con un <b>canal</b>.</td><td>Un <b>canal</b> con <b>otros canales</b>.</td></tr>
+<tr><td><b>Resuelve</b></td><td>La aplicación no sabe usar la mensajería.</td><td>El emisor no debe saber a qué destino va cada mensaje.</td></tr>
+<tr><td><b>Qué hace con los datos</b></td><td>Los traduce de la aplicación a mensaje o al revés.</td><td>No toca el mensaje, solo elige el canal de salida.</td></tr>
+<tr><td><b>Dónde está</b></td><td>En el borde del sistema de mensajería.</td><td>Dentro del sistema de mensajería.</td></tr></table>
+<p><b>Juntos</b>: es lo habitual. Un adaptador de entrada saca los pedidos de la aplicación antigua y los publica en <code>pedidos</code>; el router los reparte entre <code>pedidos.nacional</code> y <code>pedidos.internacional</code>; y en cada almacén un adaptador de salida los mete en su aplicación.</p>
+</div></div></section>
+<footer class="page-foot">Pregunta 5 del examen final de DAD I, copiada de la foto, y posibles preguntas. El código ha sido compilado y probado.</footer>
 </main>
 
 <script>
