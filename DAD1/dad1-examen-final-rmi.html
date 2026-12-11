@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen final DAD1 · RMI</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+
+<style>
+.ex .ex-text p { margin: 0 0 10px; }
+.ex .ex-text pre, .sol pre { margin: 10px 0; }
+.sol { border-top: 1px dashed var(--border); padding-top: 12px; }
+.sol p, .sol ul, .sol ol { margin: 0 0 10px; }
+.sol ul, .sol ol { padding-left: 22px; }
+.ex table.tbl { margin: 8px 0; }
+</style>
+
+</head>
+<body data-crumb="DAD1 · Examen final (RMI)">
+
+<main class="wrap">
+<div class="page-head">
+  <span class="eyebrow">Desarrollo de Aplicaciones Distribuidas I · Examen final</span>
+  <h1>Examen final - DAD I: biblioteca con RMI</h1>
+  <p class="lead">Pregunta 5 del examen final (6 puntos), copiada de la foto, con la solución completa.</p>
+  <div class="actions-row"><a class="btn" href="dad1-resumen.html">Apuntes</a><a class="btn" href="dad1-primer-parcial.html">Primer parcial</a><a class="btn" href="dad1-talleres.html">Talleres</a><a class="btn" href="../index.html">Inicio</a></div>
+</div>
+
+<nav class="toc" id="toc"><a href="#repaso">Repaso rápido de RMI</a><a href="#p5">Pregunta 5 (6 pts)</a></nav>
+<div class="toolbar"><button class="btn" type="button" onclick="toggleAll(true)">Mostrar todas las soluciones</button><button class="btn" type="button" onclick="toggleAll(false)">Ocultar todas</button></div>
+<div class="note"><b>Examen final DAD I</b>. La foto solo muestra la <b>pregunta 5 (6 puntos)</b>, sobre objetos remotos (RMI); el resto de preguntas no aparece. Intenta resolverla en papel antes de abrir la solución.</div>
+
+<section class="cat" id="repaso"><h2 class="cat-title">Repaso rápido de RMI</h2>
+<div class="ex"><div class="ex-text">
+<p><b>RMI</b> (<i>Remote Method Invocation</i>) permite llamar a métodos de un objeto que vive en otra JVM como si fuera local. Las piezas que siempre hay que escribir son:</p>
+<table class="tbl"><tr><th>Pieza</th><th>Qué es</th><th>Clases</th></tr>
+<tr><td><b>Interfaz remota</b></td><td>Define las operaciones que el cliente puede invocar. Extiende <code>Remote</code> y <b>todos</b> sus métodos declaran <code>throws RemoteException</code>.</td><td><code>java.rmi.Remote</code>, <code>java.rmi.RemoteException</code></td></tr>
+<tr><td><b>Implementación</b> (objeto distribuido)</td><td>Implementa la interfaz y extiende <code>UnicastRemoteObject</code>, que exporta el objeto. Su constructor declara <code>throws RemoteException</code>.</td><td><code>java.rmi.server.UnicastRemoteObject</code>, <code>java.rmi.RemoteException</code></td></tr>
+<tr><td><b>Servidor</b></td><td>Crea el objeto y lo publica en el registro RMI con un nombre.</td><td><code>LocateRegistry.createRegistry(1099)</code>, <code>registry.rebind(nombre, obj)</code></td></tr>
+<tr><td><b>Cliente</b></td><td>Busca el objeto por su nombre y recibe un <i>stub</i> (proxy) con el que llama a los métodos.</td><td><code>LocateRegistry.getRegistry(host, 1099)</code>, <code>registry.lookup(nombre)</code></td></tr>
+<tr><td><b>Objetos que viajan</b></td><td>Los parámetros y valores de retorno que no son remotos se copian por la red (<b>paso por valor</b>), así que tienen que ser <code>Serializable</code>.</td><td><code>java.io.Serializable</code></td></tr></table>
+<div class="key">El registro RMI atiende cada llamada en un hilo distinto: si varios clientes comparten los datos del servidor, los métodos de la implementación deben ser <code>synchronized</code>.</div>
+</div></div>
+</section>
+
+<section class="cat" id="p5"><h2 class="cat-title">Pregunta de desarrollo</h2><div class="ex"><div class="num">Pregunta 5 · 6 puntos</div><div class="ex-text">
+<p>Se propone implementar un sistema de <u>gestión de una biblioteca digital</u> mediante objetos remotos (RMI). Para ello se creará una interfaz y su correspondiente implementación para definir y realizar las operaciones básicas de gestión: <b>añadir, modificar, obtener y eliminar libros</b>, así como <u>añadir valoraciones</u> a cada uno de ellos y obtener un <u>listado de libros ordenado por número de valoraciones en sentido descendente</u>. Se debe implementar tanto el <b>servidor</b> que registra el objeto como el <b>cliente</b> que hace uso de este.</p>
+<p>Para la interfaz serán necesarias las clases <code>java.rmi.Remote</code> y <code>java.rmi.RemoteException</code>. Para el objeto distribuido se hará uso de <code>java.rmi.server.UnicastRemoteObject</code>.</p>
+<p>Para la clase que implementa dicha interfaz y que se instanciará para crear el objeto distribuido serán necesarias las clases <code>java.rmi.server.UnicastRemoteObject</code> y <code>java.rmi.RemoteException</code>.</p>
+<p>Se deja a libre elección los atributos de la clase <code>Libro</code>.</p>
+</div><div class="btnrow"><button class="btn primary small" type="button" aria-expanded="false" aria-controls="sol5" onclick="toggleSol(5, this)">Ver solución</button></div><div class="sol" id="sol5">
+<p><b>Plan</b>: (1) <code>Libro</code> y <code>Valoracion</code> serializables, porque viajan por la red; (2) interfaz remota <code>Biblioteca</code> con las seis operaciones; (3) <code>BibliotecaImpl</code>, que guarda los libros en un <code>HashMap</code> por ISBN; (4) <code>Servidor</code>, que crea el registro y publica el objeto; (5) <code>Cliente</code>, que lo busca y prueba todas las operaciones.</p>
+<p><b>1. Clase Valoracion</b></p>
+<pre><code>import java.io.Serializable;
+
+public class Valoracion implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private String usuario;
+    private int puntuacion;        // de 1 a 5
+    private String comentario;
+
+    public Valoracion(String usuario, int puntuacion, String comentario) {
+        this.usuario = usuario;
+        this.puntuacion = puntuacion;
+        this.comentario = comentario;
+    }
+
+    public String getUsuario() { return usuario; }
+    public int getPuntuacion() { return puntuacion; }
+    public String getComentario() { return comentario; }
+
+    @Override
+    public String toString() {
+        return usuario + " (" + puntuacion + "/5): " + comentario;
+    }
+}</code></pre>
+<p><b>2. Clase Libro</b> (atributos de libre elección: ISBN, título, autor, año y sus valoraciones)</p>
+<pre><code>import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+// Viaja por la red (parametro y valor de retorno) -&gt; Serializable
+public class Libro implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private String isbn;           // identificador
+    private String titulo;
+    private String autor;
+    private int anio;
+    private List&lt;Valoracion&gt; valoraciones = new ArrayList&lt;Valoracion&gt;();
+
+    public Libro(String isbn, String titulo, String autor, int anio) {
+        this.isbn = isbn;
+        this.titulo = titulo;
+        this.autor = autor;
+        this.anio = anio;
+    }
+
+    public String getIsbn() { return isbn; }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getAutor() { return autor; }
+    public void setAutor(String autor) { this.autor = autor; }
+    public int getAnio() { return anio; }
+    public void setAnio(int anio) { this.anio = anio; }
+
+    public List&lt;Valoracion&gt; getValoraciones() { return valoraciones; }
+    public void setValoraciones(List&lt;Valoracion&gt; valoraciones) { this.valoraciones = valoraciones; }
+    public void addValoracion(Valoracion v) { valoraciones.add(v); }
+    public int getNumValoraciones() { return valoraciones.size(); }
+
+    @Override
+    public String toString() {
+        return isbn + " - " + titulo + " (" + autor + ", " + anio + ") - "
+                + getNumValoraciones() + " valoraciones";
+    }
+}</code></pre>
+<p><b>3. Interfaz remota Biblioteca</b></p>
+<pre><code>import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.util.List;
+
+// Interfaz remota: extiende Remote y todos sus metodos lanzan RemoteException
+public interface Biblioteca extends Remote {
+    boolean anadirLibro(Libro libro) throws RemoteException;
+    boolean modificarLibro(Libro libro) throws RemoteException;
+    Libro obtenerLibro(String isbn) throws RemoteException;
+    boolean eliminarLibro(String isbn) throws RemoteException;
+    boolean anadirValoracion(String isbn, Valoracion valoracion) throws RemoteException;
+    List&lt;Libro&gt; listarPorValoraciones() throws RemoteException;
+}</code></pre>
+<p><b>4. Implementación: objeto distribuido BibliotecaImpl</b></p>
+<pre><code>import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+// Objeto distribuido: extiende UnicastRemoteObject e implementa la interfaz remota
+public class BibliotecaImpl extends UnicastRemoteObject implements Biblioteca {
+    private static final long serialVersionUID = 1L;
+
+    // Clave: ISBN
+    private Map&lt;String, Libro&gt; libros = new HashMap&lt;String, Libro&gt;();
+
+    // El constructor de UnicastRemoteObject exporta el objeto y puede lanzar RemoteException
+    public BibliotecaImpl() throws RemoteException {
+        super();
+    }
+
+    // RMI atiende cada llamada en su propio hilo -&gt; metodos synchronized
+    @Override
+    public synchronized boolean anadirLibro(Libro libro) throws RemoteException {
+        if (libro == null || libros.containsKey(libro.getIsbn())) {
+            return false;                        // ya existe
+        }
+        libros.put(libro.getIsbn(), libro);
+        return true;
+    }
+
+    @Override
+    public synchronized boolean modificarLibro(Libro libro) throws RemoteException {
+        Libro actual = libros.get(libro.getIsbn());
+        if (actual == null) {
+            return false;                        // no existe
+        }
+        actual.setTitulo(libro.getTitulo());     // se conservan sus valoraciones
+        actual.setAutor(libro.getAutor());
+        actual.setAnio(libro.getAnio());
+        return true;
+    }
+
+    @Override
+    public synchronized Libro obtenerLibro(String isbn) throws RemoteException {
+        return libros.get(isbn);                 // null si no existe
+    }
+
+    @Override
+    public synchronized boolean eliminarLibro(String isbn) throws RemoteException {
+        return libros.remove(isbn) != null;
+    }
+
+    @Override
+    public synchronized boolean anadirValoracion(String isbn, Valoracion valoracion) throws RemoteException {
+        Libro libro = libros.get(isbn);
+        if (libro == null) {
+            return false;
+        }
+        libro.addValoracion(valoracion);
+        return true;
+    }
+
+    @Override
+    public synchronized List&lt;Libro&gt; listarPorValoraciones() throws RemoteException {
+        List&lt;Libro&gt; lista = new ArrayList&lt;Libro&gt;(libros.values());
+        Collections.sort(lista, new Comparator&lt;Libro&gt;() {
+            @Override
+            public int compare(Libro a, Libro b) {
+                return Integer.compare(b.getNumValoraciones(), a.getNumValoraciones()); // descendente
+            }
+        });
+        return lista;
+    }
+}</code></pre>
+<p><b>5. Servidor</b>: crea el registro RMI y registra el objeto</p>
+<pre><code>import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+public class Servidor {
+    public static final int PUERTO = 1099;
+    public static final String NOMBRE = "Biblioteca";
+
+    public static void main(String[] args) {
+        try {
+            Registry registry = LocateRegistry.createRegistry(PUERTO);  // arranca el registro RMI
+            BibliotecaImpl biblioteca = new BibliotecaImpl();
+            registry.rebind(NOMBRE, biblioteca);                        // registra el objeto
+            System.out.println("Servidor de la biblioteca preparado en el puerto " + PUERTO);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+<p><b>6. Cliente</b>: obtiene el stub del registro y usa todas las operaciones</p>
+<pre><code>import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.List;
+
+public class Cliente {
+    public static void main(String[] args) {
+        try {
+            Registry registry = LocateRegistry.getRegistry("localhost", Servidor.PUERTO);
+            Biblioteca biblioteca = (Biblioteca) registry.lookup(Servidor.NOMBRE);  // stub
+
+            // Anadir
+            System.out.println("Anadir El Quijote: " + biblioteca.anadirLibro(new Libro("111", "El Quijote", "Cervantes", 1605)));
+            System.out.println("Anadir 1984: " + biblioteca.anadirLibro(new Libro("222", "1984", "Orwell", 1949)));
+            System.out.println("Anadir Dune: " + biblioteca.anadirLibro(new Libro("333", "Dune", "Herbert", 1965)));
+            System.out.println("Anadir duplicado: " + biblioteca.anadirLibro(new Libro("111", "Otro", "X", 2000)));
+
+            // Modificar
+            System.out.println("Modificar 1984: " + biblioteca.modificarLibro(new Libro("222", "1984 (ed. revisada)", "George Orwell", 1949)));
+            System.out.println("Modificar inexistente: " + biblioteca.modificarLibro(new Libro("999", "No", "No", 0)));
+
+            // Valoraciones
+            biblioteca.anadirValoracion("222", new Valoracion("ana", 5, "Imprescindible"));
+            biblioteca.anadirValoracion("222", new Valoracion("luis", 4, "Muy bueno"));
+            biblioteca.anadirValoracion("222", new Valoracion("eva", 5, "Inquietante"));
+            biblioteca.anadirValoracion("333", new Valoracion("ana", 4, "Gran mundo"));
+            biblioteca.anadirValoracion("333", new Valoracion("pepe", 3, "Largo"));
+            biblioteca.anadirValoracion("111", new Valoracion("luis", 5, "Clasico"));
+            System.out.println("Valorar inexistente: " + biblioteca.anadirValoracion("999", new Valoracion("x", 1, "x")));
+
+            // Obtener
+            Libro libro = biblioteca.obtenerLibro("222");
+            System.out.println("Obtener 222: " + libro);
+            for (Valoracion v : libro.getValoraciones()) {
+                System.out.println("   " + v);
+            }
+
+            // Listado ordenado por numero de valoraciones (descendente)
+            System.out.println("Listado por valoraciones:");
+            List&lt;Libro&gt; lista = biblioteca.listarPorValoraciones();
+            for (Libro l : lista) {
+                System.out.println("   " + l);
+            }
+
+            // Eliminar
+            System.out.println("Eliminar 111: " + biblioteca.eliminarLibro("111"));
+            System.out.println("Obtener 111: " + biblioteca.obtenerLibro("111"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+<p><b>Salida del cliente</b> (con el servidor arrancado):</p>
+<pre><code>Anadir El Quijote: true
+Anadir 1984: true
+Anadir Dune: true
+Anadir duplicado: false
+Modificar 1984: true
+Modificar inexistente: false
+Valorar inexistente: false
+Obtener 222: 222 - 1984 (ed. revisada) (George Orwell, 1949) - 3 valoraciones
+   ana (5/5): Imprescindible
+   luis (4/5): Muy bueno
+   eva (5/5): Inquietante
+Listado por valoraciones:
+   222 - 1984 (ed. revisada) (George Orwell, 1949) - 3 valoraciones
+   333 - Dune (Herbert, 1965) - 2 valoraciones
+   111 - El Quijote (Cervantes, 1605) - 1 valoraciones
+Eliminar 111: true
+Obtener 111: null</code></pre>
+<div class="key"><b>Qué mira el corrector</b>: interfaz que extiende <code>Remote</code> con <code>throws RemoteException</code> en todos los métodos · implementación que extiende <code>UnicastRemoteObject</code> con constructor <code>throws RemoteException</code> · <code>Libro</code> (y <code>Valoracion</code>) <code>Serializable</code> · las seis operaciones (añadir, modificar, obtener, eliminar, valorar y listar) · orden <b>descendente</b> por número de valoraciones · servidor con <code>createRegistry</code> + <code>rebind</code> · cliente con <code>getRegistry</code> + <code>lookup</code> y cast a la interfaz.</div>
+<div class="note">Detalles: el cliente trabaja con la <b>interfaz</b> (<code>Biblioteca</code>), nunca con <code>BibliotecaImpl</code>. Como el <code>Libro</code> que devuelve <code>obtenerLibro</code> es una <b>copia</b>, cambiarlo en el cliente no modifica el servidor: para eso está <code>modificarLibro</code>, que conserva las valoraciones del libro. El orden se puede escribir también con <code>lista.sort((a, b) -&gt; b.getNumValoraciones() - a.getNumValoraciones())</code>. Solución compilada y probada con un servidor y un cliente reales.</div>
+</div></div></section>
+<footer class="page-foot">Pregunta 5 del examen final de DAD I, copiada de la foto. La solución ha sido compilada y probada.</footer>
+</main>
+
+<script>
+function toggleSol(n, btn){
+  var el = document.getElementById('sol'+n);
+  var open = el.classList.toggle('show');
+  if (btn) { btn.textContent = open ? 'Ocultar solución' : 'Ver solución'; btn.setAttribute('aria-expanded', open); }
+}
+function toggleAll(show){
+  document.querySelectorAll('.sol').forEach(function(d){ d.classList.toggle('show', show); });
+  document.querySelectorAll('[aria-controls^="sol"]').forEach(function(b){ b.textContent = show ? 'Ocultar solución' : 'Ver solución'; b.setAttribute('aria-expanded', show); });
+}
+</script>
+
+</body>
+</html>

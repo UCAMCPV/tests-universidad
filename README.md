@@ -80,7 +80,7 @@ El progreso depende del navegador y del origen utilizado: cambiar de dominio, pu
 ├── IngenieriaConocimiento/     # Resúmenes, tests y examen parcial
 ├── CalidadSoftware/            # Resúmenes y tests de calidad del software
 ├── Sistemas/                   # Temas, ampliaciones y prácticas (resumen y test); apuntes en Unidad1/*.md
-├── DAD1/                       # Apuntes, primer parcial, talleres y examen de ejemplo
+├── DAD1/                       # Apuntes, primer parcial, talleres, examen de ejemplo y examen final (RMI)
 └── SIE/                        # Resúmenes y tests de Soluciones Informáticas para la Empresa
 ```
 
