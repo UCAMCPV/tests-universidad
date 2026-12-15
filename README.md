@@ -8,7 +8,7 @@ Está hecha con HTML, CSS y JavaScript sin frameworks, dependencias externas, ba
 
 | Asignatura | Material disponible |
 | --- | --- |
-| Administración de Bases de Datos | Resúmenes y tests de los temas 1 (fundamentos), 2 (Oracle y ecosistema de datos) y 3 (arquitectura de un SGBD, apartados 3.0–3.2), más la guía de estudio del primer parcial (temas 1–4): 300 preguntas guiadas de seis tipos en 13 etapas, con solucionario comentado, diagramas, formulario y autoevaluación. |
+| Administración de Bases de Datos | Resúmenes y tests de los temas 1 (fundamentos), 2 (Oracle y ecosistema de datos) y 3 (arquitectura de un SGBD, apartados 3.0–3.2), más la guía de estudio del primer parcial (temas 1–4): 300 preguntas guiadas de seis tipos en 13 etapas, con solucionario comentado, diagramas, formulario y autoevaluación. Además, el banco final de certificación (Tomo 1, temas 4, 5, 6 y 8 de Oracle AI Database 26ai): teoría, casos, incidencias y 300 preguntas con solucionario, tarjetas de repaso y simulacros. |
 | Aplicaciones para Dispositivos Móviles | Resumen y test del tema 2 (Kotlin), más 16 ejercicios resueltos. Bloque de iOS con Swift y SwiftUI: resúmenes y tests de las clases 1 (Swift práctico), 2 (SwiftUI declarativo y Codable), 3 (MVVM y estado), 4 (navegación, MapKit y SPM) y 5 (persistencia local, detalle y web), más la sesión extra «Catálogo visual de SwiftUI» como resumen de consulta y test. |
 | Ingeniería del Conocimiento | Resúmenes y tests de los temas 1, 1.1, 2, 2.1, 2.2, 2.3 y 2.4, más un examen parcial de 30 preguntas, un simulacro de 30 preguntas con su guía de estudio un test global del primer parcial de 119 preguntas (examen real, Parcial 1 tipo A, Wooclap 2.1–2.3 de clase y simulacro), seis simulacros más (dos al estilo del Parcial 1 tipo A y cuatro al del examen parcial) una guía para el examen basada en los exámenes reales y un generador de preguntas de 287 preguntas con filtros por tema y origen. |
 | Calidad de Software | Resúmenes y tests de los temas 1 (concepto de calidad del software) y 2 (técnicas de revisión, secciones 2.0–2.5), más el banco guiado del primer parcial: 300 preguntas en 13 etapas, con solucionario, 30 diagramas interactivos, formulario y autoevaluación. |
@@ -57,6 +57,7 @@ Los datos se guardan en el navegador, sin cuentas ni sincronización entre dispo
 | `localStorage` | `tu-test:<id>` | Respuestas, orden de opciones, orden de preguntas y filtro de cada test. |
 | `localStorage` | `tu-sum:<id>` | Resumen de progreso mostrado en la portada. |
 | `localStorage` | `tu-guia:<id>` | Respuestas de cada intento, primeros aciertos, preguntas dudosas y ficha de la guía guiada. |
+| `localStorage` | `abd-bancofinal-t1-v1` | Respuestas, repaso espaciado, marcas, notas, simulacros y preferencias del banco final de ABD. |
 | `localStorage` | `tu-theme` | Preferencia de tema claro u oscuro. |
 | `localStorage` | `tu-open` | Asignaturas desplegadas en la portada. |
 | `sessionStorage` | `tu-gate` | Acceso concedido en la sesión de la pestaña. |
@@ -75,7 +76,8 @@ El progreso depende del navegador y del origen utilizado: cambiar de dominio, pu
 │   ├── guia.js                 # Motor de guías guiadas (huecos, relacionar, diagramas, ordenar…)
 │   └── styles.css              # Estilos comunes y diseño adaptable
 ├── ABD/                        # Administración de Bases de Datos
-│   └── guia-t1-4/              # Datos (data.js) e imágenes de la guía de los temas 1–4
+│   ├── guia-t1-4/              # Datos (data.js) e imágenes de la guía de los temas 1–4
+│   └── abd-banco-final-t1.html # Banco final de certificación, Tomo 1 (página autónoma)
 ├── Moviles/                    # Kotlin (resumen, test y ejercicios) y Swift/SwiftUI (clases 1–5 y catálogo)
 ├── IngenieriaConocimiento/     # Resúmenes, tests y examen parcial
 ├── CalidadSoftware/            # Resúmenes y tests de calidad del software
@@ -158,6 +160,10 @@ Con Playwright instalado como se indica arriba y el servidor local activo, la pr
 ```bash
 TEST_URL=http://127.0.0.1:8000 NODE_PATH=/tmp/tests-universidad-browser/node_modules node tests/calidad-guia.browser.cjs
 ```
+
+### Banco final de ABD
+
+`ABD/abd-banco-final-t1.html` es el «Banco final de certificación · Tomo 1» del Dr. Richard Avilés López (v1.1, diciembre de 2026): temas 4, 5, 6 y 8 de Oracle AI Database 26ai, con teoría, casos, incidencias, 300 preguntas con solucionario, tarjetas de repaso espaciado y simulacros. Es una página autónoma: los datos, estilos y código van dentro del propio HTML, sin usar `test.js` ni `guia.js`. Respecto al original solo se ha añadido `auth.js` en la cabecera, el enlace «← Mis Tests» en la barra y la escritura de `tu-sum:abd-banco-final-t1` para que la portada muestre el progreso. Al sustituirlo por una versión nueva, repite esos tres cambios.
 
 ## Publicación
 
