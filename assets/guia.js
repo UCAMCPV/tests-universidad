@@ -20,7 +20,7 @@
   var KEY = "tu-guia:" + C.id;
   var SUM = "tu-sum:" + C.id;
   var N = G.qs.length;
-  var LET = ["a", "b", "c", "d"];
+  var LET = ["a", "b", "c", "d", "e", "f", "g", "h"];
   var DIF = ["fácil", "intermedia", "difícil"];
   var TYPE = { test: "Test", calc: "Cálculo", huecos: "Rellenar huecos", rel: "Relacionar", diag: "Completar diagrama", ord: "Ordenar", multi: "Multirrespuesta" };
   var store = window.TUStore || { get: function () { return null; }, set: function () {}, del: function () {} };
@@ -602,9 +602,15 @@
   function formularioView() {
     var F = G.formulario;
     var h = '<div class="page-head g-head"><span class="eyebrow">Consulta</span><h1>Formulario</h1><p class="lead">' + F.intro + "</p></div>";
+    if (F.metodo) h += '<div class="g-box retener"><div class="g-box-h">🧮 Método para cualquier cálculo</div><ol>' + F.metodo.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></div>";
     F.temas.forEach(function (t) {
-      h += '<section class="cat"><h2 class="cat-title">' + t.t + '</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (F.head || ["Fórmula", "Sección", "Diap."]).join("</th><th>") + "</th></tr></thead><tbody>";
-      t.rows.forEach(function (r) { h += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; });
+      /* Cabecera propia de la tabla, la común del formulario o la de las guías antiguas */
+      var head = t.head || F.head || ["Fórmula", "Sección", "Diap."];
+      h += '<section class="cat"><h2 class="cat-title">' + t.t + "</h2>" + (t.intro ? '<p class="g-muted">' + t.intro + "</p>" : "") +
+        '<div class="tbl-wrap"><table class="tbl g-form"><thead><tr><th>' + head.join("</th><th>") + "</th></tr></thead><tbody>";
+      t.rows.forEach(function (r) {
+        h += "<tr>" + head.map(function (label, k) { return '<td data-label="' + esc(label) + '">' + (r[k] == null ? "" : r[k]) + "</td>"; }).join("") + "</tr>";
+      });
       h += "</tbody></table></div></section>";
     });
     return h;

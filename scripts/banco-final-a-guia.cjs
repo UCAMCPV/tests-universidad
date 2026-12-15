@@ -17,6 +17,7 @@ const range = ns => `P${ns[0]}–P${ns[ns.length - 1]}`;
 const qs = [], etapas = [], zonesAll = {};
 let n = 0, eN = 0, totalMin = 0;
 const orig = {}; // "T4-P5" → n global
+const etapaOf = {};
 
 /* Letras de un banco de palabras; las palabras repetidas se reparten y sus casillas son intercambiables */
 function bankAnswers(bank, ans) {
@@ -79,12 +80,12 @@ function solvedSvg(svg, zones, words) {
 for (const T of D.temas) {
   for (const S of T.stages) {
     eN++;
-    const e = { n: eN, title: S.titulo, hilo: [S.hilo], ret: S.retain, tabla: [], bloques: [], cert: S.cert, falta: S.falta };
+    const e = { n: eN, title: S.titulo, hilo: [S.hilo], ret: S.retain, tabla: [], bloques: [] };
     let eMin = 10; const eNs = [];
     for (const sec of S.secs) {
       const bNs = [];
       for (const q of sec.qs) {
-        n++; bNs.push(n); eNs.push(n); orig[`T${T.tema}-P${q.n}`] = n;
+        n++; bNs.push(n); eNs.push(n); etapaOf[n] = eN; orig[`T${T.tema}-P${q.n}`] = n;
         eMin += MIN[q.t];
         const g = { n, t: T2[q.t], m: [`Tema ${T.tema}`, q.sec, q.ref], d: DIF[q.dif], o0: `T${T.tema}-P${q.n}`, s: [q.stem] };
         if (q.ex_code) g.code = esc(q.ex_code);
@@ -111,7 +112,7 @@ for (const T of D.temas) {
             const z = diagZones(q.svg, g.k);
             zonesAll[n] = z;
             g.svg = q.svg;
-            g.ssvg = solvedSvg(q.svg, z, q.ans);
+            g.ssvg = q.sol || solvedSvg(q.svg, z, q.ans);
           }
         } else if (q.t === "unir") {
           g.c = q.concepts;
@@ -150,21 +151,28 @@ for (const T of D.temas) {
 }
 
 /* Formulario: fórmulas por tema y cifras clave */
+/* Formulario: fórmulas por tema y cifras clave. f, why, k, v y nota son texto plano en el original: se escapan */
+const etapaN = (tema, et) => D.temas.slice(0, D.temas.findIndex(t => t.tema === tema)).reduce((a, t) => a + t.stages.length, 0) + +et;
 const temasF = [];
 for (const T of D.temas) {
   const rows = D.forms.filter(f => f.tema === T.tema).map(f => {
     const ns = f.qs.map(id => orig[id]).filter(Boolean);
-    const q0 = qs[ns[0] - 1];
-    return [`${f.f}<br><span class="g-muted">${f.why}</span>${ns.length ? ` <span class="g-muted">(${ns.map(x => "P" + x).join(", ")})</span>` : ""}`, q0 ? q0.m[1] : "", q0 ? q0.m[2] : ""];
+    const donde = ns.map(x => { const q = qs[x - 1]; return `Tema ${T.tema} · etapa ${etapaOf[x]} · apartado ${q.m[1]} · ${q.m[2]}`; }).join("<br>");
+    const links = ns.map(x => `<a href="#p${x}">P${x}</a>`).join(", ");
+    return [`<span class="g-fx">${esc(f.f)}</span><br><span class="g-muted">${esc(f.why)}</span>`, `${donde}${links ? `<br>Practica: ${links}` : ""}`];
   });
-  if (rows.length) temasF.push({ t: `Tema ${T.tema} · ${T.titulo} · fórmulas`, rows });
-  const cif = D.cifras.filter(c => c.tema === T.tema).map(c => [`<b>${c.k}:</b> ${c.v}${c.nota ? `<br><span class="g-muted">${c.nota}</span>` : ""}`, `Tema ${T.tema}`, `Etapa ${D.temas.slice(0, D.temas.indexOf(T)).reduce((a, t) => a + t.stages.length, 0) + +c.et}`]);
-  if (cif.length) temasF.push({ t: `Tema ${T.tema} · cifras y valores clave`, rows: cif });
+  if (rows.length) temasF.push({ t: `Tema ${T.tema} · ${T.titulo}`, head: ["Fórmula y por qué", "Dónde se explica"], rows });
 }
+const cif = D.cifras.map(c => { const e = etapaN(c.tema, c.et); return [`<b>${esc(c.k)}</b>`, esc(c.v), `<span class="g-muted">${esc(c.nota || "")}</span>`, `<a class="g-nowrap" href="#etapa-${e}">Etapa ${e}</a><br><span class="g-muted g-nowrap">Tema ${c.tema}</span>`]; });
+temasF.push({ t: "Cifras y valores por defecto que pregunta Oracle", intro: "Salen de «Lo que debes retener» de cada etapa. En la certificación no se pide memorizar tablas enteras, pero estas cifras aparecen como dato o como distractor.", head: ["Qué", "Valor", "Para qué sirve saberlo", "Dónde"], rows: cif });
 
 const GUIA = {
   etapas, qs,
-  formulario: { intro: "Las fórmulas de los cálculos y las cifras que conviene saber de memoria, agrupadas por tema. Consúltalo solo cuando te atasques: elegir la fórmula adecuada forma parte del ejercicio.", head: ["Fórmula o cifra", "Sección", "Referencia"], temas: temasF },
+  formulario: {
+    intro: "Las fórmulas que usan los cálculos del banco, con la etapa, el apartado y la diapositiva donde se explican, y las cifras y valores por defecto que Oracle pregunta. Consúltalo cuando te atasques: elegir la fórmula adecuada forma parte del ejercicio.",
+    metodo: ["¿Qué magnitud pide? Escríbela con su unidad.", "Subraya los datos con sus unidades (KB o bytes, minutos o segundos, valor acumulado o tasa).", "Elige la fórmula y di por qué es esa.", "Sustituye y opera paso a paso.", "Aplica suelo o techo cuando toque: filas que caben, suelo; bloques o grupos necesarios, techo.", "Comprueba el orden de magnitud y descarta la opción confusora: suele salir de un despiste concreto (unidades, acumulado sin restar, media en vez de pico)."],
+    temas: temasF
+  },
   solIntro: "Para cada pregunta: la respuesta, el porqué de cada opción (también de las incorrectas), la trampa habitual y cómo se pregunta en el examen de certificación en inglés. Al terminar cada bloque se abre su idea clave.",
   temas: D.temas.map(T => ({ tema: T.tema, titulo: T.titulo, refs: T.refs }))
 };

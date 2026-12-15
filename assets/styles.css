@@ -401,6 +401,21 @@ details.g-box.idea summary { cursor: pointer; }
 .g-pista { margin: 8px 0; font-size: .92rem; }
 .g-pista > summary { cursor: pointer; color: var(--accent-text); }
 .g-pista p { margin: 6px 0 0; color: var(--muted); }
+.g-fx { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; overflow-wrap: anywhere; }
+.g-form td { vertical-align: top; }
+.g-nowrap { white-space: nowrap; }
+/* Palabras largas sin espacios (DBMS_SQLDIAG.CREATE_SQL_PATCH…) no deben ensanchar la pregunta en el móvil */
+.g-q .opt > span:last-child { min-width: 0; }
+.g-q .opt > span:last-child, .g-q .q-text, .g-q .explain, .g-q .g-rel, .g-q .g-defs, .g-q .g-chip, .g-box { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  /* Formulario en móvil: cada fila es una ficha y cada celda lleva su etiqueta */
+  .g-form thead { display: none; }
+  .g-form, .g-form tbody, .g-form tr, .g-form td { display: block; width: 100%; }
+  .g-form tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .g-form td { border: 0; padding: 3px 12px; }
+  .g-form td:empty { display: none; }
+  .g-form td + td::before { content: attr(data-label); display: block; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+}
 .g-drag-choice { max-width: 100%; font: inherit; font-size: .88rem; text-align: left; overflow-wrap: anywhere; color: var(--text); cursor: grab; touch-action: none; }
 .g-drag-choice:hover:not(:disabled), .g-drag-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .g-drag-choice[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }

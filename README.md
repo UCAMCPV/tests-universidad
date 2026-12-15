@@ -168,7 +168,8 @@ TEST_URL=http://127.0.0.1:8000 NODE_PATH=/tmp/tests-universidad-browser/node_mod
 
 - El tipo `multi` (multirrespuesta): `a` es la lista de índices correctos y la pregunta vale un punto si se marcan todas y ninguna más.
 - Diagramas en SVG en línea: `svg` para la pregunta, `ssvg` para el resuelto e `img` con el ancho y alto del `viewBox`. Las zonas de `diagramas.js` están en unidades del `viewBox` y se calculan a partir de los rectángulos discontinuos de cada casilla, sin tapar su pista.
-- Campos opcionales `code` (salida de SQL ya escapada), `pista` y, por bloque, `mapa` (mapa conceptual en SVG) y `teoria` (repaso teórico desplegable). `GUIA_CONF.temas` y `formulario.head` sustituyen los textos fijos «Temas 1–4» y las cabeceras del formulario.
+- Campos opcionales `code` (salida de SQL ya escapada), `pista` y, por bloque, `mapa` (mapa conceptual en SVG) y `teoria` (repaso teórico desplegable). `GUIA_CONF.temas` sustituye el texto fijo «Temas 1–4». En el formulario, `formulario.metodo` añade el método de cálculo y cada tabla puede llevar su propia cabecera (`head`) e introducción (`intro`); en el móvil las filas se muestran como fichas.
+- Las cifras clave y las salidas de SQL son texto plano en el banco original: el conversor las escapa. El diagrama resuelto es el `sol` del original.
 - Cuando una palabra o definición se repite en el banco, sus casillas se marcan como intercambiables (`interchangeable`).
 
 Para regenerar los datos con una versión nueva del banco: `node scripts/banco-final-a-guia.cjs "<banco>.html" ABD/banco-final-t1`. Ejecuta después `node --test tests/banco-final-guia.test.cjs` para comprobar las preguntas, las etapas y las zonas de los diagramas.
