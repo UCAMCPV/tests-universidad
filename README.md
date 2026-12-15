@@ -8,7 +8,7 @@ Está hecha con HTML, CSS y JavaScript sin frameworks, dependencias externas, ba
 
 | Asignatura | Material disponible |
 | --- | --- |
-| Administración de Bases de Datos | Resúmenes y tests de los temas 1 (fundamentos), 2 (Oracle y ecosistema de datos) y 3 (arquitectura de un SGBD, apartados 3.0–3.2), más la guía de estudio del primer parcial (temas 1–4): 300 preguntas guiadas de seis tipos en 13 etapas, con solucionario comentado, diagramas, formulario y autoevaluación. Además, el banco final de certificación (Tomo 1, temas 4, 5, 6 y 8 de Oracle AI Database 26ai): teoría, casos, incidencias y 300 preguntas con solucionario, tarjetas de repaso y simulacros. |
+| Administración de Bases de Datos | Resúmenes y tests de los temas 1 (fundamentos), 2 (Oracle y ecosistema de datos) y 3 (arquitectura de un SGBD, apartados 3.0–3.2), más la guía de estudio del primer parcial (temas 1–4): 300 preguntas guiadas de seis tipos en 13 etapas, con solucionario comentado, diagramas, formulario y autoevaluación. Además, el banco final de certificación (Tomo 1, temas 4, 5, 6 y 8 de Oracle AI Database 26ai): teoría, casos, incidencias y 300 preguntas con solucionario, tarjetas de repaso y simulacros, y las mismas 300 preguntas con el formato de la guía del primer parcial (16 etapas). |
 | Aplicaciones para Dispositivos Móviles | Resumen y test del tema 2 (Kotlin), más 16 ejercicios resueltos. Bloque de iOS con Swift y SwiftUI: resúmenes y tests de las clases 1 (Swift práctico), 2 (SwiftUI declarativo y Codable), 3 (MVVM y estado), 4 (navegación, MapKit y SPM) y 5 (persistencia local, detalle y web), más la sesión extra «Catálogo visual de SwiftUI» como resumen de consulta y test. |
 | Ingeniería del Conocimiento | Resúmenes y tests de los temas 1, 1.1, 2, 2.1, 2.2, 2.3 y 2.4, más un examen parcial de 30 preguntas, un simulacro de 30 preguntas con su guía de estudio un test global del primer parcial de 119 preguntas (examen real, Parcial 1 tipo A, Wooclap 2.1–2.3 de clase y simulacro), seis simulacros más (dos al estilo del Parcial 1 tipo A y cuatro al del examen parcial) una guía para el examen basada en los exámenes reales y un generador de preguntas de 287 preguntas con filtros por tema y origen. |
 | Calidad de Software | Resúmenes y tests de los temas 1 (concepto de calidad del software) y 2 (técnicas de revisión, secciones 2.0–2.5), más el banco guiado del primer parcial: 300 preguntas en 13 etapas, con solucionario, 30 diagramas interactivos, formulario y autoevaluación. |
@@ -77,7 +77,8 @@ El progreso depende del navegador y del origen utilizado: cambiar de dominio, pu
 │   └── styles.css              # Estilos comunes y diseño adaptable
 ├── ABD/                        # Administración de Bases de Datos
 │   ├── guia-t1-4/              # Datos (data.js) e imágenes de la guía de los temas 1–4
-│   └── abd-banco-final-t1.html # Banco final de certificación, Tomo 1 (página autónoma)
+│   ├── abd-banco-final-t1.html # Banco final de certificación, Tomo 1 (página autónoma)
+│   └── banco-final-t1/         # Datos (data.js) y zonas de los diagramas SVG de la guía del banco final
 ├── Moviles/                    # Kotlin (resumen, test y ejercicios) y Swift/SwiftUI (clases 1–5 y catálogo)
 ├── IngenieriaConocimiento/     # Resúmenes, tests y examen parcial
 ├── CalidadSoftware/            # Resúmenes y tests de calidad del software
@@ -162,6 +163,15 @@ TEST_URL=http://127.0.0.1:8000 NODE_PATH=/tmp/tests-universidad-browser/node_mod
 ```
 
 ### Banco final de ABD
+
+`ABD/abd-banco-final-t1-guia.html` presenta las 300 preguntas del banco final con el motor de guías (`assets/guia.js`), igual que la guía del primer parcial: 16 etapas (cuatro por tema) con tres bloques cada una (A · Conceptos y teoría, B · Casos y C · Incidencias). Los datos de `ABD/banco-final-t1/data.js` se generan a partir del objeto `DATA` del HTML original. Respecto a las guías anteriores añade:
+
+- El tipo `multi` (multirrespuesta): `a` es la lista de índices correctos y la pregunta vale un punto si se marcan todas y ninguna más.
+- Diagramas en SVG en línea: `svg` para la pregunta, `ssvg` para el resuelto e `img` con el ancho y alto del `viewBox`. Las zonas de `diagramas.js` están en unidades del `viewBox` y se calculan a partir de los rectángulos discontinuos de cada casilla, sin tapar su pista.
+- Campos opcionales `code` (salida de SQL ya escapada), `pista` y, por bloque, `mapa` (mapa conceptual en SVG) y `teoria` (repaso teórico desplegable). `GUIA_CONF.temas` y `formulario.head` sustituyen los textos fijos «Temas 1–4» y las cabeceras del formulario.
+- Cuando una palabra o definición se repite en el banco, sus casillas se marcan como intercambiables (`interchangeable`).
+
+Para regenerar los datos con una versión nueva del banco: `node scripts/banco-final-a-guia.cjs "<banco>.html" ABD/banco-final-t1`. Ejecuta después `node --test tests/banco-final-guia.test.cjs` para comprobar las preguntas, las etapas y las zonas de los diagramas.
 
 `ABD/abd-banco-final-t1.html` es el «Banco final de certificación · Tomo 1» del Dr. Richard Avilés López (v1.1, diciembre de 2026): temas 4, 5, 6 y 8 de Oracle AI Database 26ai, con teoría, casos, incidencias, 300 preguntas con solucionario, tarjetas de repaso espaciado y simulacros. Es una página autónoma: los datos, estilos y código van dentro del propio HTML, sin usar `test.js` ni `guia.js`. Respecto al original solo se ha añadido `auth.js` en la cabecera, el enlace «← Mis Tests» en la barra y la escritura de `tu-sum:abd-banco-final-t1` para que la portada muestre el progreso. Al sustituirlo por una versión nueva, repite esos tres cambios.
 

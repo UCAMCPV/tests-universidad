@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía ABD Banco final Tomo 1 · Temas 4, 5, 6 y 8</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
+</head>
+<body data-crumb="ABD · Banco final Tomo 1 (guía)">
+
+<main class="wrap">
+  <div id="guia"></div>
+  <footer class="page-foot">Basado en el «Banco final de certificación · Tomo 1» (v1.1, diciembre de 2026) del Dr. Richard Avilés López, con el formato de la guía del primer parcial. Incluye las 300 preguntas de los temas 4, 5, 6 y 8 en 16 etapas, el solucionario de cada opción, los mapas y el repaso teórico de cada bloque, las fórmulas y cifras clave y la tabla de autoevaluación. El banco original, con tarjetas, simulacros y repaso espaciado, sigue disponible en <a href="abd-banco-final-t1.html">su propia página</a>.</footer>
+</main>
+
+<template id="tpl-intro">
+  <div class="page-head">
+    <span class="eyebrow">Administración de Bases de Datos · Banco final · Temas 4, 5, 6 y 8</span>
+    <h1>Banco final de certificación · Tomo 1</h1>
+    <p class="lead">Dr. Richard Avilés López · <i>Oracle AI Database 26ai · prepara 1Z0-182 y, en parte, 1Z0-183</i></p>
+    <div class="actions-row">{{continuar}}<a class="btn" href="#formulario">Formulario</a><a class="btn" href="#repaso">Repaso final</a></div>
+  </div>
+
+  <div class="tbl-wrap"><table class="tbl g-ficha"><tbody>
+    <tr><th>Estudiante</th><td><input class="g-input" data-who="estudiante" aria-label="Estudiante"></td></tr>
+    <tr><th>Grupo</th><td><input class="g-input" data-who="grupo" aria-label="Grupo"></td></tr>
+    <tr><th>Profesor</th><td>Dr. Richard Avilés López</td></tr>
+    <tr><th>Inicio y fin del recorrido</th><td>{{start}} – {{end}}</td></tr>
+    <tr><th>Resultado global</th><td><b>{{global}}</b> / {{max}} opciones correctas <span class="g-muted">(primeras respuestas del último intento de cada etapa)</span></td></tr>
+  </tbody></table></div>
+
+  <section class="cat">
+    <h2 class="cat-title">Cómo usar este banco</h2>
+    <div class="bloque">
+      <p>Este banco recorre en 16 etapas los temas 4 (arquitectura interna de Oracle), 5 (administración operativa), 6 (optimización) y 8 (consultas, transacciones y concurrencia). Cada tema tiene cuatro etapas y cada etapa tres bloques: <b>A · Conceptos y teoría</b>, <b>B · Casos</b> (los laboratorios) y <b>C · Incidencias</b> (errores y averías que hay que reconocer y resolver).</p>
+      <ol>
+        <li><b>Sigue el orden.</b> Cada etapa se apoya en la anterior y cada tema, en los anteriores.</li>
+        <li><b>Lee el «Antes de empezar» de cada bloque</b>: el mapa resume cómo se relacionan sus conceptos. Si algo no te suena, abre el «Repaso teórico» del bloque o la diapositiva que indica la leyenda.</li>
+        <li><b>Responde un bloque entero sin mirar.</b> Si te atascas, abre la pista de la pregunta. Si dudas, márcala con «?».</li>
+        <li><b>Lee el solucionario aunque aciertes.</b> Explica por qué es correcta la buena y por qué falla cada una de las otras, la trampa habitual y cómo se pregunta en el examen de certificación en inglés.</li>
+        <li><b>Mira la autoevaluación.</b> Si en una etapa no llegas al 80 %, repasa sus ideas clave y vuelve a responderla dos o tres días después con el 2.º intento.</li>
+      </ol>
+      <div class="note"><b>En esta versión web:</b> en test y cálculo basta con elegir la opción. En multirrespuesta marca todas las que creas correctas y pulsa <b>Comprobar</b>; solo puntúa si aciertas todas y ninguna más. En huecos, relacionar y ordenar elige la letra en cada desplegable; en los diagramas arrastra cada opción a su casilla (o usa los desplegables) y pulsa <b>Comprobar</b>. La idea clave de cada bloque se abre sola al terminarlo. La tabla de autoevaluación se rellena sola y puntúa por opción: cada hueco, relación o casilla acertada vale un punto, y cada pregunta de test, cálculo o multirrespuesta, uno.</div>
+    </div>
+  </section>
+
+  <section class="cat">
+    <h2 class="cat-title">La leyenda de cada pregunta</h2>
+    <div class="bloque">
+      <p>Junto al número aparece, en gris: tipo · tema · sección · referencia · dificultad. Por ejemplo, «<i>P5 Cálculo · Tema 4 · 4.1.3 · PPTX U4 diap. 21 · Word · Lab 4 · Parte L · L.1 · intermedia</i>». El color del número indica la dificultad: <b class="g-pn d0">azul = fácil</b>, <b class="g-pn d1">naranja = intermedia</b> y <b class="g-pn d2">rojo = difícil</b>. La numeración es continua (P1–P300); en el banco original cada tema empieza en P1.</p>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tema</th><th>Referencia</th><th>Documento</th><th>Se cita por</th></tr></thead><tbody>
+        <tr><td rowspan="3">Tema 4 · Arquitectura interna de Oracle</td><td>PPTX U4</td><td>Presentación teórica de autoestudio «Unidad 4 - Arquitectura interna de Oracle 26ai v2.1» (104 diapositivas, con anexos A–F de salidas comentadas)</td><td>Número de diapositiva</td></tr>
+        <tr><td>Word · Lab 4</td><td>Word del estudiante «P1_Lab 4 Oracle DBA Workflow I v3»</td><td>Parte y apartado (no página)</td></tr>
+        <tr><td>Word · Lab 5</td><td>Word del estudiante «P1_Lab 5 Oracle DBA Workflow II v3»</td><td>Parte y apartado (no página)</td></tr>
+        <tr><td rowspan="3">Tema 5 · Administración operativa y explotación avanzada</td><td>PPTX U5</td><td>Unidad 5 - Administración operativa Oracle 26ai v2.0</td><td>diapositiva</td></tr>
+        <tr><td>Práctico T5</td><td>Tema 5 - Práctico guiado integrado v3.1</td><td>diapositiva</td></tr>
+        <tr><td>Lab 6</td><td>P2_Lab 6 Oracle DBA Operations v1.2</td><td>Parte y apartado</td></tr>
+        <tr><td rowspan="3">Tema 6 · Optimización de la base de datos</td><td>PPTX U6</td><td>Presentación teórica de autoestudio «Unidad 6 - Optimización Oracle 26ai v1.0» (120 diapositivas, con anexos A–E de demos reales)</td><td>Número de diapositiva</td></tr>
+        <tr><td>PPTX Lab 7</td><td>Presentación práctica «P2_Lab 7 Casos prácticos del Tema 6 v1.0» (139 diapositivas): casos C01–C23, playbooks, runbooks e incidentes INC-604 a INC-612</td><td>Número de diapositiva</td></tr>
+        <tr><td>Lab 7</td><td>Word del estudiante «P2_Lab 7 Oracle Performance Tuning v1.0»</td><td>Parte y apartado (no página)</td></tr>
+        <tr><td rowspan="3">Tema 8 · Procesamiento de consultas, transacciones y concurrencia</td><td>PPTX U8</td><td>Presentación teórica de autoestudio «Unidad 8 - Consultas transacciones y concurrencia Oracle 26ai v1.0» (112 diapositivas, con anexos A–F de demos reales)</td><td>Número de diapositiva</td></tr>
+        <tr><td>PPTX Lab 8</td><td>Presentación práctica «P2_Lab 8 Casos prácticos del Tema 8 v1.0» (119 diapositivas): casos C01–C15, kit t8, playbook PB-8 e incidentes INC-801 a INC-808</td><td>Número de diapositiva</td></tr>
+        <tr><td>Lab 8</td><td>Word del estudiante «P2_Lab 8 Concurrencia y undo v1.0 - Estudiante»</td><td>Parte y apartado (no página)</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
+  <section class="cat">
+    <h2 class="cat-title">Tipos de pregunta</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tipo</th><th>Nº</th><th>Cómo se responde</th><th>Tiempo orientativo</th></tr></thead><tbody>
+      <tr><td>Test</td><td>84</td><td>Cuatro alternativas, una sola correcta.</td><td>1–2 min</td></tr>
+      <tr><td>Multirrespuesta</td><td>60</td><td>Varias correctas: el enunciado dice cuántas («Elige dos», «Elige tres»), como en el examen de certificación.</td><td>2 min</td></tr>
+      <tr><td>Cálculo</td><td>12</td><td>Cuatro resultados: uno correcto y los demás salen de errores típicos. El solucionario da la fórmula y el desarrollo.</td><td>4 min</td></tr>
+      <tr><td>Rellenar huecos</td><td>36</td><td>Párrafo con huecos y un banco de palabras en el que sobran dos.</td><td>2–3 min</td></tr>
+      <tr><td>Relacionar</td><td>36</td><td>Conceptos y definiciones: sobran dos definiciones.</td><td>3 min</td></tr>
+      <tr><td>Completar diagrama</td><td>36</td><td>Casillas numeradas en una figura y un banco de palabras en el que sobran algunas. La pista en cursiva de cada casilla la hace única.</td><td>2–3 min</td></tr>
+      <tr><td>Ordenar</td><td>36</td><td>Pasos desordenados: elige la letra que va en cada posición.</td><td>2 min</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="cat">
+    <h2 class="cat-title">Recorrido</h2>
+    {{recorrido}}
+    <p class="g-muted"><i>El tiempo incluye unos 10 minutos de lectura por etapa. Lo razonable es repartirlo en 16 sesiones (una por etapa) a lo largo de tres o cuatro semanas.</i></p>
+  </section>
+
+  <section class="cat">
+    <h2 class="cat-title">Solucionario comentado</h2>
+    <div class="bloque"><p>{{solIntro}}</p><p class="g-muted">Aquí el solucionario aparece debajo de cada pregunta al corregirla, y la idea clave al final de cada bloque.</p></div>
+  </section>
+
+  <section class="cat">
+    <h2 class="cat-title">Autoevaluación</h2>
+    <p>Objetivo: al menos un 80 % en todas las etapas antes del examen.</p>
+    <p class="g-muted">En la web se cuentan opciones correctas: el objetivo de cada etapa es el 80 % de sus opciones.</p>
+    {{autoeval}}
+    <div class="g-box practica"><div class="g-box-h">✓ Buena práctica — Antes del examen</div><p>Relee las ideas clave de cada bloque y «Lo que debes retener» de cada etapa. Si sabes explicar cada una con tus palabras, reconocer la incidencia por su síntoma y decir qué vista mirarías, estás preparado.</p></div>
+  </section>
+
+  <div class="toolbar"><button class="btn" id="bResetAll">Borrar todo el progreso</button></div>
+</template>
+
+<script src="banco-final-t1/data.js"></script>
+<script src="banco-final-t1/diagramas.js"></script>
+<script>
+window.GUIA_CONF = {
+  id: "abd-banco-final-t1-guia",
+  img: "banco-final-t1/",
+  temas: "Temas 4, 5, 6 y 8",
+  totalTime: "13 h 35 min",
+  buenaPractica: "Relee las ideas clave de cada bloque y «Lo que debes retener» de cada etapa. Si sabes explicar cada una con tus palabras, reconocer la incidencia por su síntoma y decir qué vista mirarías, estás preparado."
+};
+</script>
+<script src="../assets/guia.js"></script>
+</body>
+</html>

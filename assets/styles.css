@@ -333,8 +333,8 @@ section.cat[hidden] { display: none; }
 .figure .box { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
 .figure .box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
 .figure .frame { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
-.figure text { fill: var(--text); font-family: var(--font); font-size: 14px; }
-.figure text.small { fill: var(--muted); font-size: 12px; }
+.figure text:not(:where(.g-svg *)) { fill: var(--text); font-family: var(--font); font-size: 14px; }
+.figure text.small:not(:where(.g-svg *)) { fill: var(--muted); font-size: 12px; }
 .figure .arrow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
 .figure .arrow-head { fill: var(--muted); }
 .figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 6px; }
@@ -392,6 +392,15 @@ details.g-box.idea summary { cursor: pointer; }
 /* Las figuras conservan su fondo blanco también en modo oscuro. */
 .g-diagram-canvas { position: relative; min-width: 760px; --accent: #2458d6; --accent-text: #1d47b0; --ok: #147d3b; --ko: #c02626; }
 .g-diagram-canvas img { display: block; width: 100%; max-width: none; height: auto; margin: 0; border: 0; border-radius: 0; }
+.g-svg svg { display: block; width: 100%; height: auto; max-width: none; margin: 0; }
+.g-fig .g-svg { max-width: 900px; background: #fff; border-radius: var(--radius-sm); }
+.g-mapa { margin: 12px 0 0; }
+.g-teoria > summary { cursor: pointer; }
+.g-teoria h3 { font-size: 1rem; margin: 14px 0 4px; }
+.g-code { background: var(--surface-2, #f4f6f8); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; font-size: .82rem; line-height: 1.45; white-space: pre; }
+.g-pista { margin: 8px 0; font-size: .92rem; }
+.g-pista > summary { cursor: pointer; color: var(--accent-text); }
+.g-pista p { margin: 6px 0 0; color: var(--muted); }
 .g-drag-choice { max-width: 100%; font: inherit; font-size: .88rem; text-align: left; overflow-wrap: anywhere; color: var(--text); cursor: grab; touch-action: none; }
 .g-drag-choice:hover:not(:disabled), .g-drag-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .g-drag-choice[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }

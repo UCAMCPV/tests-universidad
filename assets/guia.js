@@ -7,6 +7,9 @@
      rel          → conceptos y definiciones (a = letras)
      diag         → figura con casillas y banco de palabras (a = letras)
      ord          → elementos con letra que hay que ordenar (a = letras)
+     multi        → varias opciones correctas (a = índices); vale un punto si se aciertan todas
+   Los diagramas pueden ser imágenes (pNNN.webp) o SVG en línea (q.svg y q.ssvg resuelto).
+   Opcionales: q.code (salida o código, ya escapado), q.pista y, por bloque, b.mapa y b.teoria.
    El progreso se guarda por intento (1.º y 2.º) en el navegador.
    ========================================================== */
 (function () {
@@ -19,7 +22,7 @@
   var N = G.qs.length;
   var LET = ["a", "b", "c", "d"];
   var DIF = ["fácil", "intermedia", "difícil"];
-  var TYPE = { test: "Test", calc: "Cálculo", huecos: "Rellenar huecos", rel: "Relacionar", diag: "Completar diagrama", ord: "Ordenar" };
+  var TYPE = { test: "Test", calc: "Cálculo", huecos: "Rellenar huecos", rel: "Relacionar", diag: "Completar diagrama", ord: "Ordenar", multi: "Multirrespuesta" };
   var store = window.TUStore || { get: function () { return null; }, set: function () {}, del: function () {} };
   var pokemonPath = new URL("pokemon/", document.currentScript.src).href;
   var diagramZones = window.GUIA_DIAGRAMAS || {};
@@ -66,7 +69,9 @@
   if (!st || st.v !== 1) st = fresh();
 
   /* Cada opción correcta vale un punto: test y cálculo valen 1; huecos, relacionar, diagrama y ordenar, uno por casilla */
-  function pts(q) { return q.t === "test" || q.t === "calc" ? 1 : q.a.length; }
+  function pts(q) { return single(q) || q.t === "multi" ? 1 : q.a.length; }
+  function single(q) { return q.t === "test" || q.t === "calc"; }
+  function isChoice(q) { return single(q) || q.t === "multi"; }
   /* Progreso antiguo: st.f guardaba true/false por pregunta */
   [1, 2].forEach(function (i) {
     Object.keys(st.f[i]).forEach(function (n) {
@@ -194,7 +199,8 @@
 
   function diagramHtml(q) {
     var zones = diagramZones[q.n];
-    var image = '<img src="' + img(q.n) + '" width="' + q.img[0] + '" height="' + q.img[1] + '" alt="Diagrama de la pregunta P' + q.n + ' con ' + q.k + ' casillas numeradas" loading="lazy">';
+    var image = q.svg ? '<div class="g-svg" role="img" aria-label="Diagrama de la pregunta P' + q.n + ' con ' + q.k + ' casillas numeradas">' + q.svg + "</div>"
+      : '<img src="' + img(q.n) + '" width="' + q.img[0] + '" height="' + q.img[1] + '" alt="Diagrama de la pregunta P' + q.n + ' con ' + q.k + ' casillas numeradas" loading="lazy">';
     if (!zones) return '<figure class="figure g-fig">' + image + "</figure>" + bankHtml(q);
     var h = '<p class="g-diagram-help" id="diagram-help-' + q.n + '">Arrastra una opción a su casilla, o pulsa la opción y después la casilla. Pulsa una casilla ocupada para vaciarla. Puedes desplazar el diagrama horizontalmente.</p>' + bankHtml(q);
     h += '<figure class="figure g-diagram-figure"><div class="g-diagram-scroll" tabindex="0" role="group" aria-label="Diagrama interactivo de P' + q.n + '" aria-describedby="diagram-help-' + q.n + '"><div class="g-diagram-canvas">' + image;
@@ -337,6 +343,7 @@
       }
     });
     var image = viewport.querySelector("img");
+    if (!image) { syncDiagram(card); return; }
     function imageFailed() {
       viewport.hidden = true;
       card.querySelector(".g-diagram-inputs").open = true;
@@ -349,7 +356,7 @@
 
   /* ---------- Tarjeta de pregunta ---------- */
   function qCard(n) {
-    var q = Q(n), pool = q.t === "test" || q.t === "calc" ? null : slotPool(q);
+    var q = Q(n), pool = isChoice(q) ? null : slotPool(q);
     var h = '<article class="q g-q" id="p' + n + '" data-n="' + n + '">';
     h += '<div class="q-top"><span><span class="g-pn d' + q.d + '">P' + n + '</span> <span class="g-leg">' + TYPE[q.t] + " · " + q.m.join(" · ") + " · " + DIF[q.d] + "</span></span>" +
       '<span class="g-top-r"><span class="verdict" aria-live="polite"></span>' +
@@ -362,11 +369,14 @@
       });
     }
     h += '<div class="q-text">' + paras.map(function (p, i) { return "<p" + (i ? ' class="g-sub"' : "") + ">" + p + "</p>"; }).join("") + "</div>";
+    if (q.code) h += '<pre class="g-code"><code>' + q.code + "</code></pre>";
+    if (q.pista) h += '<details class="g-pista"><summary>Pista</summary><p>' + q.pista + "</p></details>";
 
-    if (q.t === "test" || q.t === "calc") {
+    if (isChoice(q)) {
       h += '<fieldset class="opts">';
+      if (q.t === "multi") h += '<legend class="g-muted">Elige ' + q.a.length + " opciones.</legend>";
       q.o.forEach(function (o, k) {
-        h += '<label class="opt" data-o="' + k + '"><input type="radio" name="r' + n + '" value="' + k + '"><span class="letter">' + LET[k] + ")</span><span>" + o + "</span></label>";
+        h += '<label class="opt" data-o="' + k + '"><input type="' + (q.t === "multi" ? "checkbox" : "radio") + '" name="r' + n + '" value="' + k + '"><span class="letter">' + LET[k] + ")</span><span>" + o + "</span></label>";
       });
       h += "</fieldset>";
     } else if (q.t === "huecos") {
@@ -393,7 +403,7 @@
       for (var p = 0; p < q.a.length; p++) h += '<label class="g-cell"><span>Posición ' + (p + 1) + "</span>" + selectHtml(q, p, pool, "—") + "</label>";
       h += "</div>";
     }
-    if (q.t !== "test" && q.t !== "calc") {
+    if (!single(q)) {
       h += '<div class="toolbar g-actions"><button type="button" class="btn small primary" data-check="' + n + '" disabled>Comprobar</button>' +
         '<button type="button" class="btn small" data-reveal="' + n + '">Ver solución</button>' + redoHtml(n) + "</div>";
     } else {
@@ -410,15 +420,17 @@
 
   function solutionHtml(n, r) {
     var q = Q(n), h = "";
-    var multi = q.t !== "test" && q.t !== "calc";
+    var multi = !isChoice(q);
     if (r.rev) h += '<div class="head">Solución (cuenta como fallada).</div>';
     else if (r.ok) h += '<div class="head">Correcto' + (multi ? " (" + r.hits + "/" + q.a.length + ")" : "") + ".</div>";
+    else if (q.t === "multi") h += '<div class="head">Incorrecto. Las correctas son ' + q.a.map(function (k) { return LET[k] + ")"; }).join(", ") + ".</div>";
     else if (multi) h += '<div class="head">Incorrecto: ' + r.hits + " de " + q.a.length + " bien.</div>";
     else h += '<div class="head">Incorrecto. La respuesta correcta es la ' +
       document.querySelector('#p' + n + ' .opt[data-o="' + q.a + '"] .letter').textContent + ".</div>";
     h += '<div class="g-sol"><div class="g-sol-h">Respuesta' + (q.t === "test" && st.order && st.order[n] ? ' (letras originales del solucionario)' : '') + '</div><div class="g-resp">' + q.r.map(function (x) { return "<div>" + x + "</div>"; }).join("") + "</div>";
     h += '<div class="g-sol-h">Por qué</div>' + q.w.map(function (x) { return "<p>" + x + "</p>"; }).join("") + "</div>";
-    if (q.t === "diag") h += '<figure class="figure g-fig"><img src="' + img(n, true) + '" width="' + q.simg[0] + '" height="' + q.simg[1] + '" alt="Diagrama de P' + n + ' resuelto" loading="lazy"><figcaption class="figcaption">P' + n + " resuelta</figcaption></figure>";
+    if (q.t === "diag" && q.ssvg) h += '<figure class="figure g-fig"><div class="g-svg" role="img" aria-label="Diagrama de P' + n + ' resuelto">' + q.ssvg + '</div><figcaption class="figcaption">P' + n + " resuelta</figcaption></figure>";
+    else if (q.t === "diag") h += '<figure class="figure g-fig"><img src="' + img(n, true) + '" width="' + q.simg[0] + '" height="' + q.simg[1] + '" alt="Diagrama de P' + n + ' resuelto" loading="lazy"><figcaption class="figcaption">P' + n + " resuelta</figcaption></figure>";
     return h;
   }
 
@@ -438,7 +450,15 @@
     card.querySelector(".verdict").textContent = r.rev ? "Vista" : r.ok ? "✓ Correcta" : "✗ Incorrecta";
     if (check) check.hidden = true;
     if (reveal) reveal.hidden = true;
-    if (q.t === "test" || q.t === "calc") {
+    if (q.t === "multi") {
+      card.querySelectorAll(".opt").forEach(function (lbl) {
+        var o = +lbl.getAttribute("data-o"), inp = lbl.querySelector("input");
+        var picked = !!r.v && r.v.indexOf(o) !== -1, good = q.a.indexOf(o) !== -1;
+        inp.disabled = true; inp.checked = picked; lbl.classList.add("locked");
+        if (picked) lbl.classList.add(good ? "pick-ok" : "pick-ko");
+        else if (good) lbl.classList.add("show-ok");
+      });
+    } else if (single(q)) {
       card.querySelectorAll(".opt").forEach(function (lbl) {
         var o = +lbl.getAttribute("data-o"), inp = lbl.querySelector("input");
         inp.disabled = true; lbl.classList.add("locked");
@@ -466,12 +486,16 @@
   function answer(n, v, reveal) {
     var q = Q(n), i = att(etapaOf[n]);
     var card = document.getElementById("p" + n);
-    var picked = card.querySelector(".opt input:checked");
+    var picked = card.querySelector('.opt input[type="radio"]:checked');
     var anchor = picked ? picked.closest(".opt") : card.querySelector(".g-actions");
     var top = anchor.getBoundingClientRect().top - card.getBoundingClientRect().top;
     var r = { v: v };
     if (reveal) { r.ok = false; r.hits = 0; r.rev = true; }
-    else if (q.t === "test" || q.t === "calc") { r.ok = v === q.a; r.hits = r.ok ? 1 : 0; }
+    else if (single(q)) { r.ok = v === q.a; r.hits = r.ok ? 1 : 0; }
+    else if (q.t === "multi") {
+      r.ok = v.length === q.a.length && q.a.every(function (k) { return v.indexOf(k) !== -1; });
+      r.hits = r.ok ? 1 : 0;
+    }
     else {
       r.hits = 0;
       q.a.forEach(function (a, k) { if (slotCorrect(q, v, k)) r.hits++; });
@@ -513,7 +537,11 @@
     e.bloques.forEach(function (b) {
       h += '<section class="cat g-bloque" id="b-' + b.id + '" data-b="' + b.id + '">';
       h += '<h2 class="cat-title">' + b.id + " · " + b.title + ' <span class="cat-score">' + b.range + "</span></h2>";
-      h += '<div class="g-box antes"><div class="g-box-h">📘 ' + b.antesHead + "</div>" + b.antes.map(function (p) { return "<p>" + p + "</p>"; }).join("") + "</div>";
+      h += '<div class="g-box antes"><div class="g-box-h">📘 ' + b.antesHead + "</div>" + b.antes.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
+        (b.mapa ? '<figure class="figure g-fig g-mapa"><div class="g-svg" role="img" aria-label="Mapa del bloque ' + b.id + '">' + b.mapa + "</div></figure>" : "") + "</div>";
+      if (b.teoria) h += '<details class="g-box antes g-teoria"><summary class="g-box-h">📖 Repaso teórico del bloque ' + b.id + "</summary>" + b.teoria.map(function (t) {
+        return "<h3>" + t.t + (t.diap ? ' <span class="g-muted">· diap. ' + t.diap + "</span>" : "") + "</h3>" + t.p.map(function (p) { return "<p>" + p + "</p>"; }).join("") + (t.lab ? '<p class="g-muted">' + t.lab + "</p>" : "");
+      }).join("") + "</details>";
       b.qs.forEach(function (n) { h += qCard(n); });
       h += '<details class="g-box idea" data-idea="' + b.id + '"><summary class="g-box-h">🔑 Idea clave del bloque ' + b.id + "</summary><p>" + b.idea + "</p></details>";
       h += "</section>";
@@ -545,7 +573,7 @@
       }
       h += '<tr><td><a href="#etapa-' + e.n + '">' + e.n + ". " + e.title + "</a></td><td>" + c1.total + "</td><td>" + c1.max + "</td><td>" + obj + "</td>" + cell(c1) + cell(c2) + "<td>" + m.temas + "</td></tr>";
     });
-    h += "<tr><td><b>Total</b></td><td>" + t.q + "</td><td>" + t.max + "</td><td>" + t.obj + "</td><td><b>" + (t.d1 ? t.a1 : "—") + "</b></td><td><b>" + (t.d2 ? t.a2 : "—") + "</b></td><td>Temas 1–4</td></tr>";
+    h += "<tr><td><b>Total</b></td><td>" + t.q + "</td><td>" + t.max + "</td><td>" + t.obj + "</td><td><b>" + (t.d1 ? t.a1 : "—") + "</b></td><td><b>" + (t.d2 ? t.a2 : "—") + "</b></td><td>" + (C.temas || "Temas 1–4") + "</td></tr>";
     return h + "</tbody></table></div>";
   }
 
@@ -556,7 +584,7 @@
       h += '<tr><td><a href="#etapa-' + e.n + '">' + e.n + ". " + e.title + "</a></td><td>" + m.temas + "</td><td>" + c.total + "</td><td>" + m.range + "</td><td>" + m.time + "</td>" +
         '<td><span class="progress-pill"><span class="mini"><i style="width:' + (c.done / c.total * 100) + '%"></i></span>' + c.done + "/" + c.total + "</span></td></tr>";
     });
-    h += "<tr><td><b>Total</b></td><td>Temas 1–4</td><td><b>" + N + "</b></td><td>P1–P" + N + "</td><td><b>" + C.totalTime + "</b></td><td>" + globalCounts().done + "/" + N + "</td></tr>";
+    h += "<tr><td><b>Total</b></td><td>" + (C.temas || "Temas 1–4") + "</td><td><b>" + N + "</b></td><td>P1–P" + N + "</td><td><b>" + C.totalTime + "</b></td><td>" + globalCounts().done + "/" + N + "</td></tr>";
     return h + "</tbody></table></div>";
   }
 
@@ -575,7 +603,7 @@
     var F = G.formulario;
     var h = '<div class="page-head g-head"><span class="eyebrow">Consulta</span><h1>Formulario</h1><p class="lead">' + F.intro + "</p></div>";
     F.temas.forEach(function (t) {
-      h += '<section class="cat"><h2 class="cat-title">' + t.t + '</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fórmula</th><th>Sección</th><th>Diap.</th></tr></thead><tbody>';
+      h += '<section class="cat"><h2 class="cat-title">' + t.t + '</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (F.head || ["Fórmula", "Sección", "Diap."]).join("</th><th>") + "</th></tr></thead><tbody>";
       t.rows.forEach(function (r) { h += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; });
       h += "</tbody></table></div></section>";
     });
@@ -703,6 +731,11 @@
       inp.addEventListener("change", function () {
         var n = +inp.name.slice(1);
         if (rec(n)) return;
+        if (inp.type === "checkbox") {
+          var card = inp.closest(".g-q");
+          card.querySelector("[data-check]").disabled = !card.querySelector(".opt input:checked");
+          return;
+        }
         answer(n, +inp.value);
       });
     });
@@ -716,7 +749,12 @@
     });
     root.querySelectorAll(".g-q").forEach(wireDiagram);
     root.querySelectorAll("[data-check]").forEach(function (b) {
-      b.addEventListener("click", function () { var n = +b.getAttribute("data-check"); if (!rec(n)) answer(n, slotsOf(b.closest(".g-q"))); });
+      b.addEventListener("click", function () {
+        var n = +b.getAttribute("data-check"), card = b.closest(".g-q");
+        if (rec(n)) return;
+        if (Q(n).t === "multi") answer(n, Array.from(card.querySelectorAll(".opt input:checked")).map(function (i) { return +i.value; }).sort());
+        else answer(n, slotsOf(card));
+      });
     });
     root.querySelectorAll("[data-reveal]").forEach(function (b) {
       b.addEventListener("click", function () { var n = +b.getAttribute("data-reveal"); if (!rec(n)) answer(n, null, true); });
@@ -800,7 +838,7 @@
     var bAll = document.getElementById("bResetAll");
     if (bAll) bAll.addEventListener("click", function () {
       if (!resetArmed) {
-        bAll.textContent = "¿Seguro? Se borran los dos intentos de las 13 etapas";
+        bAll.textContent = "¿Seguro? Se borran los dos intentos de las " + G.etapas.length + " etapas";
         resetArmed = setTimeout(function () { bAll.textContent = "Borrar todo el progreso"; resetArmed = null; }, 4000);
         return;
       }
