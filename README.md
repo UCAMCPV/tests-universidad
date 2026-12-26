@@ -174,7 +174,7 @@ TEST_URL=http://127.0.0.1:8000 NODE_PATH=/tmp/tests-universidad-browser/node_mod
 
 Para regenerar los datos con una versión nueva del banco: `node scripts/banco-final-a-guia.cjs "<banco>.html" ABD/banco-final-t1`. Ejecuta después `node --test tests/banco-final-guia.test.cjs` para comprobar las preguntas, las etapas y las zonas de los diagramas.
 
-`ABD/abd-banco-final-t1.html` es el «Banco final de certificación · Tomo 1» del Dr. Richard Avilés López (v1.1, diciembre de 2026): temas 4, 5, 6 y 8 de Oracle AI Database 26ai, con teoría, casos, incidencias, 300 preguntas con solucionario, tarjetas de repaso espaciado y simulacros. Es una página autónoma: los datos, estilos y código van dentro del propio HTML, sin usar `test.js` ni `guia.js`. Respecto al original solo se ha añadido `auth.js` en la cabecera, el enlace «← Mis Tests» en la barra y la escritura de `tu-sum:abd-banco-final-t1` para que la portada muestre el progreso. Al sustituirlo por una versión nueva, repite esos tres cambios.
+`ABD/abd-banco-final-t1.html` es el «Banco final de certificación · Tomo 1» del Dr. Richard Avilés López (v1.1, diciembre de 2026): temas 4, 5, 6 y 8 de Oracle AI Database 26ai, con teoría, casos, incidencias, 300 preguntas con solucionario, tarjetas de repaso espaciado y simulacros. Las preguntas, las vistas y la lógica de estudio están en el HTML. La página usa `styles.css`, `app.js` y `auth.js` para compartir el diseño, la navegación, el tema y el acceso de Mis Tests. Al actualizar el banco, conserva esa integración y la escritura de `tu-sum:abd-banco-final-t1`, que muestra el progreso en la portada.
 
 ## Publicación
 

@@ -3,38 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../assets/auth.js"></script>
 <title>Banco final de certificación · Tomo 1 · ABD · UCAM</title>
-<meta name="description" content="Banco final de certificación de Administración de Bases de Datos (UCAM, Escuela Politécnica Superior): teoría, casos, incidencias y preguntas con solucionario. Prepara 1Z0-182 y 1Z0-183. Funciona sin conexión.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<meta name="description" content="Banco final de certificación de Administración de Bases de Datos (UCAM, Escuela Politécnica Superior): teoría, casos, incidencias y preguntas con solucionario. Prepara 1Z0-182 y 1Z0-183. ">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/app.js"></script>
+<script src="../assets/auth.js"></script>
 <style>
 :root{
-  --bg:#F2F5F9; --surface:#FFFFFF; --sunk:#E9EEF4; --ink:#13202F; --muted:#56637A; --line:#D0D8E3;
-  --navy:#0B3A6E; --navy2:#072A52; --band-ink:#F3F7FB; --band-muted:#A9BDD6; --band-hi:#F2C14E;
-  --accent:#1D59C4; --accent-ink:#fff; --accent-soft:#E3EBFA;
-  --gold:#8A5A00; --gold-soft:#FEF5E3; --gold-line:#E9B860;
-  --ok:#1C7444; --ok-soft:#E3F3E9; --bad:#B12A20; --bad-soft:#FBE8E5; --part:#8A6200; --part-soft:#FFF3D3;
-  --F:#1F4E9C; --I:#C55A11; --D:#B42318;
+  --sunk:var(--surface-2); --ink:var(--text); --line:var(--border);
+  --navy:var(--accent-text); --accent-ink:var(--on-accent);
+  --gold:var(--warn); --gold-soft:var(--warn-soft); --gold-line:var(--warn);
+  --bad:var(--ko); --bad-soft:var(--ko-soft); --part:var(--warn); --part-soft:var(--warn-soft);
+  --F:var(--accent-text); --I:var(--warn); --D:var(--ko);
   --A:#1E4E8C; --B:#1F7A3A; --C:#B42318;
-  --figbg:#FFFFFF; --shadow:0 1px 2px rgba(16,30,54,.06),0 4px 14px rgba(16,30,54,.06);
-  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
-  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
-  --f-mono:"IBM Plex Mono",Consolas,"Liberation Mono",ui-monospace,monospace;
-  --r:10px; --fs:16px;
-  --border:var(--line); --radius:var(--r); --text:var(--ink); --ko:var(--bad); --ko-soft:var(--bad-soft);
+  --figbg:#fff; --f-display:var(--font); --f-mono:var(--mono);
+  --r:var(--radius); --fs:16px; --banco-width:1200px;
 }
-:root[data-theme="dark"]{
-  --bg:#0B1420; --surface:#121E2C; --sunk:#0E1824; --ink:#E4EBF3; --muted:#9DABBE; --line:#26374B;
-  --navy:#08213F; --navy2:#051628; --band-muted:#8EA3BC;
-  --accent:#78AEFF; --accent-ink:#06162B; --accent-soft:#173052;
-  --gold:#F0B654; --gold-soft:#2C2312; --gold-line:#7A5A1C;
-  --ok:#6CCB8F; --ok-soft:#11291B; --bad:#F2887D; --bad-soft:#33191A; --part:#E9C15C; --part-soft:#2C2512;
-  --F:#7FAEFF; --I:#F0A35E; --D:#F2887D; --A:#7FAEFF; --B:#6CCB8F; --C:#F2887D;
-  --figbg:#F4F7FB; --shadow:none; color-scheme:dark }
-*{box-sizing:border-box}
-html,body{background:var(--bg);margin:0}
-body{color:var(--ink);font:var(--fs)/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+:root[data-theme="dark"]{--figbg:#F4F7FB}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){--figbg:#F4F7FB}
+}
+html{scroll-behavior:auto}
+body{font-size:var(--fs)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default;opacity:.55}
@@ -52,9 +42,8 @@ h4{font-size:1rem}
 p{margin:0}
 ul,ol{margin:0;padding-left:1.25em}
 li+li{margin-top:4px}
-a{color:var(--accent)}
 .muted{color:var(--muted)} .mono{font-family:var(--f-mono)} .tn{font-variant-numeric:tabular-nums}
-.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+main .eyebrow{margin:0;font-size:.82rem;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--muted)}
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0} .stack.lg{gap:26px} .stack.sm{gap:8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .grow{flex:1;min-width:0}
 .lead{font-size:1.06rem;color:var(--muted);max-width:70ch}
@@ -62,45 +51,38 @@ a{color:var(--accent)}
 .btn.primary .kbd{color:inherit;border-color:rgba(255,255,255,.5)}
 .kbd{font-family:var(--f-mono);font-size:.7rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;margin-left:.35em;color:var(--muted)}
 
-/* ---------- banda */
-.band{background:var(--navy);color:var(--band-ink);position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.band-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 18px 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;padding:0;text-align:left}
-.brand img{height:26px;filter:brightness(0) invert(1)}
-.brand .sep{width:1px;height:28px;background:rgba(255,255,255,.25)}
-.brand b{display:block;font-family:var(--f-display);font-size:1.02rem;letter-spacing:.01em}
-.brand small{display:block;font-size:.74rem;color:var(--band-muted);line-height:1.2}
-.tools{margin-left:auto;display:flex;gap:6px;align-items:center}
-.ibtn{background:transparent;border:1px solid rgba(255,255,255,.25);color:var(--band-ink);border-radius:7px;padding:4px 10px;font-size:.82rem;display:inline-flex;gap:6px;align-items:center}
-.ibtn:hover{background:rgba(255,255,255,.08)}
-.search{display:flex;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:0 8px}
-.search input{background:transparent;border:0;color:var(--band-ink);width:190px;padding:5px 4px;outline:none}
-.search input::placeholder{color:var(--band-muted)}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;width:100%}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px 9px;color:var(--band-muted);font-size:.92rem;white-space:nowrap}
-nav.tabs button:hover{color:var(--band-ink)}
-nav.tabs button[aria-current="true"]{color:#fff;border-bottom-color:var(--band-hi);font-weight:600}
-.badge{display:inline-block;min-width:1.5em;margin-left:6px;padding:0 6px;border-radius:9px;background:var(--band-hi);color:#2A1D00;font-size:.72rem;font-weight:700;text-align:center}
-.pilot{background:repeating-linear-gradient(135deg,#F2C14E 0 12px,#EDB73A 12px 24px);color:#2A1D00;font-size:.82rem;font-weight:600;text-align:center;padding:3px 12px}
-@media (max-width:760px){.brand small,.brand .sep{display:none}.search input{width:110px}}
+/* Navegación interna del banco bajo la barra común */
+.topbar .wrap,.band-in{max-width:var(--banco-width)}
+.band{background:var(--surface);border-bottom:1px solid var(--border)}
+.band-in{margin:0 auto;padding:8px 16px 0}
+.tools{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+#fsz{flex:none;white-space:nowrap}
+.search{display:flex;align-items:center;min-width:0;width:min(100%,240px);min-height:34px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 12px}
+.search input{background:transparent;border:0;width:100%;min-width:0;padding:4px 0;font-size:.9rem}
+.search input::placeholder{color:var(--muted)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px 0 0}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);font-size:.92rem;white-space:nowrap}
+nav.tabs button:focus-visible{outline-offset:-2px}
+nav.tabs button:hover{background:var(--surface-2);color:var(--text)}
+nav.tabs button[aria-current="true"]{color:var(--accent-text);border-bottom-color:var(--accent);font-weight:600}
+.badge{margin-left:8px;color:var(--accent-text);font-size:.82rem;font-variant-numeric:tabular-nums}
+.pilot{background:var(--warn-soft);color:var(--warn);font-size:.82rem;text-align:center;padding:4px 12px}
 
 /* ---------- estructura */
-main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
-.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:26px;align-items:start}
+main{max-width:var(--banco-width);margin:0 auto;padding:24px 16px 64px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:980px){.layout{grid-template-columns:1fr}.side{position:static!important;max-height:none!important}}
-.side{position:sticky;top:110px;max-height:calc(100vh - 130px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.side{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
 .content{min-width:0;max-width:980px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
 .card.flat{box-shadow:none}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(232px,100%),1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));gap:12px}
 
 /* árbol */
 .tree{list-style:none;padding:0;margin:0}
 .tree .tt{font-family:var(--f-display);font-weight:700;font-size:.98rem;margin:10px 4px 4px;color:var(--navy)}
-:root[data-theme="dark"] .tree .tt{color:#BFD3EE}
 .tree button{width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 8px;display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--ink)}
 .tree button:hover{background:var(--sunk)}
 .tree button[aria-current="true"]{background:var(--accent-soft);font-weight:600}
@@ -110,15 +92,10 @@ main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
 .mbar i{display:block;height:100%;background:var(--ok)}
 .ltr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font:600 .78rem var(--f-mono);color:#fff;flex:none}
 .ltr.A{background:var(--A)} .ltr.B{background:var(--B)} .ltr.C{background:var(--C)}
-:root[data-theme="dark"] .ltr{color:#0B1420}
 
 /* botones */
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;font-size:.92rem}
 .btn:hover:not(:disabled){border-color:var(--accent)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
 .btn.ghost{background:transparent}
-.btn.sm{padding:5px 10px;font-size:.84rem}
 .btn.warn{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:.78rem;background:var(--surface);white-space:nowrap}
 .chip.cert{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
@@ -135,17 +112,12 @@ main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
 
 /* recuadros */
 .box{border-left:4px solid var(--line);background:var(--sunk);border-radius:0 8px 8px 0;padding:12px 14px}
-.box h4{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.box.hilo{border-color:#1E4E8C;background:#EBF3FB} .box.hilo h4{color:#0B3A6E}
-.box.retain{border-color:#1F7A3A;background:#E7F4EC} .box.retain h4{color:#145A32}
-.box.cert{border-color:#E67E22;background:#FEF5E7} .box.cert h4{color:#873600}
-.box.falta{border-color:#C0392B;background:#FDEDEC} .box.falta h4{color:#922B21}
-.box.pista{border-color:#1F618D;background:#EEF6FB} .box.pista h4{color:#154360}
-.box.trampa{border-color:#E0A800;background:#FFF5D6} .box.trampa h4{color:#7A5600}
-.box.map{border-color:#5A6476}
-.box.ai{border-color:var(--navy);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--navy)}
-:root[data-theme="dark"] .box.hilo,:root[data-theme="dark"] .box.retain,:root[data-theme="dark"] .box.cert,:root[data-theme="dark"] .box.falta,:root[data-theme="dark"] .box.pista,:root[data-theme="dark"] .box.trampa{background:var(--sunk)}
-:root[data-theme="dark"] .box h4{color:var(--gold)!important}
+.box h4{font-size:.85rem;font-weight:600;margin-bottom:8px}
+.box.hilo,.box.pista{border-color:var(--accent);background:var(--accent-soft)}
+.box.retain{border-color:var(--ok);background:var(--ok-soft)}
+.box.cert,.box.trampa{border-color:var(--warn);background:var(--warn-soft)}
+.box.falta{border-color:var(--ko);background:var(--ko-soft)}
+.box.ai{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
 .box ul{margin-top:4px}
 
 /* figuras */
@@ -159,7 +131,7 @@ main{max-width:1320px;margin:0 auto;padding:22px 18px 70px}
 
 /* tablas */
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}
-.tbl th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:8px 10px;font-size:.82rem}
+.tbl th{font-weight:600;letter-spacing:normal;text-transform:none}
 .tbl td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
 .tbl tr.click{cursor:pointer} .tbl tr.click:hover td{background:var(--sunk)}
 .tbl tr.open td{background:var(--accent-soft)}
@@ -180,30 +152,25 @@ details.inner{border:1px dashed var(--gold-line);border-radius:8px;background:va
 details.inner>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--gold)}
 details.inner>.body{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
 
-/* hero */
-.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;border-radius:14px;padding:34px 34px 120px}
-.hero .sky{position:absolute;left:0;right:0;bottom:-2px;height:120px;background-repeat:no-repeat;background-position:right bottom;background-size:auto 120px;opacity:.22;filter:brightness(0) invert(1)}
-.hero h1{color:#fff;max-width:22ch}
-.hero .sub{color:#C9D8EC;font-size:1.08rem;margin-top:8px}
-.hero .who{margin-top:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.hero .who img{height:40px;filter:brightness(0) invert(1)}
-.hero .who b{display:block;font-size:1.05rem}
-.hero .who span{display:block;color:#C9D8EC;font-size:.9rem}
-.hero .certs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.hero .certs span{border:1px solid rgba(242,193,78,.6);color:#F7D58A;border-radius:999px;padding:2px 12px;font-size:.84rem;font-weight:600}
+/* Portada */
+.banco-head{padding:12px 0 4px}
+.banco-head .who{margin-top:16px;display:flex;gap:12px;align-items:center}
+.banco-head .who img{width:auto;height:32px;background:var(--figbg);border-radius:4px;padding:4px}
+.banco-head .who b,.banco-head .who span{display:block}
+.banco-head .who span,.certs{color:var(--muted);font-size:.9rem}
+.certs{margin:12px 0 0}
+
 .kpi{display:flex;flex-direction:column;gap:2px}
 .kpi b{font:700 1.7rem var(--f-display)}
 .kpi span{font-size:.84rem;color:var(--muted)}
 .step{display:flex;gap:12px}
-.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 .9rem var(--f-display)}
-:root[data-theme="dark"] .step .n{background:var(--accent);color:#06162B}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:700 .9rem var(--f-display)}
 .temacard{display:flex;flex-direction:column;gap:8px}
 .temacard.off{opacity:.6}
 .temacard .tnum{font:700 2rem var(--f-display);color:var(--navy);line-height:1}
-:root[data-theme="dark"] .temacard .tnum{color:#BFD3EE}
 
 /* preguntas */
-.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.q{padding:0;margin:0;overflow:hidden}
 .qhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--sunk)}
 .qn{font:700 1.15rem var(--f-display)}
 .qn.F{color:var(--F)} .qn.I{color:var(--I)} .qn.D{color:var(--D)}
@@ -223,8 +190,7 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .opt .exp{margin-top:6px;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
 .opt .exp .alt{color:var(--muted)}
 .vf{font:700 .78rem var(--f-mono);padding:1px 6px;border-radius:5px}
-.vf.v{background:var(--ok);color:#fff} .vf.f{background:var(--bad);color:#fff}
-:root[data-theme="dark"] .vf{color:#0B1420}
+.vf.v{background:var(--ok-soft);color:var(--ok)} .vf.f{background:var(--ko-soft);color:var(--ko)}
 .qfoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
 .verdict{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:9px;font-weight:600}
 .verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.bad{background:var(--bad-soft);color:var(--bad)} .verdict.part{background:var(--part-soft);color:var(--part)}
@@ -236,9 +202,9 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .bankw{display:flex;flex-wrap:wrap;gap:6px}
 .bankw span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.88rem;background:var(--sunk)}
 .bankw span.used{opacity:.4;text-decoration:line-through}
-.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
 .slot{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-.slot .sn{font:700 .85rem var(--f-mono);width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}
+.slot .sn{font:700 .85rem var(--f-mono);width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
 .slot.ok{border-color:var(--ok);background:var(--ok-soft)} .slot.bad{border-color:var(--bad);background:var(--bad-soft)}
 .unir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
 @media (max-width:700px){.unir{grid-template-columns:1fr}}
@@ -271,7 +237,7 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .heat{display:grid;gap:4px}
 .heat .h{font-size:.78rem;color:var(--muted);text-align:center}
 .heat .c{border-radius:7px;padding:8px;text-align:center;font:600 .88rem var(--f-mono);border:1px solid var(--line);cursor:pointer;background:var(--surface)}
-.heat .c small{display:block;font:400 .7rem var(--f-body);color:inherit;opacity:.8}
+.heat .c small{display:block;font:400 .7rem var(--font);color:inherit;opacity:.8}
 .bars .r{display:grid;grid-template-columns:minmax(110px,1.3fr) minmax(70px,1fr) auto;gap:10px;align-items:center;font-size:.88rem}
 .bars .r+.r{margin-top:6px}
 .res-hit{background:color-mix(in srgb,var(--gold-line) 35%,transparent);border-radius:3px}
@@ -280,15 +246,15 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 footer{border-top:1px solid var(--line);margin-top:40px;padding:18px;text-align:center;font-size:.82rem;color:var(--muted)}
 footer img{height:22px;vertical-align:middle;margin-right:8px}
 :root[data-theme="dark"] footer img{filter:brightness(0) invert(1)}
-@media print{.band,.side,.qfoot,.tools,footer .np,.zoom,.pilot{display:none!important}.layout{display:block}main{padding:0}.card,.q,details.acc{box-shadow:none;break-inside:avoid}body{background:#fff}details.acc .body{display:flex!important}}
+@media print{.topbar,.band,.side,.qfoot,.tools,footer .np,.zoom,.pilot{display:none!important}.layout{display:block}main{padding:0}.card,.q,details.acc{box-shadow:none;break-inside:avoid}body{background:#fff}details.acc .body{display:flex!important}}
 /* ---------- v2: funciones del HTML del primer parcial */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.banco-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
 .stat .v{font:700 1.6rem var(--f-display)} .stat .k{font-size:.82rem;color:var(--muted)}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.mode{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
-.mode:hover{border-color:var(--accent)} .mode.hl{border:2px solid var(--accent)}
-.mode b{font-family:var(--f-display);font-size:1.08rem} .mode span:last-child{font-size:.86rem;color:var(--muted)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.mode{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.mode:hover{border-color:var(--accent)} .mode.hl{border-color:var(--accent);background:var(--accent-soft)}
+.mode b{font-size:1rem} .mode span:last-child{font-size:.86rem;color:var(--muted)}
 .m3{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--sunk)}
 .m3 i{display:block;height:100%} .m3 .m{background:#14592F} .m3 .g{background:#4CAF73} .m3 .r{background:var(--bad)}
 :root[data-theme="dark"] .m3 .m{background:#3FA866} :root[data-theme="dark"] .m3 .g{background:#8FDCA9}
@@ -337,20 +303,15 @@ details.more>div,details.more>textarea{margin:0 12px 12px;width:calc(100% - 24px
 @media print{.noprint,header.band,footer,#toast{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.informe .qgrid.mini button{font-size:.45rem}}
 </style>
 </head>
-<body>
+<body data-crumb="ABD · Banco final Tomo 1">
 <div id="pilot" class="pilot" hidden></div>
 <header class="band">
   <div class="band-in">
-    <button class="brand" id="home" aria-label="Inicio">
-      <img id="logo" alt="UCAM">
-      <span class="sep"></span>
-      <span><b>Banco final de certificación · Tomo 1</b><small>Administración de Bases de Datos · Escuela Politécnica Superior</small></span>
-    </button>
     <div class="tools">
-      <a class="ibtn" href="../index.html" title="Volver a Mis Tests" style="text-decoration:none">← Mis Tests</a>
-      <label class="search" title="Buscar en teoría y preguntas (tecla /)"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Buscar…" aria-label="Buscar"></label>
-      <button class="ibtn" id="fsz" title="Tamaño de letra">A±</button>
-      <button class="ibtn" id="theme" title="Tema claro, oscuro o del sistema">Tema</button>
+      <label class="search" title="Buscar en teoría y preguntas (tecla /)">
+        <input id="q" type="search" placeholder="Buscar en el banco" aria-label="Buscar en el banco">
+      </label>
+      <button class="btn small" id="fsz" type="button" title="Cambiar tamaño de letra">Tamaño de letra</button>
     </div>
     <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
   </div>
@@ -398,7 +359,7 @@ const mins = qs => qs.reduce((a, q) => a + MIN[q.t], 0);
 
 /* ================================================================== estado (localStorage) */
 const KEY = 'abd-bancofinal-t1-v1';
-const FRESH = () => ({a:{}, flag:{}, notes:{}, cards:{}, days:[], sims:[], theme:null, fs:1, shuffle:true});
+const FRESH = () => ({a:{}, flag:{}, notes:{}, cards:{}, days:[], sims:[], fs:1, shuffle:true});
 let ST;
 try { ST = Object.assign(FRESH(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { ST = FRESH(); }
 const SUMKEY = 'tu-sum:abd-banco-final-t1';  /* resumen para la portada de Mis Tests */
@@ -444,19 +405,19 @@ const H = html => { const t = document.createElement('template'); t.innerHTML = 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
 function figure(svg, title) {
   const f = h('div', {class:'fig'}); f.innerHTML = svg;
-  f.append(h('button', {class:'btn sm zoom', title:'Ampliar', onclick: () => lightbox(svg, title)}, '⤢ Ampliar'));
+  f.append(h('button', {class:'btn small zoom', title:'Ampliar', onclick: () => lightbox(svg, title)}, 'Ampliar'));
   return f;
 }
 function lightbox(svg, title) {
   const lb = h('div', {class:'lightbox', role:'dialog', 'aria-label': title || 'Figura ampliada', onclick: e => { if (e.target === lb) lb.remove(); }});
-  const inner = h('div', {class:'in'}, h('button', {class:'btn sm x', onclick: () => lb.remove()}, '✕ Cerrar'));
+  const inner = h('div', {class:'in'}, h('button', {class:'btn small x', onclick: () => lb.remove()}, 'Cerrar'));
   inner.insertAdjacentHTML('beforeend', svg); lb.append(inner); document.body.append(lb);
 }
 const box = (cls, title, ...kids) => h('div', {class:'box ' + cls}, title ? h('h4', {}, title) : null, ...kids);
 const P = html => h('p', {html});
 const UL_ = items => h('ul', {}, items.map(x => h('li', {html: x})));
 const certName = c => c === 'SRE' ? 'Práctica SRE' : (CERTS[c] || c);
-const certChips = q => q.cert.map(c => h('span', {class:'chip cert', title: CERTS[c] || c}, c === 'SRE' ? 'SRE · práctica profesional' : '🏅 ' + certName(c)));
+const certChips = q => q.cert.map(c => h('span', {class:'chip cert', title: CERTS[c] || c}, c === 'SRE' ? 'SRE · práctica profesional' : certName(c)));
 const m3 = st => { const t = st.total || 1; return h('div', {class:'m3', title:`${st.m} dominadas · ${st.g} acertadas · ${st.r} falladas · ${st.total - st.seen} sin hacer`}, h('i', {class:'m', style:`width:${100*st.m/t}%`}), h('i', {class:'g', style:`width:${100*st.g/t}%`}), h('i', {class:'r', style:`width:${100*st.r/t}%`})); };
 const mbar = st => h('span', {class:'mbar', title:`${st.m + st.g}/${st.total} acertadas · ${st.r} falladas`}, h('i', {style:`width:${Math.round(100*(st.m + st.g)/(st.total || 1))}%`}));
 function qgrid(qs, onpick, cur) {
@@ -498,19 +459,18 @@ const footer = () => null;
 
 /* ================================================================== INICIO */
 function vInicio(main) {
-  const hero = h('section', {class:'hero'},
-    h('div', {class:'sky', style:`background-image:url(${M.sky})`}),
-    h('div', {class:'eyebrow', style:'color:#A9BDD6'}, `${M.tomo} · ${M.version} · ${M.fecha}`),
-    h('h1', {}, M.titulo),
-    h('p', {class:'sub'}, `${M.asig} · ${M.sub}`),
-    h('div', {class:'certs'}, h('span', {}, 'Prepara 1Z0-182 · Administration Associate'), h('span', {}, '1Z0-183 · Administration Professional (parcial)')),
-    h('div', {class:'who'}, h('img', {src: M.logo, alt:'UCAM'}), h('div', {}, h('b', {}, `Elaborado por ${M.autor}`), h('span', {}, `${M.depto} · ${M.uni}`), h('span', {}, `Asignatura: ${M.asig}`))));
+  const heading = h('header', {class:'page-head banco-head'},
+    h('div', {class:'eyebrow'}, `${M.asig} · ${M.version} · ${M.fecha}`),
+    h('h1', {}, `${M.titulo} · ${M.tomo}`),
+    h('p', {class:'lead'}, M.sub),
+    h('p', {class:'certs'}, 'Prepara 1Z0-182 · Administration Associate y parte de 1Z0-183 · Administration Professional'),
+    h('div', {class:'who'}, h('img', {src: M.logo, alt:'UCAM'}), h('div', {}, h('b', {}, M.autor), h('span', {}, `${M.depto} · ${M.uni}`))));
   const st = stats(QS), due = dueList().length, bad = badList().length, mis = misList().length;
   const next = ST.lastStudy || firstStudy();
   const mode = (eb, t, d, fn, hl) => h('button', {class:'mode' + (hl ? ' hl' : ''), onclick: fn}, h('span', {class:'eyebrow'}, eb), h('b', {}, t), h('span', {}, d));
   const run = (qs, label) => qs.length ? startRun(qs, 'study', label, 'inicio') : toast('No hay preguntas en esta selección.');
-  main.append(h('div', {class:'stack lg'}, hero,
-    h('div', {class:'stats'},
+  main.append(h('div', {class:'stack lg'}, heading,
+    h('div', {class:'banco-stats'},
       h('div', {class:'stat'}, h('div', {class:'v tn'}, `${st.seen}`, h('span', {class:'muted', style:'font-size:.95rem;font-weight:400'}, ` / ${QS.length}`)), h('div', {class:'k'}, 'preguntas trabajadas')),
       h('div', {class:'stat'}, h('div', {class:'v tn'}, st.m + st.g), h('div', {class:'k'}, 'acertadas la última vez')),
       h('div', {class:'stat'}, h('div', {class:'v tn'}, st.m), h('div', {class:'k'}, 'dominadas (caja 5 o 6)')),
@@ -521,14 +481,14 @@ function vInicio(main) {
       mode('Errores', 'Repetir las falladas', `${bad} pendientes${mis ? ` · ${mis} con falsa seguridad` : ''}`, () => run(badList(), 'Repetir las falladas')),
       mode('Como en la certificación', 'Simulacro cronometrado', 'Formato 1Z0-182 o 1Z0-183, con nota de corte', () => nav('simulacro')),
       mode('Recuperación activa', 'Tarjetas', 'Conceptos, hojas de ruta e inglés del examen', () => nav('tarjetas')),
-      mode('Todo el tomo', '🪚 Afilar la sierra', 'Matriz de las ' + QS.length + ', índice de preparación y repaso final', () => nav('sierra')),
+      mode('Todo el tomo', 'Afilar la sierra', 'Matriz de las ' + QS.length + ', índice de preparación y repaso final', () => nav('sierra')),
       mode('Fórmulas y cifras', 'Formulario', `${(DATA.forms || []).length} fórmulas · ${(DATA.cifras || []).length} valores por defecto`, () => nav('formulario')),
       mode('Marcadas y notas', 'Mis preguntas marcadas', `${flagList().length} con estrella · ${noteList().length} con nota`, () => run(flagList(), 'Preguntas marcadas')))),
     h('section', {class:'stack'}, h('h2', {}, 'Temas del Tomo 1'), ...M.todos.map(t => {
       const T = temaBy(t.tema);
       if (!T) return h('div', {class:'card temacard off'}, h('div', {class:'row'}, h('span', {class:'tnum'}, `T${t.tema}`), h('b', {}, t.titulo), h('span', {class:'hint'}, `${t.n} preguntas · en la versión completa`)));
       const tq = QS.filter(q => q.tema == t.tema), ts = stats(tq);
-      return h('div', {class:'card stack sm'}, h('div', {class:'row'}, h('span', {class:'tnum', style:'font:700 1.6rem var(--f-display);color:var(--accent)'}, `T${t.tema}`), h('div', {class:'grow'}, h('b', {}, t.titulo), h('div', {class:'hint'}, `${tq.length} preguntas${M.piloto ? ' (piloto)' : ''} · ${ts.m + ts.g} acertadas · ${ts.r} falladas`)), h('button', {class:'btn sm', onclick: () => nav('tema/' + t.tema)}, 'Chuleta del tema')),
+      return h('div', {class:'card stack sm'}, h('div', {class:'row'}, h('span', {class:'tnum', style:'font:700 1.6rem var(--f-display);color:var(--accent)'}, `T${t.tema}`), h('div', {class:'grow'}, h('b', {}, t.titulo), h('div', {class:'hint'}, `${tq.length} preguntas${M.piloto ? ' (piloto)' : ''} · ${ts.m + ts.g} acertadas · ${ts.r} falladas`)), h('button', {class:'btn small', onclick: () => nav('tema/' + t.tema)}, 'Chuleta del tema')),
         m3(ts), ...T.stages.map(S => { const qs = S.secs.flatMap(s => s.qs), s = stats(qs); return h('button', {class:'mode', style:'box-shadow:none', onclick: () => nav(`estudiar/${T.tema}/${S.num}`)}, h('span', {class:'eyebrow'}, `${etq(S)} · ${qs.length} preguntas · ${range(qs)} · unos ${hm(mins(qs) + 30)}`), h('b', {}, S.titulo), m3(s)); }));
     })),
     h('section', {class:'stack'}, h('h2', {}, 'Para qué certificación te prepara'), certTable(),
@@ -560,7 +520,7 @@ function sideTree(cur) {
     const T = temaBy(t.tema);
     ul.append(h('li', {class:'tt'}, `Tema ${t.tema} · ${t.titulo}`));
     if (!T) { ul.append(h('li', {class:'dis'}, 'En la versión completa')); continue; }
-    ul.append(h('li', {}, h('button', {'aria-current': String(cur === 'tema/' + T.tema), onclick: () => nav('tema/' + T.tema)}, h('span', {}, '📋 Chuleta del tema'))));
+    ul.append(h('li', {}, h('button', {'aria-current': String(cur === 'tema/' + T.tema), onclick: () => nav('tema/' + T.tema)}, h('span', {}, 'Chuleta del tema'))));
     for (const S of T.stages) {
       ul.append(h('li', {}, h('button', {'aria-current': String(cur === `${T.tema}/${S.num}`), onclick: () => nav(`estudiar/${T.tema}/${S.num}`)}, h('span', {}, etq(S)), mbar(stats(S.secs.flatMap(s => s.qs))))));
       for (const sec of S.secs) ul.append(h('li', {}, h('button', {class:'lvl2', 'aria-current': String(!!cur && cur.startsWith(`${T.tema}/${S.num}/${sec.kind}`)), onclick: () => nav(`estudiar/${T.tema}/${S.num}/${sec.kind}`)},
@@ -595,18 +555,18 @@ function stageView(c, T, S) {
     h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `${S.unidad} · ${qs.length} preguntas · ${range(qs)} · unos ${hm(mins(qs) + 30)}`), h('h1', {}, S.titulo),
       h('div', {style:'max-width:460px'}, m3(st)), h('p', {class:'hint'}, `${st.seen} de ${st.total} trabajadas · ${st.m} dominadas · ${st.r} por corregir`),
       h('div', {class:'row'}, h('button', {class:'btn primary', onclick: () => startRun(qs, 'study', label, 'estudiar')}, `Practicar la etapa (${qs.length})`), h('button', {class:'btn', disabled: !pend.length, onclick: () => startRun(pend, 'study', label + ' · pendientes', 'estudiar')}, `Solo pendientes (${pend.length})`), h('button', {class:'btn', onclick: () => nav('tarjetas/' + T.tema + '-' + S.num)}, 'Tarjetas de la etapa'))),
-    box('hilo', '🧭 Hilo conductor', P(S.hilo)),
+    box('hilo', 'Hilo conductor', P(S.hilo)),
     h('section', {class:'stack'}, h('h2', {}, 'Recorrido de la etapa'), h('div', {class:'grid3'}, S.secs.map(sec => {
       const s = stats(sec.qs);
       return h('div', {class:'card stack sm'}, h('div', {class:'row'}, h('span', {class:'ltr ' + sec.letter}, sec.letter), h('h3', {}, sec.title)),
         h('div', {class:'fig', style:'cursor:pointer', html: sec.mapa, onclick: () => nav(`estudiar/${T.tema}/${S.num}/${sec.kind}`)}),
         h('span', {class:'hint'}, `${sec.qs.length} preguntas · ${range(sec.qs)}`), m3(s),
-        h('div', {class:'row'}, h('button', {class:'btn sm primary', onclick: () => nav(`estudiar/${T.tema}/${S.num}/${sec.kind}`)}, 'Estudiar →'), h('button', {class:'btn sm', onclick: () => startRun(sec.qs, 'study', `${label} · ${sec.letter} ${sec.title}`, 'estudiar')}, 'Practicar')));
+        h('div', {class:'row'}, h('button', {class:'btn small primary', onclick: () => nav(`estudiar/${T.tema}/${S.num}/${sec.kind}`)}, 'Estudiar →'), h('button', {class:'btn small', onclick: () => startRun(sec.qs, 'study', `${label} · ${sec.letter} ${sec.title}`, 'estudiar')}, 'Practicar')));
     }))),
     h('section', {class:'stack'}, h('h2', {}, 'Tus preguntas de la etapa'), matrixBySection(S, 'estudiar')),
     h('section', {class:'stack'}, h('h2', {}, 'Qué pesa en la certificación'), h('div', {class:'tblwrap'}, H(`<table class="tbl"><thead><tr><th>Área del temario oficial</th><th>Peso orientativo</th><th>Qué se pregunta</th></tr></thead><tbody>${S.cert.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`))),
-    box('retain', '📌 Lo que debes retener', UL_(S.retain)),
-    box('falta', '🧩 Lo que la certificación pide y esta etapa no cubre (→ Tomo 3)', UL_(S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`))),
+    box('retain', 'Lo que debes retener', UL_(S.retain)),
+    box('falta', 'Lo que la certificación pide y esta etapa no cubre (→ Tomo 3)', UL_(S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`))),
     stageNav(T, S));
 }
 function stageNav(T, S) {
@@ -636,12 +596,12 @@ function repasoBlock(T, sec, r, i, open, qs) {
   return h('details', {class:'acc', open, id:'rep' + i},
     h('summary', {}, h('div', {class:'grow'}, h('h3', {html:r.t}), h('div', {class:'hint'}, `${T.ulabel} diap. ${r.diap}`, r.lab ? h('span', {html:' · ' + r.lab}) : null))),
     h('div', {class:'body'}, r.p.map(P),
-      r.cert ? h('details', {class:'inner', open:true}, h('summary', {}, '🎯 Cómo lo pregunta la certificación'), h('div', {class:'body'},
+      r.cert ? h('details', {class:'inner', open:true}, h('summary', {}, 'Cómo lo pregunta la certificación'), h('div', {class:'body'},
         h('p', {html:`<b>Así suele formularse (ejemplo propio, en inglés como en el examen):</b> <i>${r.cert.en}</i>`}),
         h('p', {html:`<b>Qué evalúa.</b> ${r.cert.evalua}`}), h('p', {html:`<b>Cómo razonar la respuesta.</b> ${r.cert.razona}`}),
         h('div', {}, h('b', {}, 'Pistas que debes reconocer'), UL_(r.cert.pistas)), h('div', {}, h('b', {}, 'Trampas habituales'), UL_(r.cert.trampas)))) : null,
-      r.certl ? h('details', {class:'inner', open:true}, h('summary', {}, '🎯 Cómo lo pregunta la certificación'), h('div', {class:'body'}, r.certl.map(P))) : null,
-      rel.length ? h('div', {class:'row'}, h('span', {class:'hint'}, 'Ponlo a prueba:'), qgrid(rel, (q, k) => startRun(rel, 'study', strip(r.t), 'estudiar', k)), h('button', {class:'btn sm primary', onclick: () => startRun(rel, 'study', strip(r.t), 'estudiar')}, `Practicar las ${rel.length} →`)) : null));
+      r.certl ? h('details', {class:'inner', open:true}, h('summary', {}, 'Cómo lo pregunta la certificación'), h('div', {class:'body'}, r.certl.map(P))) : null,
+      rel.length ? h('div', {class:'row'}, h('span', {class:'hint'}, 'Ponlo a prueba:'), qgrid(rel, (q, k) => startRun(rel, 'study', strip(r.t), 'estudiar', k)), h('button', {class:'btn small primary', onclick: () => startRun(rel, 'study', strip(r.t), 'estudiar')}, `Practicar las ${rel.length} →`)) : null));
 }
 function sectionView(c, T, S, sec, sub) {
   const base = `estudiar/${T.tema}/${S.num}/${sec.kind}`;
@@ -655,13 +615,13 @@ function sectionView(c, T, S, sec, sub) {
   const body = h('div', {class:'stack lg'}); c.append(body);
   const nextBtn = (k, l) => h('button', {class:'btn primary', onclick: () => nav(base + '/' + k)}, l);
   if (sub === 'mapa') {
-    body.append(figure(sec.mapa, N[2]), box('map', '🗺 Cómo se lee el mapa', P(sec.mapa_txt)),
-      h('div', {class:'stack sm'}, h('h3', {}, 'Profundiza en cada bloque'), h('div', {class:'row'}, sec.repaso.map((r, i) => h('button', {class:'btn sm', onclick: () => { ST.openRep = i; nav(base + '/repaso'); }}, strip(r.t).slice(0, 70))))),
+    body.append(figure(sec.mapa, N[2]), box('map', 'Cómo se lee el mapa', P(sec.mapa_txt)),
+      h('div', {class:'stack sm'}, h('h3', {}, 'Profundiza en cada bloque'), h('div', {class:'row'}, sec.repaso.map((r, i) => h('button', {class:'btn small', onclick: () => { ST.openRep = i; nav(base + '/repaso'); }}, strip(r.t).slice(0, 70))))),
       h('div', {class:'row'}, nextBtn('ruta', 'Siguiente: hoja de ruta →')));
   } else if (sub === 'ruta') {
     body.append(P('<span class="lead">Localiza en la primera columna la situación que describe el enunciado. <b>Pulsa una fila</b> para abrir su explicación: qué te preguntan de verdad, las pistas, las trampas y hacia dónde va la respuesta.</span>'));
     const tw = rutaTable(sec);
-    body.append(h('div', {class:'row'}, h('button', {class:'btn sm', onclick: () => tw.querySelectorAll('tr[hidden]').forEach(x => x.previousSibling.click())}, 'Abrir todas'), h('button', {class:'btn sm ghost', onclick: () => tw.querySelectorAll('tr.open').forEach(x => x.click())}, 'Cerrar todas'), h('button', {class:'btn sm ghost', onclick: () => nav('tarjetas/' + T.tema + '-' + S.num + '/ruta')}, 'Practicar la hoja de ruta como tarjetas')), tw,
+    body.append(h('div', {class:'row'}, h('button', {class:'btn small', onclick: () => tw.querySelectorAll('tr[hidden]').forEach(x => x.previousSibling.click())}, 'Abrir todas'), h('button', {class:'btn small ghost', onclick: () => tw.querySelectorAll('tr.open').forEach(x => x.click())}, 'Cerrar todas'), h('button', {class:'btn small ghost', onclick: () => nav('tarjetas/' + T.tema + '-' + S.num + '/ruta')}, 'Practicar la hoja de ruta como tarjetas')), tw,
       h('div', {class:'row'}, nextBtn('repaso', 'Siguiente: ' + N[3].toLowerCase() + ' →')));
   } else if (sub === 'repaso') {
     const open = ST.openRep; ST.openRep = null;
@@ -678,7 +638,7 @@ function sectionView(c, T, S, sec, sub) {
         h('button', {class:'btn', onclick: () => startRun(qs, 'exam', label + ' · sin ver soluciones', 'estudiar')}, 'Hacer la sección como examen')),
       h('p', {class:'hint'}, 'Pulsa una casilla para ir directamente a esa pregunta. Responde, di si estabas seguro o dudabas y lee la explicación de todas las opciones, también en las que aciertes.')));
   } else if (sub === 'retener') {
-    body.append(box('retain', '📌 Lo que debes retener de la etapa', UL_(S.retain)), box('falta', '🧩 Lo que la certificación pide y esta etapa no cubre (→ Tomo 3)', UL_(S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`))));
+    body.append(box('retain', 'Lo que debes retener de la etapa', UL_(S.retain)), box('falta', 'Lo que la certificación pide y esta etapa no cubre (→ Tomo 3)', UL_(S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`))));
     const i = S.secs.indexOf(sec);
     body.append(h('div', {class:'row'}, i < S.secs.length - 1 ? h('button', {class:'btn primary', onclick: () => nav(`estudiar/${T.tema}/${S.num}/${S.secs[i+1].kind}`)}, `Siguiente sección: ${S.secs[i+1].letter} · ${S.secs[i+1].title} →`) : h('button', {class:'btn primary', onclick: () => nav('simulacro')}, 'Ponte a prueba con un simulacro →')));
   }
@@ -693,11 +653,11 @@ function vTema(main, p) {
   content.append(crumbs([`Tema ${T.tema}`, null], ['Chuleta', null]),
     h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `Chuleta del tema · ${tq.length} preguntas · ${T.stages.length} etapas`), h('h1', {}, `Tema ${T.tema}. ${T.titulo}`), h('div', {style:'max-width:460px'}, m3(st)),
       h('div', {class:'row'}, h('button', {class:'btn primary', onclick: () => startRun(shuffle(tq), 'study', `Tema ${T.tema} mezclado`, 'estudiar')}, `Practicar el tema mezclado (${tq.length})`), h('button', {class:'btn', onclick: () => startRun(shuffle(tq).slice(0, 20), 'study', `Tema ${T.tema} · 20 al azar`, 'estudiar')}, '20 al azar del tema'))),
-    ...T.stages.map(S => h('section', {class:'stack'}, h('div', {class:'row'}, h('h2', {class:'grow'}, `${etq(S)} · ${S.titulo}`), h('button', {class:'btn sm', onclick: () => nav(`estudiar/${T.tema}/${S.num}`)}, 'Abrir la etapa')),
-      box('retain', '📌 Lo que debes retener', UL_(S.retain)),
-      box('pista', '🧭 Hacia dónde va la respuesta (hojas de ruta)', UL_(S.secs.flatMap(sec => sec.ruta.map((r, i) => `<b>${sec.letter}${i + 1} · ${r[1]}:</b> ${r[4]}`)))),
+    ...T.stages.map(S => h('section', {class:'stack'}, h('div', {class:'row'}, h('h2', {class:'grow'}, `${etq(S)} · ${S.titulo}`), h('button', {class:'btn small', onclick: () => nav(`estudiar/${T.tema}/${S.num}`)}, 'Abrir la etapa')),
+      box('retain', 'Lo que debes retener', UL_(S.retain)),
+      box('pista', 'Hacia dónde va la respuesta (hojas de ruta)', UL_(S.secs.flatMap(sec => sec.ruta.map((r, i) => `<b>${sec.letter}${i + 1} · ${r[1]}:</b> ${r[4]}`)))),
       box('trampa', '⚠ Trampas típicas del examen', UL_(S.secs.flatMap(sec => sec.repaso.flatMap(r => r.cert ? r.cert.trampas : [])))))),
-    box('falta', '🧩 Lo que la certificación pide y este tema no cubre (→ Tomo 3)', UL_(T.stages.flatMap(S => S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`)))));
+    box('falta', 'Lo que la certificación pide y este tema no cubre (→ Tomo 3)', UL_(T.stages.flatMap(S => S.falta.map(f => `<b>${f[0]}</b> (${f[1]}). ${f[2]}`)))));
 }
 
 /* ================================================================== SERIES DE PREGUNTAS (estudio y examen) */
@@ -750,19 +710,19 @@ function vRun(main) {
   const pct = 100 * (RUN.i + (checked ? 1 : 0)) / RUN.ids.length;
   const wrap = h('div', {class:'stack', style:'max-width:980px;margin:0 auto'});
   main.append(wrap);
-  wrap.append(h('div', {class:'runhead'}, h('button', {class:'btn ghost sm', onclick: () => { if (exam && !RUN.done) confirmBox('¿Salir del simulacro? Se perderán las respuestas que no hayas entregado.', () => { RUN = null; nav('inicio'); }); else nav(RUN.origin === 'estudiar' && ST.lastStudy ? ST.lastStudy : RUN.origin); }}, '← Salir'),
+  wrap.append(h('div', {class:'runhead'}, h('button', {class:'btn ghost small', onclick: () => { if (exam && !RUN.done) confirmBox('¿Salir del simulacro? Se perderán las respuestas que no hayas entregado.', () => { RUN = null; nav('inicio'); }); else nav(RUN.origin === 'estudiar' && ST.lastStudy ? ST.lastStudy : RUN.origin); }}, '← Salir'),
     h('div', {class:'progress'}, h('i', {style:`width:${pct}%`})), h('span', {class:'tn hint'}, `${RUN.i + 1} / ${RUN.ids.length}${exam ? ` · ${nAns} respondidas` : ''}`), RUN.deadline ? h('span', {class:'timer tn', id:'timer'}, '—') : null),
     h('div', {class:'eyebrow'}, RUN.label));
   const card = h('article', {class:'q', id:'qcard', 'data-id': q.id});
-  const flagB = h('button', {class:'btn sm ghost', id:'flag', title:'Marcar (F)', 'aria-pressed': String(!!ST.flag[id]), onclick: () => toggleFlag(id)}, ST.flag[id] ? '★ Marcada' : '☆ Marcar');
+  const flagB = h('button', {class:'btn small ghost', id:'flag', title:'Marcar (F)', 'aria-pressed': String(!!ST.flag[id]), onclick: () => toggleFlag(id)}, ST.flag[id] ? 'Marcada' : 'Marcar');
   card.append(h('div', {class:'qhead'}, h('span', {class:'qn ' + q.dif}, `P${q.n}`), h('span', {class:'chip ' + q.dif}, DIF[q.dif]),
     h('span', {class:'hint'}, `T${q.tema} · Etapa ${q.et} · ${SECN[q.sk][0]} ${SECN[q.sk][1]} · ${q.sec} · ${TIPOS[q.t]} · ${MIN[q.t]} min`), h('span', {class:'grow'}), flagB));
   const body = h('div', {class:'qbody'});
-  body.append(h('div', {class:'row', style:'gap:6px'}, certChips(q)), h('div', {class:'hint'}, '📎 ' + strip(q.ref)));
+  body.append(h('div', {class:'row', style:'gap:6px'}, certChips(q)), h('div', {class:'hint'}, 'Referencia · ' + strip(q.ref)));
   let stem = q.stem; if (q.t === 'multi') stem = stem.replace(/\((Elige (dos|tres)\.)\)/, '<b>($1)</b>');
   body.append(h('div', {class:'stem', html: stem}));
   if (q.ex_code) body.append(h('pre', {class:'exh'}, q.ex_code));
-  if (q.en) body.append(h('div', {class:'en', html: q.en.startsWith('(') ? '🌐 ' + q.en.slice(1, -1) : `🌐 <i>Así lo leerás en el examen:</i> «${q.en}»`}));
+  if (q.en) body.append(h('div', {class:'en', html: q.en.startsWith('(') ? '' + q.en.slice(1, -1) : `<i>Así lo leerás en el examen:</i> «${q.en}»`}));
   const setCheck = () => { const c = $('#check'); if (c) c.disabled = !answered(q, RUN.ans[id]); };
   body.append(widget(q, RUN.ans[id], checked, a => { RUN.ans[id] = a; setCheck(); if (exam) drawNav(); }, {elim: RUN.elim[id] || [], out: RUN.out[id] || []}));
   card.append(body);
@@ -787,7 +747,7 @@ function vRun(main) {
   if (RUN.deadline) { tick(); TIMER = setInterval(tick, 1000); }
 }
 function setConf(id, v) { RUN.conf[id] = RUN.conf[id] === v ? null : v; document.querySelectorAll('#confSeg button').forEach(b => b.setAttribute('aria-pressed', String(RUN.conf[id] === b.dataset.v))); }
-function toggleFlag(id) { if (ST.flag[id]) delete ST.flag[id]; else ST.flag[id] = 1; save(); const b = $('#flag'); if (b) { b.setAttribute('aria-pressed', String(!!ST.flag[id])); b.textContent = ST.flag[id] ? '★ Marcada' : '☆ Marcar'; } toast(ST.flag[id] ? 'Pregunta marcada' : 'Marca quitada'); }
+function toggleFlag(id) { if (ST.flag[id]) delete ST.flag[id]; else ST.flag[id] = 1; save(); const b = $('#flag'); if (b) { b.setAttribute('aria-pressed', String(!!ST.flag[id])); b.textContent = ST.flag[id] ? 'Marcada' : 'Marcar'; } toast(ST.flag[id] ? 'Pregunta marcada' : 'Marca quitada'); }
 function doCheck() {
   const id = RUN.ids[RUN.i], q = QBY[id], a = RUN.ans[id];
   if (!answered(q, a)) return;
@@ -807,17 +767,17 @@ function buildHelp(q) {
     const u = RUN.hints[id] || 0;
     hs.innerHTML = ''; L.slice(0, u).forEach(l => l.el && hs.append(l.el()));
     bar.innerHTML = '';
-    if (u < L.length) bar.append(h('button', {class:'btn sm', id:'hbtn', onclick: () => { RUN.hints[id] = u + 1; const lv = L[u]; if (lv.apply) lv.apply(); else draw(); }}, `🔎 Pista ${u + 1} de ${L.length}`, h('span', {class:'kbd'}, 'P')), h('span', {class:'hint'}, L[u].label));
+    if (u < L.length) bar.append(h('button', {class:'btn small', id:'hbtn', onclick: () => { RUN.hints[id] = u + 1; const lv = L[u]; if (lv.apply) lv.apply(); else draw(); }}, `Pista ${u + 1} de ${L.length}`, h('span', {class:'kbd'}, 'P')), h('span', {class:'hint'}, L[u].label));
     else bar.append(h('span', {class:'hint'}, 'Has usado todas las pistas. Si aciertas ahora, cuenta como acierto pero la pregunta no sube de caja.'));
-    bar.append(h('span', {class:'grow'}), h('button', {class:'btn ghost sm', onclick: () => openHelp(q, 'blk')}, 'Teoría del bloque'), h('button', {class:'btn ghost sm', onclick: () => openHelp(q, 'ruta')}, 'Hoja de ruta'));
+    bar.append(h('span', {class:'grow'}), h('button', {class:'btn ghost small', onclick: () => openHelp(q, 'blk')}, 'Teoría del bloque'), h('button', {class:'btn ghost small', onclick: () => openHelp(q, 'ruta')}, 'Hoja de ruta'));
   };
   draw();
 }
 function hintLevels(q) {
   const rel = relBlocks(q), sec = secOf(q), T = temaBy(q.tema);
-  const L = [{label: 'Dónde mirar y qué explica el bloque', el: () => box('pista', '📍 Dónde mirar', P(`${strip(q.ref)} · sección ${SECN[q.sk][0]} ${SECN[q.sk][1]}, apartado ${q.sec}.`), ...(rel.length ? rel : []).slice(0, 1).map(([b]) => h('div', {}, h('b', {html: b.t}), P(b.p[0]))))},
-    {label: 'Qué mirar en el enunciado', el: () => box('pista', '🔎 Qué mirar en el enunciado', P(q.pista))}];
-  if (q.formula) L.push({label: 'La fórmula que necesitas', el: () => box('retain', '🧮 La fórmula que necesitas', h('p', {class:'fx'}, q.formula))});
+  const L = [{label: 'Dónde mirar y qué explica el bloque', el: () => box('pista', 'Dónde mirar', P(`${strip(q.ref)} · sección ${SECN[q.sk][0]} ${SECN[q.sk][1]}, apartado ${q.sec}.`), ...(rel.length ? rel : []).slice(0, 1).map(([b]) => h('div', {}, h('b', {html: b.t}), P(b.p[0]))))},
+    {label: 'Qué mirar en el enunciado', el: () => box('pista', 'Qué mirar en el enunciado', P(q.pista))}];
+  if (q.formula) L.push({label: 'La fórmula que necesitas', el: () => box('retain', 'La fórmula que necesitas', h('p', {class:'fx'}, q.formula))});
   if (q.t === 'test' || q.t === 'calc') {
     L.push({label: 'Descartar una opción', apply: () => eliminate(q)});
     L.push({label: 'Descartar otra opción', el: () => box('trampa', 'Quedan dos', P('Una es la correcta y la otra suena bien pero falla en un detalle. Léelas frase a frase y busca la palabra que lo cambia todo.')), apply: () => eliminate(q)});
@@ -866,7 +826,7 @@ function revealOne(q) {
 function openSheet(kids, label) {
   closeSheet();
   const bg = h('div', {class:'sheet-bg', id:'sbg', onclick: closeSheet});
-  const sh = h('aside', {class:'sheet', id:'sheet', role:'dialog', 'aria-modal':'true', 'aria-label': label || 'Panel'}, h('div', {class:'row'}, h('span', {class:'grow'}), h('button', {class:'btn sm', onclick: closeSheet}, 'Cerrar ', h('span', {class:'kbd'}, 'Esc'))), h('div', {class:'stack'}, kids));
+  const sh = h('aside', {class:'sheet', id:'sheet', role:'dialog', 'aria-modal':'true', 'aria-label': label || 'Panel'}, h('div', {class:'row'}, h('span', {class:'grow'}), h('button', {class:'btn small', onclick: closeSheet}, 'Cerrar ', h('span', {class:'kbd'}, 'Esc'))), h('div', {class:'stack'}, kids));
   document.body.append(bg, sh);
 }
 function closeSheet() { const a = $('#sheet'), b = $('#sbg'); a && a.remove(); b && b.remove(); }
@@ -877,10 +837,10 @@ function openHelp(q, tab) {
   const draw = k => {
     const content = k === 'blk' ? (rel.length ? rel : sec.repaso.map((b, i) => [b, i])).map(([b, i]) => repasoBlock(T, sec, b, i, true, [])) :
       k === 'ruta' ? [rutaTable(sec, false), h('p', {class:'hint'}, 'Pulsa una fila para abrir su explicación.')] :
-      [box('retain', '📌 Lo que debes retener', UL_(S.retain))];
+      [box('retain', 'Lo que debes retener', UL_(S.retain))];
     openSheet([h('div', {class:'eyebrow'}, `Ayuda para P${q.n} · T${q.tema} · Etapa ${q.et} · ${SECN[q.sk][0]} ${SECN[q.sk][1]}`), h('h2', {}, S.titulo),
       h('div', {class:'seg'}, tabs.map(([v, l]) => h('button', {'aria-pressed': String(v === k), onclick: () => draw(v)}, l))), ...content,
-      h('button', {class:'btn sm ghost', onclick: () => { closeSheet(); nav(`estudiar/${q.tema}/${q.et}/${q.sk}/repaso`); }}, 'Abrir la sección completa →')], 'Ayuda');
+      h('button', {class:'btn small ghost', onclick: () => { closeSheet(); nav(`estudiar/${q.tema}/${q.et}/${q.sk}/repaso`); }}, 'Abrir la sección completa →')], 'Ayuda');
   };
   draw(tab || 'blk');
 }
@@ -970,20 +930,20 @@ function feedback(q, a, hints, conf) {
   if (conf && !g.full && conf === 'seguro') body.append(box('falta', 'Error con seguridad · prioridad alta', P('Estabas seguro y has fallado: es una idea equivocada, no un despiste. Son los errores que más cuestan en el examen. Aparecerá primero en «Repetir las falladas».')));
   if (q.opts && ST.shuffle && RUN && RUN.perm[q.id]) body.append(h('p', {class:'wordl'}, `Las opciones se han barajado. En el Word del banco la respuesta es ${q.key.map(k => LT[k]).join(', ')}.`));
   if (q.opts) body.append(P('<b>Arriba tienes cada opción explicada:</b> por qué es verdadera o falsa y cuándo cambiaría.'));
-  if (q.t === 'calc') body.append(box('cert', '🧮 Desarrollo', P(q.des)));
+  if (q.t === 'calc') body.append(box('cert', 'Desarrollo', P(q.des)));
   if (q.t === 'huecos') { let k = 0; body.append(box('retain', 'Texto completo', P(q.text.replace(/⟦(\d+)⟧/g, (m, d) => `<mark class="res-hit"><b>${q.ans[+d - 1]}</b></mark>`)))); }
   if (q.t === 'diag') body.append(h('div', {}, h('div', {class:'eyebrow', style:'margin-bottom:6px'}, 'Diagrama resuelto'), figure(q.sol, 'Diagrama resuelto')));
   if (q.t === 'orden') body.append(h('p', {class:'mono'}, 'Secuencia correcta: ' + q.key.map(k => UL[k]).join(' → ')));
   if (q.t === 'unir') body.append(h('p', {class:'hint', html: 'Sobran: ' + q.defs.map((d, j) => [d, j]).filter(([d, j]) => !q.key.includes(j)).map(([d, j]) => `<b>${UL[j]}</b> (${d})`).join(' · ')}));
   if (q.ex) body.append(P('<b>Explicación.</b> ' + q.ex));
-  body.append(box('pista', '🔎 Qué mirar en el enunciado', P(q.pista)));
+  body.append(box('pista', 'Qué mirar en el enunciado', P(q.pista)));
   if (q.trampa) body.append(box('trampa', '⚠ La trampa', P(q.trampa)));
   const T = temaBy(q.tema), sec = secOf(q), rel = relBlocks(q);
-  rel.forEach(([b, i]) => body.append(h('details', {class:'more', open: !g.full}, h('summary', {html: '📖 Teoría: ' + b.t}), h('div', {class:'stack sm'}, b.p.map(P), b.cert ? h('p', {class:'hint', html: '<b>Trampas habituales:</b> ' + b.cert.trampas.join(' · ')}) : null))));
+  rel.forEach(([b, i]) => body.append(h('details', {class:'more', open: !g.full}, h('summary', {html: 'Teoría: ' + b.t}), h('div', {class:'stack sm'}, b.p.map(P), b.cert ? h('p', {class:'hint', html: '<b>Trampas habituales:</b> ' + b.cert.trampas.join(' · ')}) : null))));
   const ta = h('textarea', {class:'note', placeholder:'Escribe con tus palabras por qué es así, o el truco que te sirve. Se guarda solo.'}); ta.value = ST.notes[q.id] || '';
   ta.addEventListener('input', () => { if (ta.value.trim()) ST.notes[q.id] = ta.value; else delete ST.notes[q.id]; save(); });
-  body.append(h('details', {class:'more', open: !!ST.notes[q.id]}, h('summary', {}, `📝 Mi nota sobre P${q.n}`), ta));
-  body.append(h('div', {class:'row'}, h('span', {class:'hint grow'}, `Si dudas, vuelve a ${strip(q.ref)}.`), h('button', {class:'btn sm', onclick: () => { if (rel[0]) ST.openRep = rel[0][1]; nav(`estudiar/${q.tema}/${q.et}/${q.sk}/repaso`); }}, 'Ir a la teoría →')));
+  body.append(h('details', {class:'more', open: !!ST.notes[q.id]}, h('summary', {}, `Mi nota sobre P${q.n}`), ta));
+  body.append(h('div', {class:'row'}, h('span', {class:'hint grow'}, `Si dudas, vuelve a ${strip(q.ref)}.`), h('button', {class:'btn small', onclick: () => { if (rel[0]) ST.openRep = rel[0][1]; nav(`estudiar/${q.tema}/${q.et}/${q.sk}/repaso`); }}, 'Ir a la teoría →')));
   fb.append(body);
   return fb;
 }
@@ -1019,7 +979,7 @@ function vResultado(main) {
       h('p', {class:'hint'}, 'Nota por elementos: test, multirrespuesta y cálculo valen 1 o 0 (como en Oracle); en huecos, relacionar, diagramas y ordenar cuenta cada casilla. El APTO usa solo las preguntas completas, como la certificación. Lo que falles vuelve mañana al «Repaso de hoy».'),
       h('div', {class:'row'}, gs.some(x => !x.g.full) ? h('button', {class:'btn primary', onclick: () => startRun(gs.filter(x => !x.g.full).map(x => x.q), 'study', 'Repaso de las no completas', R.origin)}, `Repetir las ${gs.filter(x => !x.g.full).length} no completas`) : null, h('button', {class:'btn', onclick: () => nav('progreso')}, 'Ver mi progreso'), h('button', {class:'btn ghost', onclick: () => nav('inicio')}, 'Inicio'))),
     mis.length ? box('falta', 'Errores con seguridad', P(`${mis.map(x => 'P' + x.q.n).join(', ')}: marcaste «Seguro» y fallaste. Empieza por estas.`)) : null,
-    weakL.length ? box('trampa', 'Qué repasar primero (menos del 80 %)', h('div', {class:'row'}, weakL.map(([k, [s, n]]) => { const sec = SECS.find(x => x.id === k); return h('button', {class:'btn sm', onclick: () => nav(`estudiar/${sec.tema}/${sec.et}/${sec.kind}/repaso`)}, `T${sec.tema} · E${sec.et} · ${sec.letter} ${sec.title} (${Math.round(100*s/n)} %)`); }))) : null,
+    weakL.length ? box('trampa', 'Qué repasar primero (menos del 80 %)', h('div', {class:'row'}, weakL.map(([k, [s, n]]) => { const sec = SECS.find(x => x.id === k); return h('button', {class:'btn small', onclick: () => nav(`estudiar/${sec.tema}/${sec.et}/${sec.kind}/repaso`)}, `T${sec.tema} · E${sec.et} · ${sec.letter} ${sec.title} (${Math.round(100*s/n)} %)`); }))) : null,
     h('div', {class:'grid2'}, by(q => q.cert.map(certName), 'Por área del temario oficial'), by(q => `${SECN[q.sk][0]} · ${SECN[q.sk][1]}`, 'Por sección'), by(q => DIF[q.dif], 'Por dificultad'), by(q => TIPOS[q.t], 'Por tipo')),
     h('div', {class:'stack'}, h('h2', {}, 'Revisión pregunta a pregunta'), h('p', {class:'hint'}, 'Abre cada una para ver tu respuesta, la explicación de todas las opciones y la teoría.'), rev)));
 }
@@ -1034,7 +994,7 @@ function vRepaso(main) {
   main.append(h('div', {class:'stack lg', style:'max-width:1080px;margin:0 auto'},
     h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, 'Repetición espaciada · cajas de Leitner'), h('h1', {}, 'Repaso de hoy'),
       h('p', {class:'lead'}, 'Cada pregunta vive en una caja. Si la aciertas sin pistas y segura, sube de caja y vuelve más tarde: mañana, a los 3 días, a la semana, a los 16 días y a las 5 semanas. Si la fallas, vuelve a la caja 1 y la ves hoy otra vez. Si aciertas con pistas o dudando, se queda en las primeras cajas. Las preguntas se mezclan entre etapas para que practiques a reconocer qué concepto pide cada una.')),
-    h('div', {class:'stats'}, boxes.map((c, i) => h('div', {class:'stat'}, h('div', {class:'v tn'}, c), h('div', {class:'k'}, `caja ${i + 1} · vuelve ${BOXL[i + 1] === 'hoy' ? 'hoy' : BOXL[i + 1] === 'mañana' ? 'mañana' : 'en ' + BOXL[i + 1]}`)))),
+    h('div', {class:'banco-stats'}, boxes.map((c, i) => h('div', {class:'stat'}, h('div', {class:'v tn'}, c), h('div', {class:'k'}, `caja ${i + 1} · vuelve ${BOXL[i + 1] === 'hoy' ? 'hoy' : BOXL[i + 1] === 'mañana' ? 'mañana' : 'en ' + BOXL[i + 1]}`)))),
     h('p', {class:'hint'}, `Sin empezar: ${fresh.length} · Racha: ${streak()} ${streak() === 1 ? 'día seguido' : 'días seguidos'}.`),
     h('div', {class:'card stack'}, h('h2', {}, due.length ? `Te tocan ${due.length} preguntas` : 'Hoy no te toca ninguna'),
       h('div', {class:'row'}, h('span', {}, 'Añadir preguntas nuevas:'), seg), h('p', {class:'hint'}, 'Las nuevas se toman en el orden del tomo, empezando por la primera que no hayas hecho.'),
@@ -1044,7 +1004,7 @@ function vRepaso(main) {
       card('Respondidas dudando', 'Aunque las acertaras, aún no son tuyas.', doubtList()),
       card('Marcadas ★', 'Las que marcaste para revisar.', flagList()),
       card('Con nota', 'Las preguntas en las que escribiste una nota.', noteList())),
-    noteList().length ? h('div', {class:'card stack sm'}, h('h3', {}, '📝 Mis notas'), ...noteList().map(q => h('div', {class:'row', style:'align-items:flex-start'}, h('button', {class:'btn sm', onclick: () => startRun([q], 'study', `P${q.n}`, 'repaso')}, `T${q.tema} · P${q.n}`), h('span', {class:'grow', style:'white-space:pre-wrap'}, ST.notes[q.id])))) : null));
+    noteList().length ? h('div', {class:'card stack sm'}, h('h3', {}, 'Mis notas'), ...noteList().map(q => h('div', {class:'row', style:'align-items:flex-start'}, h('button', {class:'btn small', onclick: () => startRun([q], 'study', `P${q.n}`, 'repaso')}, `T${q.tema} · P${q.n}`), h('span', {class:'grow', style:'white-space:pre-wrap'}, ST.notes[q.id])))) : null));
 }
 
 /* ================================================================== PRACTICAR (filtros) */
@@ -1160,20 +1120,20 @@ function vProgreso(main) {
   const conf = ['seguro', 'dudo'].map(c => { const qs = QS.filter(q => prog(q.id) && prog(q.id).conf === c); const ok = qs.filter(q => prog(q.id).last).length; return [c, qs.length, qs.length ? Math.round(100*ok/qs.length) : null]; });
   const bk = h('textarea', {class:'note', style:'min-height:90px;font-family:var(--f-mono);font-size:.78rem', 'aria-label':'Copia del progreso'}); bk.value = JSON.stringify({a: ST.a, flag: ST.flag, notes: ST.notes, cards: ST.cards, days: ST.days, sims: ST.sims});
   main.append(h('div', {class:'stack lg', style:'max-width:1080px;margin:0 auto'},
-    h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, 'Tu avance'), h('h1', {}, 'Progreso'), h('p', {class:'streak'}, `🔥 ${streak()} ${streak() === 1 ? 'día seguido' : 'días seguidos'} estudiando · ${ST.days.length} ${ST.days.length === 1 ? 'día' : 'días'} con actividad`)),
+    h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, 'Tu avance'), h('h1', {}, 'Progreso'), h('p', {class:'streak'}, `${streak()} ${streak() === 1 ? 'día seguido' : 'días seguidos'} estudiando · ${ST.days.length} ${ST.days.length === 1 ? 'día' : 'días'} con actividad`)),
     h('div', {class:'card stack'}, h('h2', {}, `Mapa de las ${QS.length} preguntas`), legend(),
-      h('div', {class:'row'}, h('button', {class:'btn primary sm', disabled: !reds.length, onclick: () => startRun(reds, 'study', 'Repetir las falladas', 'progreso')}, `Repetir las rojas (${reds.length})`), h('button', {class:'btn sm', disabled: !blank.length, onclick: () => startRun(blank, 'study', 'Las que no he contestado', 'progreso')}, `Hacer las que faltan (${blank.length})`), h('button', {class:'btn sm', disabled: !misList().length, onclick: () => startRun(misList(), 'study', 'Errores con seguridad', 'progreso')}, `Errores con seguridad (${misList().length})`)),
+      h('div', {class:'row'}, h('button', {class:'btn primary small', disabled: !reds.length, onclick: () => startRun(reds, 'study', 'Repetir las falladas', 'progreso')}, `Repetir las rojas (${reds.length})`), h('button', {class:'btn small', disabled: !blank.length, onclick: () => startRun(blank, 'study', 'Las que no he contestado', 'progreso')}, `Hacer las que faltan (${blank.length})`), h('button', {class:'btn small', disabled: !misList().length, onclick: () => startRun(misList(), 'study', 'Errores con seguridad', 'progreso')}, `Errores con seguridad (${misList().length})`)),
       grids, h('p', {class:'hint'}, 'Pulsa una casilla para hacer esa pregunta; luego puedes seguir con las demás de su sección.')),
     h('div', {class:'card stack sm'}, h('h2', {}, 'Dominio por etapa y sección'), h('p', {class:'hint'}, 'Verde = dominado (≥ 80 %), ámbar = aprobado justo, rojo = por debajo del corte del examen (65 %). Pulsa una casilla para ir a sus preguntas.'), heat),
     h('div', {class:'grid2'}, grp(q => q.cert.map(certName), 'Por área del temario oficial'), grp(q => DIF[q.dif], 'Por dificultad'), grp(q => TIPOS[q.t], 'Por tipo de pregunta'),
       h('div', {class:'card stack sm'}, h('h3', {}, 'Calibración: ¿sabes lo que sabes?'), h('p', {class:'hint'}, 'Si aciertas mucho menos cuando dices «Seguro» de lo que crees, tienes ideas equivocadas. El objetivo: «Seguro» cerca del 100 %.'),
         h('div', {class:'bars'}, conf.map(([c, n, p]) => h('div', {class:'r'}, h('span', {}, c === 'seguro' ? 'Cuando dices «Seguro»' : 'Cuando dices «Dudo»'), h('div', {class:'meter'}, h('i', {style:`width:${p || 0}%`})), h('span', {class:'tn'}, p == null ? '—' : `${p} % · ${n}`)))))),
     h('div', {class:'card stack sm'}, h('h2', {}, 'Copia de seguridad'), h('p', {class:'hint'}, 'El progreso, las marcas y tus notas se guardan solo en este navegador. Para pasarlos a otro equipo, copia este texto y pégalo allí en el mismo recuadro, o usa el archivo.'), bk,
-      h('div', {class:'row'}, h('button', {class:'btn sm', onclick: () => { const fb = () => { bk.select(); toast('Seleccionado: cópialo con Ctrl+C'); }; try { navigator.clipboard.writeText(bk.value).then(() => toast('Copiado'), fb); } catch (e) { fb(); } }}, 'Copiar'),
-        h('button', {class:'btn sm', onclick: () => loadBackup(bk.value)}, 'Cargar el texto pegado'),
-        h('button', {class:'btn sm', onclick: () => { const b = new Blob([bk.value], {type:'application/json'}); const a = h('a', {href: URL.createObjectURL(b), download:'progreso-banco-final-tomo1.json'}); document.body.append(a); a.click(); a.remove(); }}, '⇩ Descargar archivo'),
-        h('label', {class:'btn sm'}, '⇧ Cargar archivo', h('input', {type:'file', accept:'.json', hidden:true, onchange: e => { const f = e.target.files[0]; f && f.text().then(loadBackup); }})),
-        h('span', {class:'grow'}), h('button', {class:'btn sm ghost', onclick: () => confirmBox('Se borrarán respuestas, marcas, notas y tarjetas de este navegador.', () => { const keep = {theme: ST.theme, fs: ST.fs, shuffle: ST.shuffle}; ST = Object.assign(FRESH(), keep); save(); toast('Progreso borrado'); route(); })}, 'Borrar todo el progreso')))));
+      h('div', {class:'row'}, h('button', {class:'btn small', onclick: () => { const fb = () => { bk.select(); toast('Seleccionado: cópialo con Ctrl+C'); }; try { navigator.clipboard.writeText(bk.value).then(() => toast('Copiado'), fb); } catch (e) { fb(); } }}, 'Copiar'),
+        h('button', {class:'btn small', onclick: () => loadBackup(bk.value)}, 'Cargar el texto pegado'),
+        h('button', {class:'btn small', onclick: () => { const b = new Blob([bk.value], {type:'application/json'}); const a = h('a', {href: URL.createObjectURL(b), download:'progreso-banco-final-tomo1.json'}); document.body.append(a); a.click(); a.remove(); }}, '⇩ Descargar archivo'),
+        h('label', {class:'btn small'}, '⇧ Cargar archivo', h('input', {type:'file', accept:'.json', hidden:true, onchange: e => { const f = e.target.files[0]; f && f.text().then(loadBackup); }})),
+        h('span', {class:'grow'}), h('button', {class:'btn small ghost', onclick: () => confirmBox('Se borrarán respuestas, marcas, notas y tarjetas de este navegador.', () => { const keep = {theme: ST.theme, fs: ST.fs, shuffle: ST.shuffle}; ST = Object.assign(FRESH(), keep); save(); toast('Progreso borrado'); route(); })}, 'Borrar todo el progreso')))));
 }
 function loadBackup(txt) { try { const d = JSON.parse(txt); if (!d || typeof d.a !== 'object') throw 0; Object.assign(ST, {a: d.a || {}, flag: d.flag || {}, notes: d.notes || {}, cards: d.cards || {}, days: d.days || [], sims: d.sims || []}); save(); toast('Progreso cargado'); route(); } catch (e) { toast('El texto no es una copia válida del progreso.'); } }
 
@@ -1185,7 +1145,7 @@ function formTable(fs, origin) {
     h('tbody', {}, fs.map(f => { const qs = f.qs.map(id => QBY[id]).filter(Boolean); return h('tr', {},
       h('td', {}, h('div', {class:'fx'}, f.f), h('div', {class:'hint', style:'margin-top:4px'}, f.why)),
       h('td', {class:'hint'}, qs.map(q => h('div', {}, `${qWhere(q)} · `, h('span', {html: q.ref})))),
-      h('td', {}, h('button', {class:'btn sm', style:'white-space:nowrap', onclick: () => startRun(qs, 'study', 'Cálculos con esta fórmula', origin)}, `Practicar (${qs.length})`))); }))));
+      h('td', {}, h('button', {class:'btn small', style:'white-space:nowrap', onclick: () => startRun(qs, 'study', 'Cálculos con esta fórmula', origin)}, `Practicar (${qs.length})`))); }))));
 }
 function vFormulario(main) {
   const temas = DATA.temas.map(t => t.tema);
@@ -1200,7 +1160,7 @@ function vFormulario(main) {
       h('p', {class:'hint'}, 'Salen de «Lo que debes retener» de cada etapa. En la certificación no se pide memorizar tablas enteras, pero estas cifras aparecen como dato o como distractor.'),
       h('div', {class:'tblwrap'}, h('table', {class:'tbl'}, h('thead', {}, h('tr', {}, h('th', {}, 'Qué'), h('th', {}, 'Valor'), h('th', {}, 'Para qué sirve saberlo'), h('th', {}, 'Dónde'))),
         h('tbody', {}, CIFRAS.map(c => { const S = stageBy(c.tema, c.et); return h('tr', {}, h('td', {}, h('b', {}, c.k)), h('td', {class:'fx'}, c.v), h('td', {class:'hint'}, c.nota),
-          h('td', {}, S ? h('button', {class:'btn ghost sm', onclick: () => nav(`estudiar/${c.tema}/${c.et}`)}, `T${c.tema} · ${etq(S)}`) : `T${c.tema}`)); })))))));
+          h('td', {}, S ? h('button', {class:'btn ghost small', onclick: () => nav(`estudiar/${c.tema}/${c.et}`)}, `T${c.tema} · ${etq(S)}`) : `T${c.tema}`)); })))))));
 }
 
 /* ================================================================== AFILAR LA SIERRA */
@@ -1248,7 +1208,7 @@ function areaTable(keys, origin) {
   return h('div', {class:'bars'}, keys.map(k => { const qs = QS.filter(q => q.cert.includes(k)); if (!qs.length) return null; const r = readiness(qs), [, col, txt] = light(r);
     return h('div', {class:'r sem'}, h('span', {}, h('i', {class:'dot', style:`background:${col}`}), (CERTS[k] || k).replace(/^1Z0-18\d · /, '')),
       h('div', {class:'meter', title:`Índice ${r.idx} % · acierto en lo hecho ${r.acc == null ? '—' : r.acc + ' %'} · ${r.cov} % hecho`}, h('i', {style:`width:${r.idx}%;background:${col}`}), h('b', {class:'cut'})),
-      h('span', {class:'tn', style:'min-width:150px'}, `${r.idx} % · ${txt}`, h('button', {class:'btn ghost sm noprint', style:'margin-left:6px', onclick: () => startRun(shuffle(qs.filter(q => status(q.id) !== 'm')).slice(0, 20), 'study', `Área: ${CERTS[k]}`, origin)}, 'Practicar'))); }));
+      h('span', {class:'tn', style:'min-width:150px'}, `${r.idx} % · ${txt}`, h('button', {class:'btn ghost small noprint', style:'margin-left:6px', onclick: () => startRun(shuffle(qs.filter(q => status(q.id) !== 'm')).slice(0, 20), 'study', `Área: ${CERTS[k]}`, origin)}, 'Practicar'))); }));
 }
 let SIERRA_F = {dif: '', area: '', tipo: ''};
 function vSierra(main) {
@@ -1269,38 +1229,38 @@ function vSierra(main) {
   const sims = ST.sims.filter(s => s.src === 'sierra').slice(-10).reverse();
   const gauge = h('div', {class:'gauge'}, h('div', {class:'meter big'}, h('i', {style:`width:${all.idx}%;background:${light(all)[1]}`}), h('b', {class:'cut', title:'Corte 65 %'})), h('div', {class:'row hint'}, h('span', {}, '0 %'), h('span', {class:'grow', style:'text-align:center'}, 'corte 65 %'), h('span', {}, '100 %')));
   main.append(h('div', {class:'stack lg', style:'max-width:1120px;margin:0 auto'},
-    h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `Tomo 1 · ${QS.length} preguntas de los temas ${DATA.temas.map(t => t.tema).join(', ')}`), h('h1', {}, '🪚 Afilar la sierra'),
+    h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `Tomo 1 · ${QS.length} preguntas de los temas ${DATA.temas.map(t => t.tema).join(', ')}`), h('h1', {}, 'Afilar la sierra'),
       h('p', {class:'lead'}, 'El repaso final de todo el tomo: dónde estás, qué te falta y qué repasar primero. Cuando hayas trabajado los cuatro temas por separado, ven aquí cada día hasta el examen.'),
-      h('p', {class:'streak'}, `🔥 ${streak()} ${streak() === 1 ? 'día seguido' : 'días seguidos'} · ${st.seen}/${QS.length} trabajadas · ${st.m} dominadas`)),
+      h('p', {class:'streak'}, `${streak()} ${streak() === 1 ? 'día seguido' : 'días seguidos'} · ${st.seen}/${QS.length} trabajadas · ${st.m} dominadas`)),
     h('div', {class:'grid2'},
       h('div', {class:'card stack sm'}, h('h2', {}, 'Índice de preparación 1Z0-182'),
         h('div', {class:'row'}, h('span', {class:'score'}, h('span', {class:'big tn'}, `${all.idx} %`)), h('span', {class:'hint grow'}, `${light(all)[2]}. Cuenta como fallo lo que aún no has hecho: es tu nota si el examen fuera hoy sobre este banco. Acierto en lo trabajado: ${all.acc == null ? '—' : all.acc + ' %'} · cobertura ${all.cov} %.`)),
         gauge, h('p', {class:'hint'}, 'Estimación orientativa con las preguntas de este tomo etiquetadas 1Z0-182; el examen real tiene además materia de los Temas 7 y 9 (Tomo 2).')),
       h('div', {class:'card stack sm'}, h('h2', {}, 'Tus 3 secciones más flojas'), weak.length ? weak.map(({sec, r}) => { const S = stageBy(sec.tema, sec.et);
         return h('div', {class:'row', style:'border-bottom:1px solid var(--line);padding:6px 0'}, h('span', {class:'ltr ' + sec.letter}, sec.letter), h('div', {class:'grow'}, h('b', {}, `T${sec.tema} · ${etq(S)}`), h('div', {class:'hint'}, `${sec.title} · ${r.seen >= 3 ? `acierto ${r.acc} %` : `${r.cov} % hecho`}`)),
-          h('button', {class:'btn sm', onclick: () => nav(`estudiar/${sec.tema}/${sec.et}/${sec.kind}/repaso`)}, 'Ir a repasar'), h('button', {class:'btn primary sm', onclick: () => startRun(sec.qs.filter(q => status(q.id) !== 'm' && status(q.id) !== 'ok').concat(sec.qs.filter(q => status(q.id) === 'ok')), 'study', `Sección floja · T${sec.tema} ${sec.letter}`, 'sierra')}, 'Practicar')); }) : P('Sin datos todavía.'))),
+          h('button', {class:'btn small', onclick: () => nav(`estudiar/${sec.tema}/${sec.et}/${sec.kind}/repaso`)}, 'Ir a repasar'), h('button', {class:'btn primary small', onclick: () => startRun(sec.qs.filter(q => status(q.id) !== 'm' && status(q.id) !== 'ok').concat(sec.qs.filter(q => status(q.id) === 'ok')), 'study', `Sección floja · T${sec.tema} ${sec.letter}`, 'sierra')}, 'Practicar')); }) : P('Sin datos todavía.'))),
     h('div', {class:'card stack sm'}, h('h2', {}, 'Semáforo por área del temario oficial'), h('p', {class:'hint'}, 'Verde ≥ 80 % · ámbar 65–79 % · rojo por debajo del corte (65 %) · gris = menos del 25 % hecho. La raya marca el corte.'),
       h('h3', {}, '1Z0-182 · Administration Associate (principal)'), areaTable(AREAS182, 'sierra'),
       h('details', {class:'more'}, h('summary', {}, '1Z0-183 · Administration Professional (parcial)'), h('div', {}, areaTable(AREAS183, 'sierra')))),
     h('div', {class:'card stack sm'}, h('h2', {}, 'Repaso final entrelazado'),
       h('p', {class:'hint'}, 'Mezcla los cuatro temas para que practiques a reconocer de qué va cada pregunta, como en el examen. Orden de prioridad: errores con «Seguro» (ideas equivocadas) → falladas → las que tocan hoy → las acertadas dudando.'),
       h('div', {class:'row'}, ...['Error con «Seguro»', 'Fallada', 'Toca hoy', 'Acertada dudando'].map(w => h('span', {class:'chip'}, `${w}: ${tierN(w)}`))),
-      h('div', {class:'row'}, [20, 40].map(n => h('button', {class:'btn primary sm', disabled: !mix.length, onclick: () => startRun(mix.slice(0, n).map(x => x[0]), 'study', `Repaso entrelazado · ${Math.min(n, mix.length)}`, 'sierra')}, `Repasar ${Math.min(n, mix.length)}`)),
-        h('button', {class:'btn sm', disabled: !mix.length, onclick: () => startRun(mix.map(x => x[0]), 'study', 'Repaso entrelazado completo', 'sierra')}, `Todas (${mix.length})`), mix.length ? null : h('span', {class:'hint'}, 'Nada pendiente: haz preguntas nuevas o un simulacro.'))),
-    h('div', {class:'card stack'}, h('div', {class:'row'}, h('h2', {class:'grow'}, `Matriz de las ${QS.length} preguntas`), h('button', {class:'btn sm', onclick: () => nav('informe')}, '🖨 Informe imprimible')),
+      h('div', {class:'row'}, [20, 40].map(n => h('button', {class:'btn primary small', disabled: !mix.length, onclick: () => startRun(mix.slice(0, n).map(x => x[0]), 'study', `Repaso entrelazado · ${Math.min(n, mix.length)}`, 'sierra')}, `Repasar ${Math.min(n, mix.length)}`)),
+        h('button', {class:'btn small', disabled: !mix.length, onclick: () => startRun(mix.map(x => x[0]), 'study', 'Repaso entrelazado completo', 'sierra')}, `Todas (${mix.length})`), mix.length ? null : h('span', {class:'hint'}, 'Nada pendiente: haz preguntas nuevas o un simulacro.'))),
+    h('div', {class:'card stack'}, h('div', {class:'row'}, h('h2', {class:'grow'}, `Matriz de las ${QS.length} preguntas`), h('button', {class:'btn small', onclick: () => nav('informe')}, 'Informe imprimible')),
       legend(),
-      h('div', {class:'row'}, h('button', {class:'btn primary sm', disabled: !reds.length, onclick: () => startRun(reds, 'study', 'Rehacer todas las rojas', 'sierra')}, `Rehacer todas las rojas (${reds.length})`),
-        h('button', {class:'btn sm', disabled: !blank.length, onclick: () => startRun(shuffle(blank), 'study', 'Las que faltan', 'sierra')}, `Hacer las que faltan (${blank.length})`)),
+      h('div', {class:'row'}, h('button', {class:'btn primary small', disabled: !reds.length, onclick: () => startRun(reds, 'study', 'Rehacer todas las rojas', 'sierra')}, `Rehacer todas las rojas (${reds.length})`),
+        h('button', {class:'btn small', disabled: !blank.length, onclick: () => startRun(shuffle(blank), 'study', 'Las que faltan', 'sierra')}, `Hacer las que faltan (${blank.length})`)),
       h('div', {class:'row'}, h('b', {}, 'Resaltar:'), sel('dif', [['', 'Cualquier dificultad'], ['D', 'Difíciles'], ['I', 'Intermedias'], ['F', 'Fáciles']]),
         sel('area', [['', 'Cualquier área'], ...AREAS182.concat(AREAS183, ['SRE']).filter(k => QS.some(q => q.cert.includes(k))).map(k => [k, CERTS[k] || k])]),
         sel('tipo', [['', 'Cualquier tipo'], ...Object.entries(TIPOS)]),
-        on ? h('button', {class:'btn primary sm', onclick: () => startRun(hl, 'study', 'Preguntas resaltadas', 'sierra')}, `Hacer las ${hl.length} resaltadas`) : null,
-        on ? h('button', {class:'btn ghost sm', onclick: () => { SIERRA_F = {dif: '', area: '', tipo: ''}; route.keep = true; route(); }}, 'Quitar') : null),
+        on ? h('button', {class:'btn primary small', onclick: () => startRun(hl, 'study', 'Preguntas resaltadas', 'sierra')}, `Hacer las ${hl.length} resaltadas`) : null,
+        on ? h('button', {class:'btn ghost small', onclick: () => { SIERRA_F = {dif: '', area: '', tipo: ''}; route.keep = true; route(); }}, 'Quitar') : null),
       grids, h('p', {class:'hint'}, 'Pulsa una casilla para hacer esa pregunta; después sigues con las demás de su sección.')),
     h('div', {class:'card stack sm'}, h('h2', {}, 'Simulacro integrado · formato 1Z0-182'),
       h('p', {class:'hint'}, '60 preguntas de los cuatro temas (15 por tema, etiquetadas 1Z0-182), 40/40/20 de dificultad, 120 minutos, aprobado con el 65 %. Sin soluciones hasta entregar.'),
       h('div', {class:'row'}, h('button', {class:'btn primary', onclick: () => startRun(pickSierra(60), 'exam', 'Simulacro integrado 1Z0-182', 'sierra', 0, {kind:'sim', cut:65, minutes:120, src:'sierra'})}, 'Empezar el simulacro (120 min)'),
-        h('button', {class:'btn sm', onclick: () => startRun(pickSierra(60), 'exam', 'Simulacro integrado 1Z0-182 (sin tiempo)', 'sierra', 0, {kind:'sim', cut:65, src:'sierra'})}, 'Sin cronómetro')),
+        h('button', {class:'btn small', onclick: () => startRun(pickSierra(60), 'exam', 'Simulacro integrado 1Z0-182 (sin tiempo)', 'sierra', 0, {kind:'sim', cut:65, src:'sierra'})}, 'Sin cronómetro')),
       sims.length ? h('div', {class:'bars'}, sims.map(s => { const p = Math.round(100 * s.ok / s.n); return h('div', {class:'r'}, h('span', {class:'tn'}, new Date(s.t).toLocaleString('es-ES', {dateStyle:'short', timeStyle:'short'})), h('div', {class:'meter'}, h('i', {style:`width:${p}%;background:${p >= s.cut ? 'var(--ok)' : 'var(--bad)'}`}), h('b', {class:'cut', style:`left:${s.cut}%`})), h('span', {class:'tn'}, `${p} % · ${p >= s.cut ? 'APTO' : 'NO APTO'} · ${s.min} min`)); })) : h('p', {class:'hint'}, 'Aún no has hecho ningún simulacro integrado.'))));
 }
 function vInforme(main) {
@@ -1308,11 +1268,11 @@ function vInforme(main) {
   const name = h('input', {class:'iname', placeholder:'Nombre y apellidos del estudiante', value: ST.nombre || '', oninput: e => { ST.nombre = e.target.value; save(); }});
   const mats = DATA.temas.map(T => h('div', {class:'stack sm', style:'break-inside:avoid'}, h('b', {}, `Tema ${T.tema} · ${T.titulo}`), ...T.stages.map(S => h('div', {class:'row', style:'gap:6px;align-items:flex-start'}, h('span', {class:'hint', style:'width:64px'}, `Etapa ${S.num}`), h('div', {class:'qgrid mini grow'}, S.secs.flatMap(sec => sec.qs).map(q => h('button', {class: status(q.id), tabindex:'-1'}, q.n)))))));
   main.append(h('div', {class:'stack', style:'max-width:960px;margin:0 auto'},
-    h('div', {class:'row noprint'}, h('button', {class:'btn', onclick: () => nav('sierra')}, '← Afilar la sierra'), h('span', {class:'grow'}), h('button', {class:'btn primary', onclick: () => window.print()}, '🖨 Imprimir o guardar en PDF')),
+    h('div', {class:'row noprint'}, h('button', {class:'btn', onclick: () => nav('sierra')}, '← Afilar la sierra'), h('span', {class:'grow'}), h('button', {class:'btn primary', onclick: () => window.print()}, 'Imprimir o guardar en PDF')),
     h('div', {class:'informe stack sm'},
       h('div', {class:'row'}, h('img', {src: M.logo, alt:'UCAM', style:'height:38px'}), h('div', {class:'grow'}, h('b', {}, `${M.titulo} · ${M.tomo}`), h('div', {class:'hint'}, `${M.asig} · ${M.depto} · ${M.uni}`)), h('span', {class:'hint tn'}, new Date().toLocaleDateString('es-ES', {dateStyle:'long'}))),
       h('div', {class:'row'}, h('b', {}, 'Estudiante:'), name),
-      h('div', {class:'stats'},
+      h('div', {class:'banco-stats'},
         h('div', {class:'stat'}, h('div', {class:'v tn'}, `${all.idx} %`), h('div', {class:'k'}, 'índice de preparación 1Z0-182 (corte 65 %)')),
         h('div', {class:'stat'}, h('div', {class:'v tn'}, `${st.seen}/${QS.length}`), h('div', {class:'k'}, 'preguntas trabajadas')),
         h('div', {class:'stat'}, h('div', {class:'v tn'}, `${st.m + st.g}`), h('div', {class:'k'}, `acertadas · ${st.m} dominadas · ${st.r} falladas`)),
@@ -1332,10 +1292,10 @@ function vIngles(main) {
   }
   main.append(h('div', {class:'stack lg', style:'max-width:980px;margin:0 auto'},
     h('div', {class:'stack sm'}, h('h1', {}, 'Inglés del examen'), h('p', {class:'lead'}, 'La certificación se hace en inglés. Aquí tienes juntas todas las formulaciones al estilo de Oracle que aparecen en el banco, con las palabras clave que delatan la respuesta. Son ejemplos de elaboración propia, no preguntas reales del examen.'),
-      h('div', {}, h('button', {class:'btn sm', onclick: () => nav('tarjetas//ingles')}, 'Practicarlas como tarjetas →'))),
+      h('div', {}, h('button', {class:'btn small', onclick: () => nav('tarjetas//ingles')}, 'Practicarlas como tarjetas →'))),
     box('pista', 'Fórmulas que debes reconocer al vuelo', UL_(['<b>Which two / three statements are true?</b> → multirrespuesta: solo puntúa si aciertas todas.', '<b>Examine this command / output…</b> → la respuesta está en el detalle del exhibit.', '<b>least privilege</b>, <b>minimize downtime</b>, <b>without data loss</b> → la condición decide entre opciones técnicamente correctas.', '<b>must / always / never</b> → desconfía: suelen ser falsas.'])),
     h('div', {class:'stack sm'}, items.map(it => h('div', {class:'card flat stack sm', style:'padding:12px 16px'}, h('div', {class:'row'}, h('span', {class:'chip'}, it.tag), h('span', {class:'grow', html: '<i>' + it.en + '</i>'})),
-      it.pistas ? h('div', {class:'hint', html: it.pistas.join(' · ')}) : null, h('div', {class:'row'}, h('span', {class:'hint grow'}, it.where), h('button', {class:'btn sm', onclick: it.go}, 'Ir →')))))));
+      it.pistas ? h('div', {class:'hint', html: it.pistas.join(' · ')}) : null, h('div', {class:'row'}, h('span', {class:'hint grow'}, it.where), h('button', {class:'btn small', onclick: it.go}, 'Ir →')))))));
 }
 
 /* ================================================================== BUSCAR */
@@ -1355,7 +1315,7 @@ function vBuscar(main, p) {
   const qsHit = res.filter(r => r[0] === 'Pregunta').map(r => r[5]);
   main.append(h('div', {class:'stack lg', style:'max-width:980px;margin:0 auto'},
     h('div', {class:'stack sm'}, h('h1', {}, term ? `Resultados para «${term}»` : 'Buscar'), h('p', {class:'hint'}, !terms.length ? 'Escribe una o varias palabras en el buscador de arriba (atajo: /). Por ejemplo: SPFILE, ORA-01219, PCTFREE, LREG…' : `${res.length} resultados en mapas, hojas de ruta, teoría, preguntas y tus notas.`),
-      qsHit.length ? h('div', {class:'stack sm'}, qgrid(qsHit, (q, i) => startRun(qsHit, 'study', `Búsqueda: ${term}`, 'buscar', i)), h('div', {}, h('button', {class:'btn primary sm', onclick: () => startRun(qsHit, 'study', `Búsqueda: ${term}`, 'buscar')}, `Practicar las ${qsHit.length} preguntas →`))) : null),
+      qsHit.length ? h('div', {class:'stack sm'}, qgrid(qsHit, (q, i) => startRun(qsHit, 'study', `Búsqueda: ${term}`, 'buscar', i)), h('div', {}, h('button', {class:'btn primary small', onclick: () => startRun(qsHit, 'study', `Búsqueda: ${term}`, 'buscar')}, `Practicar las ${qsHit.length} preguntas →`))) : null),
     h('div', {class:'stack sm'}, res.slice(0, 120).map(r => h('button', {class:'card flat', style:'text-align:left;cursor:pointer;padding:12px 16px', onclick: () => { if (r[5]) startRun(qsHit, 'study', `Búsqueda: ${term}`, 'buscar', qsHit.indexOf(r[5])); else { if (r[4] != null) ST.openRep = r[4]; nav(r[3]); } }},
       h('div', {class:'row'}, h('span', {class:'chip'}, r[0]), h('b', {}, r[1])), h('div', {class:'hint', style:'margin-top:4px', html: hl(r[2])}))))));
 }
@@ -1375,7 +1335,7 @@ function vMetodo(main) {
     h('div', {class:'stack sm'}, h('h2', {}, 'Plan orientativo'), rows([['Cada día', '«Repaso de hoy» (15–20 min) y una sección nueva: mapa, hoja de ruta, teoría y preguntas.'], ['Cada etapa', 'Tarjetas de la etapa y «Solo pendientes» hasta tenerla en verde.'], ['Cada tema', 'Chuleta del tema y «Practicar el tema mezclado».'], ['Antes del examen', 'Dos simulacros con dos días de separación; entre ambos, repite solo las falladas.']])),
     h('div', {class:'stack sm'}, h('h2', {}, 'Las pistas, sin trampa'), P('Cada pregunta tiene pistas escalonadas: dónde mirar, qué mirar en el enunciado, descartar opciones, tachar las palabras que sobran o colocar una respuesta. Si aciertas con pistas, cuenta como acierto pero la pregunta no sube de caja: volverá pronto para que la hagas sin ayuda. El botón «Resumen y teoría» (R) abre la teoría del bloque sin salir de la pregunta.')),
     h('div', {class:'stack sm'}, h('h2', {}, 'Atajos de teclado'), rows([['A–E · 1–5', 'Elegir opción (test, multirrespuesta y cálculo)'], ['S · D', 'Marcar «Seguro» o «Dudo»'], ['Enter', 'Comprobar o pasar a la siguiente'], ['P', 'Siguiente pista'], ['R', 'Abrir el resumen y la teoría'], ['F', 'Marcar la pregunta con estrella'], ['← →', 'Anterior y siguiente'], ['Espacio · 1 2', 'Girar tarjeta · No la sabía / La sabía'], ['/', 'Buscar'], ['Esc', 'Cerrar el panel lateral']])),
-    box('ai', 'Sobre tus datos', P('Todo se guarda en este navegador y nada sale de él. Si borras los datos del navegador o usas una ventana privada, el progreso se pierde: usa la copia de seguridad de «Progreso». Funciona sin conexión: puedes guardar el archivo y abrirlo en cualquier navegador.'))));
+    box('ai', 'Sobre tus datos', P('Todo se guarda en este navegador y nada sale de él. Si borras los datos del navegador o usas una ventana privada, el progreso se pierde: usa la copia de seguridad de «Progreso». Para usar el banco sin conexión, conserva el HTML y la carpeta de recursos de Mis Tests en su estructura original.'))));
 }
 
 /* ================================================================== teclado y arranque */
@@ -1402,15 +1362,11 @@ document.addEventListener('keydown', e => {
   }
 });
 (function init() {
-  $('#logo').src = M.logo; $('#flogo').src = M.logo;
+  $('#flogo').src = M.logo;
   $('#foot').innerHTML = `${esc(M.titulo)} · ${esc(M.tomo)} · ${esc(M.version)} · Elaborado por <b>${esc(M.autor)}</b> · ${esc(M.depto)} · ${esc(M.uni)} · ${esc(M.asig)}<br><span class="np">Prepara 1Z0-182 y, en parte, 1Z0-183 · Material de estudio elaborado con apoyo de IA generativa, revisado y validado por el profesor · Referencias: diapositiva del PPTX y Parte · apartado del Word del laboratorio · Tu progreso se guarda solo en este navegador.</span>`;
   if (M.piloto) { $('#pilot').hidden = false; $('#pilot').textContent = `PILOTO · Tema 4, Etapa 1 (${QS.length} preguntas) · para revisar el diseño antes de generar los cuatro temas`; }
-  const applyTheme = () => { if (ST.theme) document.documentElement.dataset.theme = ST.theme; else document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; $('#theme').textContent = ST.theme === 'dark' ? 'Tema: oscuro' : ST.theme === 'light' ? 'Tema: claro' : 'Tema: sistema'; };
-  applyTheme();
-  $('#theme').onclick = () => { ST.theme = ST.theme == null ? 'dark' : ST.theme === 'dark' ? 'light' : null; save(); applyTheme(); };
   const fs = [15, 16, 17.5, 19]; let fi = ST.fs ?? 1; document.documentElement.style.setProperty('--fs', fs[fi] + 'px');
   $('#fsz').onclick = () => { fi = (fi + 1) % fs.length; ST.fs = fi; save(); document.documentElement.style.setProperty('--fs', fs[fi] + 'px'); toast(`Letra ${fs[fi]} px`); };
-  $('#home').onclick = () => nav('inicio');
   let to; $('#q').addEventListener('input', e => { clearTimeout(to); to = setTimeout(() => nav('buscar/' + encodeURIComponent(e.target.value)), 250); });
   window.__banco = {QS, grade, startRun}; window.__run = () => RUN;
   if (/^#\/(run|resultado)/.test(location.hash)) location.hash = '#/inicio';
