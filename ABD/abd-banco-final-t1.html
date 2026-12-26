@@ -6,6 +6,8 @@
 <title>Banco final de certificación · Tomo 1 · ABD · UCAM</title>
 <meta name="description" content="Banco final de certificación de Administración de Bases de Datos (UCAM, Escuela Politécnica Superior): teoría, casos, incidencias y preguntas con solucionario. Prepara 1Z0-182 y 1Z0-183. ">
 <link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/question-controls.js"></script>
+<script src="banco-final-t1/diagramas.js"></script>
 <script src="../assets/app.js"></script>
 <script src="../assets/auth.js"></script>
 <style>
@@ -200,17 +202,11 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .htext .res{border-radius:5px;padding:1px 6px;font-weight:600}
 .htext .res.ok{background:var(--ok-soft);color:var(--ok)} .htext .res.bad{background:var(--bad-soft);color:var(--bad)}
 .bankw{display:flex;flex-wrap:wrap;gap:6px}
-.bankw span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.88rem;background:var(--sunk)}
-.bankw span.used{opacity:.4;text-decoration:line-through}
+.bankw .g-chip{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.88rem;background:var(--sunk)}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
 .slot{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .slot .sn{font:700 .85rem var(--f-mono);width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
 .slot.ok{border-color:var(--ok);background:var(--ok-soft)} .slot.bad{border-color:var(--bad);background:var(--bad-soft)}
-.unir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
-@media (max-width:700px){.unir{grid-template-columns:1fr}}
-.unir .defs li{list-style:none;margin:0 0 6px;font-size:.92rem}
-.unir .defs{padding:0}
-.unir .defs b.l{font-family:var(--f-mono);color:var(--accent);margin-right:6px}
 .olist{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none}
 .olist li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin:0}
 .olist li .pos{font:700 .85rem var(--f-mono);width:24px;color:var(--muted);flex:none}
@@ -277,7 +273,13 @@ footer img{height:22px;vertical-align:middle;margin-right:8px}
 .progress i{display:block;height:100%;background:var(--accent)}
 .helpbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .opt.gone{opacity:.35;text-decoration:line-through}
-.bankw span.out{opacity:.35;text-decoration:line-through}
+.banco-drop{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-inline:4px}
+.banco-drop select{min-width:0}
+[data-order-drop].g-drag-over,.banco-drop.g-drag-over{outline:2px solid var(--accent);outline-offset:2px}
+.olist .banco-grip{cursor:grab;touch-action:none}
+#qcard,#fb{overflow:visible}
+#fb{position:relative}
+#qcard .qhead{border-radius:var(--radius) var(--radius) 0 0}
 .actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 textarea.note{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);resize:vertical}
 details.more{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
@@ -436,7 +438,9 @@ const etq = S => `Etapa ${S.num} · ${S.unidad.split('·').pop().trim()}`;
 const TABS = [['inicio','Inicio'],['estudiar','Estudiar'],['repaso','Repaso de hoy'],['practicar','Practicar'],['simulacro','Simulacro'],['tarjetas','Tarjetas'],['formulario','Formulario'],['progreso','Progreso'],['sierra','Afilar la sierra'],['ingles','Inglés del examen'],['metodo','Cómo estudiar']];
 function nav(r) { if (location.hash === '#/' + r) route(); else location.hash = '#/' + r; }
 let VIEW = 'inicio';
+const questionControls = window.TUQuestionControls;
 function route() {
+  questionControls.cancelDrag();
   closeSheet(); clearInterval(TIMER);
   const parts = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/');
   VIEW = parts[0];
@@ -713,7 +717,7 @@ function vRun(main) {
   wrap.append(h('div', {class:'runhead'}, h('button', {class:'btn ghost small', onclick: () => { if (exam && !RUN.done) confirmBox('¿Salir del simulacro? Se perderán las respuestas que no hayas entregado.', () => { RUN = null; nav('inicio'); }); else nav(RUN.origin === 'estudiar' && ST.lastStudy ? ST.lastStudy : RUN.origin); }}, '← Salir'),
     h('div', {class:'progress'}, h('i', {style:`width:${pct}%`})), h('span', {class:'tn hint'}, `${RUN.i + 1} / ${RUN.ids.length}${exam ? ` · ${nAns} respondidas` : ''}`), RUN.deadline ? h('span', {class:'timer tn', id:'timer'}, '—') : null),
     h('div', {class:'eyebrow'}, RUN.label));
-  const card = h('article', {class:'q', id:'qcard', 'data-id': q.id});
+  const card = h('article', {class:'q g-q', id:'qcard', 'data-id': q.id});
   const flagB = h('button', {class:'btn small ghost', id:'flag', title:'Marcar (F)', 'aria-pressed': String(!!ST.flag[id]), onclick: () => toggleFlag(id)}, ST.flag[id] ? 'Marcada' : 'Marcar');
   card.append(h('div', {class:'qhead'}, h('span', {class:'qn ' + q.dif}, `P${q.n}`), h('span', {class:'chip ' + q.dif}, DIF[q.dif]),
     h('span', {class:'hint'}, `T${q.tema} · Etapa ${q.et} · ${SECN[q.sk][0]} ${SECN[q.sk][1]} · ${q.sec} · ${TIPOS[q.t]} · ${MIN[q.t]} min`), h('span', {class:'grow'}), flagB));
@@ -751,8 +755,11 @@ function toggleFlag(id) { if (ST.flag[id]) delete ST.flag[id]; else ST.flag[id] 
 function doCheck() {
   const id = RUN.ids[RUN.i], q = QBY[id], a = RUN.ans[id];
   if (!answered(q, a)) return;
-  RUN.checked[id] = true; record(q, grade(q, a), !!RUN.hints[id], RUN.conf[id]); route.keep = true; nav('run');
-  setTimeout(() => { const fb = $('#fb'); fb && fb.scrollIntoView({behavior:'smooth', block:'start'}); }, 30);
+  const result = grade(q, a);
+  RUN.checked[id] = true; record(q, result, !!RUN.hints[id], RUN.conf[id]); route.keep = true; nav('run');
+  const feedback = $('#fb');
+  questionControls.showOutcome(feedback, result.full, 0);
+  feedback.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block:'start'});
 }
 function nextQ() { if (RUN.i < RUN.ids.length - 1) { RUN.i++; nav('run'); } else if (RUN.mode === 'exam') finishExam(); else { RUN.done = true; RUN.t1 = Date.now(); nav('resultado'); } }
 function confirmBox(msg, yes) {
@@ -792,11 +799,14 @@ function hintLevels(q) {
 function eliminate(q) {
   const id = q.id, cur = RUN.elim[id] || [];
   const cand = q.opts.map((o, i) => i).filter(i => !q.opts[i].ok && !cur.includes(i));
-  if (cand.length) cur.push(cand[Math.floor(Math.random() * cand.length)]);
+  const removed = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
+  if (removed !== null) cur.push(removed);
   RUN.elim[id] = cur;
   const a = RUN.ans[id];
   if (q.t === 'multi' && a) RUN.ans[id] = a.filter(x => !cur.includes(x)); else if (cur.includes(a)) delete RUN.ans[id];
   route.keep = true; nav('run');
+  const choice = $('#qcard [data-o="' + removed + '"]');
+  if (choice) questionControls.crossOut($('#qcard'), choice, $('#hbtn') || $('#check'));
 }
 function strikeOut(q) {
   const id = q.id;
@@ -804,6 +814,8 @@ function strikeOut(q) {
   else { const need = q.ans.map(strip); const used = new Set(); RUN.out[id] = q.bank.map((w, i) => i).filter(i => { const k = need.findIndex((x, j) => x === strip(q.bank[i]) && !used.has(j)); if (k >= 0) { used.add(k); return false; } return true; }); }
   const a = RUN.ans[id]; if (a) RUN.ans[id] = a.map(v => RUN.out[id].includes(v) ? '' : v);
   route.keep = true; nav('run');
+  const card = $('#qcard');
+  card.querySelectorAll('.g-out').forEach(choice => questionControls.crossOut(card, choice, $('#hbtn') || $('#check')));
 }
 function revealOne(q) {
   const id = q.id;
@@ -853,7 +865,7 @@ function widget(q, a, lock, set, ex) {
     let sel = new Set(multi ? (a || []) : (a == null ? [] : [a]));
     const wrap = h('div', {class:'opts', role: multi ? 'group' : 'radiogroup'});
     const cnt = multi ? h('div', {class:'hint'}) : null;
-    const upd = () => { [...wrap.children].forEach(b => { const o = +b.dataset.o; b.setAttribute('aria-pressed', String(sel.has(o))); }); if (cnt) cnt.textContent = `${sel.size} de ${need} elegidas (elige ${need === 2 ? 'dos' : 'tres'})`; };
+    const upd = () => { [...wrap.children].forEach(b => { const o = +b.dataset.o; b.setAttribute('aria-checked', String(sel.has(o))); b.setAttribute('aria-pressed', String(sel.has(o))); }); if (cnt) cnt.textContent = `${sel.size} de ${need} elegidas (elige ${need === 2 ? 'dos' : 'tres'})`; };
     order(q).forEach((o, pos) => {
       const op = q.opts[o];
       let cls = 'opt' + (multi ? ' multi' : '');
@@ -871,49 +883,145 @@ function widget(q, a, lock, set, ex) {
     upd();
     return h('div', {class:'stack sm'}, wrap, cnt);
   }
-  if (q.t === 'huecos' || q.t === 'diag') {
-    const n = q.ans.length, vals = (a || Array(n).fill('')).slice();
-    const used = new Set(vals.filter(v => v !== ''));
-    const bankEl = h('div', {class:'bankw'}, q.bank.map((w, j) => h('span', {class: out.includes(j) ? 'out' : (used.has(j) ? 'used' : ''), html: `<b class="mono">${UL[j]}.</b> ${w}`})));
-    const g = lock ? grade(q, vals) : null;
-    const mk = i => {
-      if (lock) { const it = g.items[i]; return h('span', {class:'res ' + (it.ok ? 'ok' : 'bad'), html: it.ok ? q.ans[i] : `${vals[i] === '' ? '—' : q.bank[vals[i]]} → <b>${q.ans[i]}</b>`}); }
-      const s = h('select', {'aria-label': `Casilla ${i + 1}`}, h('option', {value:''}, '— elige —'), q.bank.map((w, j) => out.includes(j) ? null : h('option', {value: String(j), html: `${UL[j]}. ${w}`})));
-      s.value = vals[i] === '' ? '' : String(vals[i]);
-      s.addEventListener('change', () => { vals[i] = s.value === '' ? '' : +s.value; const u = new Set(vals.filter(v => v !== '')); [...bankEl.children].forEach((sp, j) => { if (!out.includes(j)) sp.className = u.has(j) ? 'used' : ''; }); set(vals.slice()); });
-      return s;
-    };
-    if (q.t === 'huecos') {
-      const p = h('p', {class:'htext'});
-      q.text.split(/⟦(\d+)⟧/).forEach((x, i) => { if (i % 2) p.append(h('span', {class:'hn'}, `(${x})`), mk(+x - 1)); else p.insertAdjacentHTML('beforeend', x); });
-      return h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `Banco de palabras · sobran ${q.bank.length - n}`), bankEl, p);
+  if (['huecos', 'diag', 'unir'].includes(q.t)) {
+    const matching = q.t === 'unir';
+    const words = matching ? q.defs : q.bank;
+    const n = matching ? q.concepts.length : q.ans.length;
+    const vals = (a || Array(n).fill('')).slice();
+    const result = lock ? grade(q, vals) : null;
+    const controls = [];
+    const diagramTargets = [];
+    let viewport;
+    let selected = null;
+    const status = h('span', {class:'g-diagram-status', role:'status'});
+    const bank = h('div', {class:'bankw'}, words.map((word, i) => h(lock ? 'span' : 'button', {
+      class:'g-chip' + (lock ? '' : ' g-drag-choice'),
+      'data-choice': i, disabled: out.includes(i), type: 'button',
+      onclick: lock ? null : () => {
+        selected = selected === i ? null : i;
+        sync();
+        status.textContent = selected === null ? 'Selección cancelada' : `Opción ${UL[i]} seleccionada. Pulsa una casilla o usa su desplegable`;
+      }
+    }, h('span', {class:'g-choice-text', html: `<b>${UL[i]}.</b> ${word}`}),
+       h('span', {class:'g-choice-status', hidden:true}))));
+    function sync() {
+      diagramTargets.forEach((target, i) => {
+        const value = vals[i];
+        target.textContent = value === '' ? '' : `${UL[value]} · ${strip(words[value])}`;
+        target.dataset.value = value;
+        target.classList.toggle('g-filled', value !== '');
+        target.setAttribute('aria-label', `Casilla ${i + 1}, ${target.textContent || 'vacía'}`);
+      });
+      [...bank.children].forEach((choice, i) => {
+        const used = vals.includes(i);
+        choice.classList.toggle('g-used', used || out.includes(i));
+        choice.classList.toggle('g-out', out.includes(i));
+        if (!lock) choice.setAttribute('aria-pressed', String(selected === i));
+        const label = choice.querySelector('.g-choice-status');
+        label.hidden = !used && !out.includes(i);
+        label.textContent = out.includes(i) ? ' · Descartada' : ' · En uso';
+      });
     }
-    const slots = h('div', {class:'slots'});
-    for (let i = 0; i < n; i++) slots.append(h('label', {class:'slot' + (lock ? (g.items[i].ok ? ' ok' : ' bad') : '')}, h('span', {class:'sn'}, i + 1), mk(i)));
-    return h('div', {class:'stack sm'}, figure(q.svg, 'Diagrama'), h('div', {class:'eyebrow'}, `Banco de palabras · sobran ${q.bank.length - n}`), bankEl, slots);
-  }
-  if (q.t === 'unir') {
-    const n = q.concepts.length, vals = (a || Array(n).fill('')).slice();
-    const g = lock ? grade(q, vals) : null;
-    const left = h('div', {class:'stack sm'}, q.concepts.map((c, i) => {
-      let ctl;
-      if (lock) ctl = h('span', {class:'hint', html: g.items[i].ok ? `<b>${UL[vals[i]]}</b> ✓` : `${vals[i] === '' ? '—' : UL[vals[i]]} → <b>${UL[q.key[i]]}</b>`});
-      else { ctl = h('select', {'aria-label': `Letra para ${strip(c)}`}, h('option', {value:''}, '—'), q.defs.map((d, j) => out.includes(j) ? null : h('option', {value: String(j)}, UL[j]))); ctl.value = vals[i] === '' ? '' : String(vals[i]); ctl.addEventListener('change', () => { vals[i] = ctl.value === '' ? '' : +ctl.value; set(vals.slice()); }); }
-      return h('label', {class:'slot' + (lock ? (g.items[i].ok ? ' ok' : ' bad') : '')}, h('span', {class:'sn'}, i + 1), h('span', {class:'grow', html: c}), ctl);
-    }));
-    const right = h('ol', {class:'defs'}, q.defs.map((d, j) => h('li', {style: out.includes(j) ? 'opacity:.35;text-decoration:line-through' : ''}, h('b', {class:'l'}, UL[j]), h('span', {html: d}))));
-    return h('div', {class:'stack sm'}, h('div', {class:'eyebrow'}, `${n} conceptos · ${q.defs.length} definiciones · sobran ${q.defs.length - n}`), h('div', {class:'unir'}, left, right));
+    function place(i, value) {
+      selected = null;
+      const previous = vals.slice();
+      const other = value === '' ? -1 : vals.indexOf(value);
+      if (other !== -1 && other !== i) {
+        vals[other] = '';
+        controls[other].value = '';
+      }
+      vals[i] = value;
+      controls[i].value = value;
+      sync();
+      if (value !== '' && !previous.includes(value)) {
+        const card = bank.closest('.g-q');
+        questionControls.clearPokemon(card);
+        questionControls.crossOut(card, bank.children[value], controls[i]);
+      }
+      status.textContent = value === '' ? `Casilla ${i + 1} vaciada` : `Opción ${UL[value]} colocada en la casilla ${i + 1}`;
+      set(vals.slice());
+    }
+    const mk = i => {
+      if (lock) {
+        const correct = matching ? UL[q.key[i]] : q.ans[i];
+        const given = vals[i] === '' ? '—' : matching ? UL[vals[i]] : words[vals[i]];
+        return h('span', {class:'res ' + (result.items[i].ok ? 'ok' : 'bad'), html: result.items[i].ok ? correct : `${given} → <b>${correct}</b>`});
+      }
+      const select = h('select', {'aria-label': matching ? `Letra para ${strip(q.concepts[i])}` : `Casilla ${i + 1}`},
+        h('option', {value:''}, '— elige —'), words.map((word, j) => out.includes(j) ? null : h('option', {value:String(j)}, matching ? UL[j] : `${UL[j]}. ${strip(word)}`)));
+      controls[i] = select;
+      select.value = vals[i];
+      select.addEventListener('change', () => place(i, select.value === '' ? '' : +select.value));
+      return h('span', {class:'banco-drop', 'data-bank-drop':i},
+        h('button', {type:'button', class:'btn small', onclick: () => { if (selected !== null) place(i, selected); }, 'aria-label':`Colocar opción en casilla ${i + 1}`}, i + 1), select);
+    };
+    let slots;
+    if (q.t === 'huecos') {
+      slots = h('p', {class:'htext'});
+      q.text.split(/⟦(\d+)⟧/).forEach((text, i) => {
+        if (i % 2 === 0) {
+          slots.insertAdjacentHTML('beforeend', text);
+          return;
+        }
+        if (lock) slots.append(h('span', {class:'hn'}, `(${text})`));
+        slots.append(mk(+text - 1));
+      });
+    } else {
+      slots = h('div', {class:'slots'}, Array.from({length:n}, (_, i) =>
+        h('div', {class:'slot' + (lock ? (result.items[i].ok ? ' ok' : ' bad') : '')},
+          lock ? h('span', {class:'sn'}, i + 1) : null, matching ? h('span', {class:'grow', html:q.concepts[i]}) : null, mk(i))));
+    }
+    let diagram = q.t === 'diag' ? figure(q.svg, 'Diagrama') : null;
+    const zones = diagram && !lock && window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1];
+    if (zones?.length === n) {
+      const canvas = h('div', {class:'g-diagram-canvas'}, h('div', {class:'g-svg', html:q.svg}));
+      const {width, height} = canvas.querySelector('svg').viewBox.baseVal;
+      zones.forEach(([x, y, w, hgt], i) => {
+        const target = h('button', {type:'button', class:'g-drop banco-drop', 'data-bank-drop':i,
+          style:`left:${x / width * 100}%;top:${y / height * 100}%;width:${w / width * 100}%;height:${hgt / height * 100}%;margin:0`,
+          onclick: () => place(i, selected ?? '')});
+        diagramTargets.push(target);
+        canvas.append(target);
+      });
+      viewport = h('div', {class:'g-diagram-scroll', tabindex:0, role:'group', 'aria-label':'Diagrama interactivo'}, canvas);
+      diagram = h('div', {class:'g-diagram-figure'}, viewport);
+    }
+    sync();
+    const exercise = h('div', {class:'stack sm'},
+      h('div', {class:'eyebrow'}, matching ? `${n} conceptos · ${words.length} definiciones · sobran ${words.length - n}` : `Banco de palabras · sobran ${words.length - n}`),
+      lock ? null : h('div', {class:'hint'}, 'Arrastra una opción a su casilla, selecciónala y pulsa el número, o usa el desplegable'),
+      bank, diagram, slots, lock ? null : status);
+    if (!lock) {
+      questionControls.wireDrag(exercise, '.g-drag-choice, .g-drop.g-filled', '[data-bank-drop]',
+        source => +(source.dataset.choice ?? source.dataset.value), (target, value) => place(+target.dataset.bankDrop, value), viewport);
+      exercise.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && selected !== null) {
+          selected = null;
+          sync();
+          status.textContent = 'Selección cancelada';
+        }
+      });
+    }
+    return exercise;
   }
   if (q.t === 'orden') {
     let ord = (a || q.items.map((_, i) => i)).slice();
     const ol = h('ol', {class:'olist'});
+    function move(from, to) {
+      if (from === to) return;
+      ord.splice(to, 0, ord.splice(from, 1)[0]);
+      set(ord.slice());
+      draw();
+    }
     const draw = () => {
       ol.innerHTML = '';
-      ord.forEach((idx, pos) => ol.append(h('li', {'data-i': idx, class: lock ? (q.key[pos] === idx ? 'ok' : 'bad') : ''}, h('span', {class:'pos'}, pos + 1), h('b', {class:'mono', style:'color:var(--accent)'}, UL[idx]), h('span', {class:'grow', html: q.items[idx]}),
-        lock ? (q.key[pos] === idx ? '✓' : h('span', {class:'hint'}, `aquí va ${UL[q.key[pos]]}`)) : h('span', {class:'mv'}, h('button', {'aria-label':'Subir', disabled: pos === 0, onclick: e => { e.preventDefault(); [ord[pos-1], ord[pos]] = [ord[pos], ord[pos-1]]; set(ord.slice()); draw(); }}, '▲'), h('button', {'aria-label':'Bajar', disabled: pos === ord.length - 1, onclick: e => { e.preventDefault(); [ord[pos+1], ord[pos]] = [ord[pos], ord[pos+1]]; set(ord.slice()); draw(); }}, '▼')))));
+      ord.forEach((idx, pos) => ol.append(h('li', {'data-i':idx, 'data-order-drop':pos, class: lock ? (q.key[pos] === idx ? 'ok' : 'bad') : ''}, h('span', {class:lock ? 'pos' : 'pos banco-grip', 'data-order-source':pos}, pos + 1), h('b', {class:'mono', style:'color:var(--accent)'}, UL[idx]), h('span', {class:'grow', html: q.items[idx]}),
+        lock ? (q.key[pos] === idx ? '✓' : h('span', {class:'hint'}, `aquí va ${UL[q.key[pos]]}`)) : h('span', {class:'mv'}, h('button', {'aria-label':'Subir', disabled: pos === 0, onclick: e => { e.preventDefault(); move(pos, pos - 1); ol.children[pos - 1].querySelector('button:not(:disabled)').focus(); }}, '▲'), h('button', {'aria-label':'Bajar', disabled: pos === ord.length - 1, onclick: e => { e.preventDefault(); move(pos, pos + 1); ol.children[pos + 1].querySelector('button:not(:disabled)').focus(); }}, '▼')))));
     };
     draw();
-    return h('div', {class:'stack sm'}, lock ? null : h('div', {class:'hint'}, 'Ordena los pasos con ▲ ▼, de primero a último. Si el orden que ves ya te parece bien, pulsa Comprobar.'), ol);
+    if (!lock) questionControls.wireDrag(ol, '[data-order-source]', '[data-order-drop]', source => +source.dataset.orderSource,
+      (target, from) => move(from, +target.dataset.orderDrop));
+    return h('div', {class:'stack sm'}, lock ? null : h('div', {class:'hint'}, 'Arrastra el número de un paso a su posición o usa los botones Subir y Bajar'), ol);
   }
 }
 

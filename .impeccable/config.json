@@ -38,6 +38,24 @@
         ],
         "createdAt": "2026-10-27T18:48:03.986Z",
         "reason": "Agent: the findings are the existing subject eyebrow and section-heading labels in the template, not uppercase body paragraphs; headings retained as part of the incumbent design."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "ABD/abd-banco-final-t1-guia.html"
+        ],
+        "createdAt": "2026-12-26T08:56:52.917Z",
+        "reason": "Agent: Chromium computed styles on Etapa 1 show that the detector pairs the dark-theme muted and accent text with light-theme backgrounds. The assessed text has a minimum 5.31:1 in light mode and 7.14:1 in dark mode."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "CalidadSoftware/cs-guia-t1-4.html"
+        ],
+        "createdAt": "2026-12-26T08:56:52.926Z",
+        "reason": "Agent: Chromium computed styles on Etapa 1 confirm that muted text uses a dark surface in dark mode, instead of the white surface reported by the detector. Minimum contrast for the assessed muted text is 5.31:1 in light mode and 7.14:1 in dark mode."
       }
     ]
   }

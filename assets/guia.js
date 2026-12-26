@@ -24,34 +24,9 @@
   var DIF = ["fácil", "intermedia", "difícil"];
   var TYPE = { test: "Test", calc: "Cálculo", huecos: "Rellenar huecos", rel: "Relacionar", diag: "Completar diagrama", ord: "Ordenar", multi: "Multirrespuesta" };
   var store = window.TUStore || { get: function () { return null; }, set: function () {}, del: function () {} };
-  var pokemonPath = new URL("pokemon/", document.currentScript.src).href;
   var diagramZones = window.GUIA_DIAGRAMAS || {};
-  var cancelDiagramDrag = function () {};
-  function clearPokemon() {
-    root.querySelectorAll(".g-pokemon-effect").forEach(function (el) { el.remove(); });
-  }
-
-  function pokemonHtml(name) {
-    return '<img class="g-pokemon" src="' + pokemonPath + name + '.png" width="96" height="96" alt="">';
-  }
-
-  function showOutcome(card, ok, top) {
-    clearPokemon();
-    var effect = document.createElement("div"), h = "";
-    effect.className = "g-pokemon-effect g-outcome " + (ok ? "g-outcome-ok" : "g-outcome-ko");
-    effect.setAttribute("aria-hidden", "true");
-    effect.style.top = Math.max(32, top - 48) + "px";
-    if (ok) {
-      h = '<div class="g-outcome-party">';
-      for (var k = 0; k < 16; k++) h += '<i class="g-confetti" style="--i:' + k + '"></i>';
-      h += "</div>" + pokemonHtml("pikachu") + pokemonHtml("eevee");
-    } else h = pokemonHtml("gengar");
-    effect.innerHTML = h;
-    card.appendChild(effect);
-    setTimeout(function () { effect.remove(); }, 2800);
-  }
-
-  document.addEventListener("visibilitychange", function () { if (document.hidden) { clearPokemon(); cancelDiagramDrag(); } });
+  var controls = window.TUQuestionControls;
+  function clearPokemon() { controls.clearPokemon(root); }
 
   /* Etapa de cada pregunta */
   var etapaOf = {};
@@ -174,22 +149,8 @@
       choice.classList.toggle("g-used", taken);
       choice.querySelector(".g-choice-status").hidden = !taken;
       if (selected && selected.value === letter) {
-        var effect = document.createElement("span");
-        effect.className = "g-pokemon-effect g-crossout";
-        effect.setAttribute("aria-hidden", "true");
-        effect.innerHTML = pokemonHtml("pikachu");
-        var bounds = choice.getBoundingClientRect();
-        if (bounds.bottom < 160 || bounds.top > window.innerHeight) {
-          var control = card.querySelector('[data-drop="' + selected.getAttribute("data-k") + '"]') || selected;
-          var field = control.getBoundingClientRect(), question = card.getBoundingClientRect();
-          effect.style.inset = "auto";
-          effect.style.top = (field.top - question.top) + "px";
-          effect.style.left = (field.left - question.left) + "px";
-          effect.style.width = field.width + "px";
-          effect.style.height = field.height + "px";
-          card.appendChild(effect);
-        } else choice.appendChild(effect);
-        setTimeout(function () { effect.remove(); }, 850);
+        var control = card.querySelector('[data-drop="' + selected.getAttribute("data-k") + '"]') || selected;
+        controls.crossOut(card, choice, control);
       }
     });
     var check = card.querySelector("[data-check]");
@@ -260,34 +221,13 @@
 
   function wireDiagram(card) {
     if (!card.querySelector("[data-drop]")) return;
-    var drag = null, frame = null, suppressClick = false;
     var viewport = card.querySelector(".g-diagram-scroll");
-    function stopDrag() {
-      cancelAnimationFrame(frame);
-      if (drag && drag.ghost) drag.ghost.remove();
-      card.querySelectorAll(".g-drag-over").forEach(function (el) { el.classList.remove("g-drag-over"); });
-      card.classList.remove("g-diagram-dragging");
-      var old = drag; drag = null;
-      if (old && old.source.hasPointerCapture(old.id)) old.source.releasePointerCapture(old.id);
-    }
-    function dragFrame() {
-      if (!drag || !drag.ghost) return;
-      if (drag.y < 180) window.scrollBy(0, -10);
-      else if (drag.y > window.innerHeight - 48) window.scrollBy(0, 10);
-      var bounds = viewport.getBoundingClientRect();
-      if (drag.y >= bounds.top && drag.y <= bounds.bottom) {
-        if (drag.x < bounds.left + 40) viewport.scrollLeft -= 10;
-        else if (drag.x > bounds.right - 40) viewport.scrollLeft += 10;
-      }
-      var under = document.elementFromPoint(drag.x, drag.y);
-      var target = under && under.closest("[data-drop]");
-      if (!target || !card.contains(target) || target.disabled) target = null;
-      card.querySelectorAll(".g-drag-over").forEach(function (el) { if (el !== target) el.classList.remove("g-drag-over"); });
-      if (target) target.classList.add("g-drag-over");
-      frame = requestAnimationFrame(dragFrame);
-    }
+    controls.wireDrag(card, ".g-drag-choice, [data-drop]", "[data-drop]", function (source) {
+      return source.getAttribute("data-choice") || source.getAttribute("data-value");
+    }, function (target, letter) {
+      placeDiagram(card, target.getAttribute("data-drop"), letter);
+    }, viewport);
     card.addEventListener("click", function (event) {
-      if (suppressClick && event.detail) { suppressClick = false; event.preventDefault(); return; }
       var choice = event.target.closest(".g-drag-choice"), target = event.target.closest("[data-drop]");
       if (choice && !choice.disabled) {
         var value = choice.getAttribute("data-choice");
@@ -296,49 +236,9 @@
         card.querySelector(".g-diagram-status").textContent = card.getAttribute("data-diagram-choice") ? "Opción " + value + " seleccionada. Pulsa su casilla en el diagrama." : "Selección cancelada.";
       } else if (target && !target.disabled) placeDiagram(card, target.getAttribute("data-drop"), card.getAttribute("data-diagram-choice") || "");
     });
-    card.addEventListener("pointerdown", function (event) {
-      suppressClick = false;
-      var source = event.target.closest(".g-drag-choice, [data-drop]");
-      if (!source || source.disabled || event.button !== 0 || !event.isPrimary) return;
-      var letter = source.getAttribute("data-choice") || source.getAttribute("data-value");
-      if (!letter) return;
-      cancelDiagramDrag();
-      drag = { source: source, id: event.pointerId, letter: letter, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, ghost: null };
-      cancelDiagramDrag = stopDrag;
-      source.setPointerCapture(event.pointerId);
-    });
-    card.addEventListener("pointermove", function (event) {
-      if (!drag || event.pointerId !== drag.id) return;
-      drag.x = event.clientX; drag.y = event.clientY;
-      if (!drag.ghost && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 6) return;
-      event.preventDefault();
-      if (!drag.ghost) {
-        drag.ghost = document.createElement("div");
-        drag.ghost.className = "g-drag-ghost";
-        drag.ghost.setAttribute("aria-hidden", "true");
-        drag.ghost.textContent = drag.source.querySelector(".g-choice-text") ? drag.source.querySelector(".g-choice-text").textContent : drag.source.textContent;
-        document.body.appendChild(drag.ghost);
-        card.classList.add("g-diagram-dragging");
-        frame = requestAnimationFrame(dragFrame);
-      }
-      var x = Math.max(8, Math.min(drag.x + 14, window.innerWidth - drag.ghost.offsetWidth - 8));
-      drag.ghost.style.transform = "translate(" + x + "px," + Math.max(8, drag.y - 20) + "px)";
-    });
-    card.addEventListener("pointerup", function (event) {
-      if (!drag || event.pointerId !== drag.id) return;
-      if (drag.ghost) {
-        var under = document.elementFromPoint(event.clientX, event.clientY);
-        var target = under && under.closest("[data-drop]"), letter = drag.letter;
-        suppressClick = true;
-        if (target && card.contains(target) && !target.disabled) placeDiagram(card, target.getAttribute("data-drop"), letter);
-      }
-      stopDrag();
-    });
-    card.addEventListener("pointercancel", stopDrag);
-    card.addEventListener("lostpointercapture", stopDrag);
     card.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
-        stopDrag(); card.removeAttribute("data-diagram-choice"); syncDiagram(card);
+        card.removeAttribute("data-diagram-choice"); syncDiagram(card);
         card.querySelector(".g-diagram-status").textContent = "Selección cancelada.";
       }
     });
@@ -505,7 +405,7 @@
     if (st.f[i][n] === undefined) st.f[i][n] = r.hits;
     st.r[i][n] = r;
     save(); paint(n); update();
-    if (!reveal) showOutcome(card, r.ok, top); else clearPokemon();
+    if (!reveal) controls.showOutcome(card, r.ok, top); else clearPokemon();
   }
 
   /* ---------- Vistas ---------- */
@@ -654,7 +554,7 @@
   }
 
   function render() {
-    cancelDiagramDrag();
+    controls.cancelDrag();
     clearPokemon();
     var h = navHtml(view);
     if (typeof view === "number") h += etapaView(G.etapas[view - 1]);
