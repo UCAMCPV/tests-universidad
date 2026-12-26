@@ -218,9 +218,21 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 @media (max-width:700px){.unir{grid-template-columns:1fr}}
 .olist{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none}
 .olist li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin:0}
+.olist.sortable{padding-block:12px}
+.olist [data-order-source]{position:relative;cursor:grab;touch-action:none;user-select:none}
+.olist.g-diagram-dragging [data-order-source]{cursor:grabbing}
+.order-drop{display:none;position:absolute;inset-inline:-1px;z-index:1}
+.g-diagram-dragging .order-drop{display:block}
+.order-drop.before{top:-4px;bottom:50%}
+.order-drop.after{top:50%;bottom:-4px}
+.olist li:first-child .order-drop.before{top:-12px}
+.olist li:last-child .order-drop.after{bottom:-12px}
+.order-drop.g-drag-over::after{content:"";position:absolute;inset-inline:0;border-top:2px solid var(--accent)}
+.order-drop.before.g-drag-over::after{top:3px}
+.order-drop.after.g-drag-over::after{bottom:3px}
+.olist li:first-child .order-drop.before::after{top:8px}
+.olist li:last-child .order-drop.after::after{bottom:8px}
 .olist li .pos{font:700 .85rem var(--f-mono);width:24px;color:var(--muted);flex:none}
-.olist li .mv{display:flex;flex-direction:column;gap:2px;margin-left:auto;flex:none}
-.olist li .mv button{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:0 7px;font-size:.75rem;line-height:1.4}
 .olist li.ok{border-color:var(--ok);background:var(--ok-soft)} .olist li.bad{border-color:var(--bad);background:var(--bad-soft)}
 .sol{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:14px}
 .conf{display:flex;gap:8px;flex-wrap:wrap}
@@ -284,8 +296,7 @@ footer img{height:22px;vertical-align:middle;margin-right:8px}
 .opt.gone{opacity:.35;text-decoration:line-through}
 .banco-drop{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-inline:4px}
 .banco-drop select{min-width:0}
-[data-order-drop].g-drag-over,.banco-drop.g-drag-over{outline:2px solid var(--accent);outline-offset:2px}
-.olist .banco-grip{cursor:grab;touch-action:none}
+.banco-drop.g-drag-over{outline:2px solid var(--accent);outline-offset:2px}
 #qcard,#fb{overflow:visible}
 #fb{position:relative}
 #qcard .qhead{border-radius:var(--radius) var(--radius) 0 0}
@@ -1025,23 +1036,40 @@ function widget(q, a, lock, set, ex) {
     return exercise;
   }
   if (q.t === 'orden') {
-    let ord = (a || q.items.map((_, i) => i)).slice();
-    const ol = h('ol', {class:'olist'});
-    function move(from, to) {
-      if (from === to) return;
+    const ord = (a || q.items.map((_, i) => i)).slice();
+    const ol = h('ol', {class:lock ? 'olist' : 'olist sortable', 'aria-label':'Pasos a ordenar'});
+    const status = h('span', {class:'g-diagram-status', role:'status'});
+    function move(from, to, keyboard = false) {
+      if (from === to || to < 0 || to >= ord.length) return;
       ord.splice(to, 0, ord.splice(from, 1)[0]);
       set(ord.slice());
       draw();
+      if (keyboard) ol.children[to].focus();
+      status.textContent = `Paso ${UL[ord[to]]} movido a la posición ${to + 1} de ${ord.length}`;
     }
-    const draw = () => {
-      ol.innerHTML = '';
-      ord.forEach((idx, pos) => ol.append(h('li', {'data-i':idx, 'data-order-drop':pos, class: lock ? (q.key[pos] === idx ? 'ok' : 'bad') : ''}, h('span', {class:lock ? 'pos' : 'pos banco-grip', 'data-order-source':pos}, pos + 1), h('b', {class:'mono', style:'color:var(--accent)'}, UL[idx]), h('span', {class:'grow', html: q.items[idx]}),
-        lock ? (q.key[pos] === idx ? '✓' : h('span', {class:'hint'}, `aquí va ${UL[q.key[pos]]}`)) : h('span', {class:'mv'}, h('button', {'aria-label':'Subir', disabled: pos === 0, onclick: e => { e.preventDefault(); move(pos, pos - 1); ol.children[pos - 1].querySelector('button:not(:disabled)').focus(); }}, '▲'), h('button', {'aria-label':'Bajar', disabled: pos === ord.length - 1, onclick: e => { e.preventDefault(); move(pos, pos + 1); ol.children[pos + 1].querySelector('button:not(:disabled)').focus(); }}, '▼')))));
-    };
+    function draw() {
+      ol.replaceChildren(...ord.map((idx, pos) => h('li', {
+        'data-i':idx, 'data-order-source':lock ? null : pos, tabindex:lock ? null : 0,
+        class:lock ? (q.key[pos] === idx ? 'ok' : 'bad') : null,
+        onkeydown:lock ? null : event => {
+          if (event.target !== event.currentTarget || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          move(pos, pos + (event.key === 'ArrowUp' ? -1 : 1), true);
+        }
+      }, h('span', {class:'pos'}, pos + 1), h('b', {class:'mono', style:'color:var(--accent)'}, UL[idx]),
+      h('span', {class:'grow g-choice-text', html:q.items[idx]}),
+      lock
+        ? (q.key[pos] === idx ? '✓' : h('span', {class:'hint'}, `aquí va ${UL[q.key[pos]]}`))
+        : [h('span', {class:'order-drop before', 'data-order-drop':pos, 'aria-hidden':'true'}),
+           h('span', {class:'order-drop after', 'data-order-drop':pos + 1, 'aria-hidden':'true'})])));
+    }
     draw();
     if (!lock) questionControls.wireDrag(ol, '[data-order-source]', '[data-order-drop]', source => +source.dataset.orderSource,
-      (target, from) => move(from, +target.dataset.orderDrop));
-    return h('div', {class:'stack sm'}, lock ? null : h('div', {class:'hint'}, 'Arrastra el número de un paso a su posición o usa los botones Subir y Bajar'), ol);
+      (target, from) => {
+        const boundary = +target.dataset.orderDrop;
+        move(from, boundary > from ? boundary - 1 : boundary);
+      });
+    return h('div', {class:'stack sm'}, lock ? null : h('div', {class:'hint'}, 'Arrastra un paso hasta la línea de inserción. Con el teclado, usa ↑ y ↓ sobre el paso enfocado'), ol, lock ? null : status);
   }
 }
 
