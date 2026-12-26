@@ -230,7 +230,7 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .olist .g-drag-origin{background:var(--surface-2);border-color:var(--border)}
 .olist .g-drag-origin > :not(.order-drop){opacity:.48;filter:grayscale(1)}
 body:has(.olist .g-drag-origin) .g-drag-ghost{border:2px dashed var(--accent)}
-.order-drop.before::after,.olist li:last-child .order-drop.after::after{
+:where(.order-drop.before,.olist li:last-child .order-drop.after)::after{
   content:"";position:absolute;inset-inline:0;height:6px;border-radius:4px;
   pointer-events:none;background:var(--accent);opacity:0;transform:scaleX(0);
   transition:transform 180ms ease-out,opacity 140ms ease-out;
