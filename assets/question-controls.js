@@ -51,7 +51,10 @@
     var drag = null, frame = null, suppressClick = false;
     function stopDrag() {
       cancelAnimationFrame(frame);
-      if (drag && drag.ghost) drag.ghost.remove();
+      if (drag && drag.ghost) {
+        drag.ghost.remove();
+        drag.source.classList.remove("g-drag-origin");
+      }
       card.querySelectorAll(".g-drag-over").forEach(function (el) { el.classList.remove("g-drag-over"); });
       card.classList.remove("g-diagram-dragging");
       var old = drag; drag = null;
@@ -95,6 +98,7 @@
         drag.ghost.className = "g-drag-ghost";
         drag.ghost.setAttribute("aria-hidden", "true");
         drag.ghost.textContent = drag.source.querySelector(".g-choice-text") ? drag.source.querySelector(".g-choice-text").textContent : drag.source.textContent;
+        drag.source.classList.add("g-drag-origin");
         document.body.appendChild(drag.ghost);
         card.classList.add("g-diagram-dragging");
         frame = requestAnimationFrame(dragFrame);

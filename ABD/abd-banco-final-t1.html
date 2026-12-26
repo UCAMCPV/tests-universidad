@@ -227,11 +227,19 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .order-drop.after{top:50%;bottom:-4px}
 .olist li:first-child .order-drop.before{top:-12px}
 .olist li:last-child .order-drop.after{bottom:-12px}
-.order-drop.g-drag-over::after{content:"";position:absolute;inset-inline:0;border-top:2px solid var(--accent)}
-.order-drop.before.g-drag-over::after{top:3px}
-.order-drop.after.g-drag-over::after{bottom:3px}
-.olist li:first-child .order-drop.before::after{top:8px}
-.olist li:last-child .order-drop.after::after{bottom:8px}
+.olist .g-drag-origin{background:var(--surface-2);border-color:var(--border)}
+.olist .g-drag-origin > :not(.order-drop){opacity:.48;filter:grayscale(1)}
+body:has(.olist .g-drag-origin) .g-drag-ghost{border:2px dashed var(--accent)}
+.order-drop.before::after,.olist li:last-child .order-drop.after::after{
+  content:"";position:absolute;inset-inline:0;height:6px;border-radius:4px;
+  pointer-events:none;background:var(--accent);opacity:0;transform:scaleX(0);
+  transition:transform 180ms ease-out,opacity 140ms ease-out;
+}
+.order-drop.before::after{top:0}
+.olist li:first-child .order-drop.before::after{top:4px}
+.olist li:last-child .order-drop.after::after{bottom:4px}
+.order-drop.g-drag-over::after,.olist li:has(.after.g-drag-over) + li .before::after{opacity:1;transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.order-drop::after{transition:none!important}}
 .olist li .pos{font:700 .85rem var(--f-mono);width:24px;color:var(--muted);flex:none}
 .olist li.ok{border-color:var(--ok);background:var(--ok-soft)} .olist li.bad{border-color:var(--bad);background:var(--bad-soft)}
 .sol{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line);padding-top:14px}
@@ -1039,13 +1047,26 @@ function widget(q, a, lock, set, ex) {
     const ord = (a || q.items.map((_, i) => i)).slice();
     const ol = h('ol', {class:lock ? 'olist' : 'olist sortable', 'aria-label':'Pasos a ordenar'});
     const status = h('span', {class:'g-diagram-status', role:'status'});
+    let dropAnimation;
     function move(from, to, keyboard = false) {
-      if (from === to || to < 0 || to >= ord.length) return;
-      ord.splice(to, 0, ord.splice(from, 1)[0]);
-      set(ord.slice());
-      draw();
-      if (keyboard) ol.children[to].focus();
-      status.textContent = `Paso ${UL[ord[to]]} movido a la posición ${to + 1} de ${ord.length}`;
+      if (to < 0 || to >= ord.length) return;
+      if (from !== to) {
+        ord.splice(to, 0, ord.splice(from, 1)[0]);
+        set(ord.slice());
+        draw();
+        status.textContent = `Paso ${UL[ord[to]]} movido a la posición ${to + 1} de ${ord.length}`;
+      }
+      const row = ol.children[to];
+      dropAnimation?.cancel();
+      if (keyboard) row.focus();
+      else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dropAnimation = row.animate([
+          {transform:'translateX(-4px)'},
+          {transform:'translateX(3px)'},
+          {transform:'translateX(-1px)'},
+          {transform:'translateX(0)'}
+        ], {duration:230, easing:'ease-out'});
+      }
     }
     function draw() {
       ol.replaceChildren(...ord.map((idx, pos) => h('li', {
