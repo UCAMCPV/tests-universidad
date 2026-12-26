@@ -207,6 +207,15 @@ pre.exh{margin:0;background:#0F1B29;color:#DCE7F3;border-radius:8px;padding:12px
 .slot{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .slot .sn{font:700 .85rem var(--f-mono);width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
 .slot.ok{border-color:var(--ok);background:var(--ok-soft)} .slot.bad{border-color:var(--bad);background:var(--bad-soft)}
+.unir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+.unir .slots{grid-template-columns:minmax(0,1fr);align-content:start}
+.unir .slot select{border:1.5px solid var(--accent);border-radius:6px;background:var(--surface);padding:4px}
+.unir .slot button.sn{border:0;cursor:pointer}
+.unir .slot.g-drag-over{outline:2px solid var(--accent);outline-offset:2px}
+.unir .defs{display:grid;align-content:start;gap:6px;margin:0;padding:0}
+.unir .definition{width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;font-size:.92rem;overflow-wrap:anywhere}
+.unir .definition b{font-family:var(--f-mono);color:var(--accent);margin-right:6px}
+@media (max-width:700px){.unir{grid-template-columns:1fr}}
 .olist{display:flex;flex-direction:column;gap:6px;padding:0;margin:0;list-style:none}
 .olist li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);margin:0}
 .olist li .pos{font:700 .85rem var(--f-mono);width:24px;color:var(--muted);flex:none}
@@ -894,17 +903,22 @@ function widget(q, a, lock, set, ex) {
     let viewport;
     let selected = null;
     const status = h('span', {class:'g-diagram-status', role:'status'});
-    const bank = h('div', {class:'bankw'}, words.map((word, i) => h(lock ? 'span' : 'button', {
-      class:'g-chip' + (lock ? '' : ' g-drag-choice'),
+    const bank = h('div', {class:matching ? 'defs' : 'bankw'}, words.map((word, i) => h(lock ? 'span' : 'button', {
+      class:(matching ? 'definition' : 'g-chip') + (lock ? '' : ' g-drag-choice'),
       'data-choice': i, disabled: out.includes(i), type: 'button',
       onclick: lock ? null : () => {
         selected = selected === i ? null : i;
         sync();
         status.textContent = selected === null ? 'Selección cancelada' : `Opción ${UL[i]} seleccionada. Pulsa una casilla o usa su desplegable`;
       }
-    }, h('span', {class:'g-choice-text', html: `<b>${UL[i]}.</b> ${word}`}),
+    }, h('span', {class:'g-choice-text', html: `<b>${UL[i]}${matching ? '' : '.'}</b> ${word}`}),
        h('span', {class:'g-choice-status', hidden:true}))));
     function sync() {
+      if (matching && !lock) controls.forEach((select, i) => {
+        select.replaceChildren(h('option', {value:''}, '— elige —'), ...words.flatMap((_, j) =>
+          !out.includes(j) && (vals[i] === j || !vals.includes(j)) ? [h('option', {value:String(j)}, UL[j])] : []));
+        select.value = vals[i];
+      });
       diagramTargets.forEach((target, i) => {
         const value = vals[i];
         target.textContent = value === '' ? '' : `${UL[value]} · ${strip(words[value])}`;
@@ -928,10 +942,10 @@ function widget(q, a, lock, set, ex) {
       const other = value === '' ? -1 : vals.indexOf(value);
       if (other !== -1 && other !== i) {
         vals[other] = '';
-        controls[other].value = '';
+        if (!matching) controls[other].value = '';
       }
       vals[i] = value;
-      controls[i].value = value;
+      if (!matching) controls[i].value = value;
       sync();
       if (value !== '' && !previous.includes(value)) {
         const card = bank.closest('.g-q');
@@ -948,10 +962,12 @@ function widget(q, a, lock, set, ex) {
         return h('span', {class:'res ' + (result.items[i].ok ? 'ok' : 'bad'), html: result.items[i].ok ? correct : `${given} → <b>${correct}</b>`});
       }
       const select = h('select', {'aria-label': matching ? `Letra para ${strip(q.concepts[i])}` : `Casilla ${i + 1}`},
-        h('option', {value:''}, '— elige —'), words.map((word, j) => out.includes(j) ? null : h('option', {value:String(j)}, matching ? UL[j] : `${UL[j]}. ${strip(word)}`)));
+        matching ? null : h('option', {value:''}, '— elige —'),
+        matching ? [] : words.map((word, j) => out.includes(j) ? null : h('option', {value:String(j)}, `${UL[j]}. ${strip(word)}`)));
       controls[i] = select;
       select.value = vals[i];
       select.addEventListener('change', () => place(i, select.value === '' ? '' : +select.value));
+      if (matching) return select;
       return h('span', {class:'banco-drop', 'data-bank-drop':i},
         h('button', {type:'button', class:'btn small', onclick: () => { if (selected !== null) place(i, selected); }, 'aria-label':`Colocar opción en casilla ${i + 1}`}, i + 1), select);
     };
@@ -968,8 +984,12 @@ function widget(q, a, lock, set, ex) {
       });
     } else {
       slots = h('div', {class:'slots'}, Array.from({length:n}, (_, i) =>
-        h('div', {class:'slot' + (lock ? (result.items[i].ok ? ' ok' : ' bad') : '')},
-          lock ? h('span', {class:'sn'}, i + 1) : null, matching ? h('span', {class:'grow', html:q.concepts[i]}) : null, mk(i))));
+        h('div', {class:'slot' + (lock ? (result.items[i].ok ? ' ok' : ' bad') : ''), 'data-bank-drop':matching && !lock ? i : null},
+          matching && !lock
+            ? h('button', {class:'sn', type:'button', 'aria-label':`Colocar opción en ${strip(q.concepts[i])}`,
+                onclick: () => { if (selected !== null) place(i, selected); }}, i + 1)
+            : lock ? h('span', {class:'sn'}, i + 1) : null,
+          matching ? h('span', {class:'grow', html:q.concepts[i]}) : null, mk(i))));
     }
     let diagram = q.t === 'diag' ? figure(q.svg, 'Diagrama') : null;
     const zones = diagram && !lock && window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1];
@@ -990,7 +1010,7 @@ function widget(q, a, lock, set, ex) {
     const exercise = h('div', {class:'stack sm'},
       h('div', {class:'eyebrow'}, matching ? `${n} conceptos · ${words.length} definiciones · sobran ${words.length - n}` : `Banco de palabras · sobran ${words.length - n}`),
       lock ? null : h('div', {class:'hint'}, 'Arrastra una opción a su casilla, selecciónala y pulsa el número, o usa el desplegable'),
-      bank, diagram, slots, lock ? null : status);
+      matching ? h('div', {class:'unir'}, slots, bank) : [bank, diagram, slots], lock ? null : status);
     if (!lock) {
       questionControls.wireDrag(exercise, '.g-drag-choice, .g-drop.g-filled', '[data-bank-drop]',
         source => +(source.dataset.choice ?? source.dataset.value), (target, value) => place(+target.dataset.bankDrop, value), viewport);
