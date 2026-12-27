@@ -948,7 +948,7 @@ function widget(q, a, lock, set, ex) {
        h('span', {class:'g-choice-status', hidden:true}))));
     function sync() {
       controls.forEach((select, i) => {
-        select.replaceChildren(h('option', {value:''}, '— elige —'), ...words.flatMap((word, j) => {
+        select.replaceChildren(h('option', {value:'', 'aria-label':'Sin seleccionar'}), ...words.flatMap((word, j) => {
           if (out.includes(j) || (vals[i] !== j && vals.includes(j))) return [];
           return [h('option', {value:String(j)}, matching ? UL[j] : `${UL[j]}. ${strip(word)}`)];
         }));
