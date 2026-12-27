@@ -32,6 +32,27 @@ const base = process.env.TEST_URL || 'http://127.0.0.1:8000';
         return QS.length;
       });
       assert.equal(count, 300);
+      await page.evaluate(() => {
+        const {QS, grade, startRun} = window.__banco;
+        const q = QS.find(q => q.t === 'diag');
+        startRun([q], 'study', 'Prueba');
+        route();
+        for (const word of q.ans) revealOne(q);
+        const run = window.__run();
+        const answers = run.ans[q.id];
+        const different = answers.findIndex((value, i) => strip(q.ans[i]) !== strip(q.ans[0]));
+        if (different <= 0) throw Error('Se necesitan dos respuestas distintas');
+        [answers[0], answers[different]] = [answers[different], answers[0]];
+        route();
+        if (grade(q, answers).full) throw Error('Se esperaba una respuesta incorrecta');
+      });
+      const targets = page.locator('#qcard .g-drop');
+      const submitted = await targets.evaluateAll(nodes => nodes.map(node => node.textContent));
+      await page.click('#check');
+      assert.deepEqual(await targets.evaluateAll(nodes => nodes.map(node => node.textContent.slice(2))), submitted);
+      assert.equal(await page.locator('#qcard .g-drop:visible').count(), submitted.length);
+      assert.equal(await page.locator('#qcard .g-drop.s-ko:disabled').count(), 2);
+      assert.equal(await page.locator('#qcard .g-drop.s-ok:disabled').count(), submitted.length - 2);
     }
     await page.click('#retry');
     assert.equal(await page.locator('#check').count(), 1);

@@ -270,10 +270,17 @@ function widget(q, a, lock, set, ex) {
       });
       diagramTargets.forEach((target, i) => {
         const value = vals[i];
-        target.textContent = value === '' ? '' : `${UL[value]} · ${strip(words[value])}`;
+        const answer = value === '' ? '' : `${UL[value]} · ${strip(words[value])}`;
+        const correct = result?.items[i].ok;
+        const verdict = !lock ? '' : correct ? 'Correcta' : 'Incorrecta';
+        target.textContent = lock ? `${correct ? '✓' : '✗'} ${answer || '—'}` : answer;
         target.dataset.value = value;
         target.classList.toggle('g-filled', value !== '');
-        target.setAttribute('aria-label', `Casilla ${i + 1}, ${target.textContent || 'vacía'}`);
+        target.classList.toggle('s-ok', lock && correct);
+        target.classList.toggle('s-ko', lock && !correct);
+        const label = `Casilla ${i + 1}, ${answer || 'vacía'}${verdict ? `, ${verdict}` : ''}`;
+        target.title = label;
+        target.setAttribute('aria-label', label);
       });
       [...bank.children].forEach((choice, i) => {
         const used = vals.includes(i);
@@ -334,7 +341,7 @@ function widget(q, a, lock, set, ex) {
           matching ? h('span', {class:'grow', html:q.concepts[i]}) : null, mk(i))));
     }
     let diagram = q.t === 'diag' ? figure(q.svg, 'Diagrama') : null;
-    const zones = diagram && !lock && (window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1] ??
+    const zones = diagram && (window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1] ??
       Array.from(diagram.querySelectorAll('rect[stroke-dasharray]'), rect =>
         [rect.x, rect.y, rect.width, rect.height].map(attr => attr.baseVal.value)));
     if (zones?.length === n) {
@@ -343,11 +350,11 @@ function widget(q, a, lock, set, ex) {
       zones.forEach(([x, y, w, hgt], i) => {
         const target = h('button', {type:'button', class:'g-drop banco-drop', 'data-bank-drop':i,
           style:`left:${x / width * 100}%;top:${y / height * 100}%;width:${w / width * 100}%;height:${hgt / height * 100}%;margin:0`,
-          onclick: () => place(i, selected ?? '')});
+          disabled:lock, onclick:lock ? null : () => place(i, selected ?? '')});
         diagramTargets.push(target);
         canvas.append(target);
       });
-      viewport = h('div', {class:'g-diagram-scroll', tabindex:0, role:'group', 'aria-label':'Diagrama interactivo'}, canvas);
+      viewport = h('div', {class:'g-diagram-scroll', tabindex:0, role:'group', 'aria-label':lock ? 'Respuestas en el diagrama' : 'Diagrama interactivo'}, canvas);
       diagram = h('div', {class:'g-diagram-figure'}, viewport);
     }
     sync();
