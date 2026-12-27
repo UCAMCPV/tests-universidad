@@ -143,6 +143,7 @@ const overlap = (a, b) => { const B = new Set(nums(b)); return nums(a).some(x =>
 const etq = S => `Etapa ${S.num} · ${S.unidad.split('·').pop().trim()}`;
 
 /* ================================================================== router */
+const EN_LABEL = 'Así lo leerás en el examen';
 const TABS = [['inicio','Inicio'],['estudiar','Estudiar'],['repaso','Repaso de hoy'],['practicar','Practicar'],['simulacro','Simulacro'],['tarjetas','Tarjetas'],['formulario','Formulario'],['progreso','Progreso'],['sierra','Afilar la sierra'],['ingles','Inglés del examen'],['metodo','Cómo estudiar']];
 function nav(r) { if (location.hash === '#/' + r) route(); else location.hash = '#/' + r; }
 let VIEW = 'inicio';

@@ -61,7 +61,7 @@ function vRun(main) {
   let stem = q.stem; if (q.t === 'multi') stem = stem.replace(/\((Elige (dos|tres)\.)\)/, '<b>($1)</b>');
   body.append(h('div', {class:'stem', html: stem}));
   if (q.ex_code) body.append(h('pre', {class:'exh'}, q.ex_code));
-  if (q.en) body.append(h('div', {class:'en', html: q.en.startsWith('(') ? '' + q.en.slice(1, -1) : `<i>Así lo leerás en el examen:</i> «${q.en}»`}));
+  if (q.en) body.append(h('div', {class:'en', html: q.en.startsWith('(') ? q.en.slice(1, -1) : `<i>${EN_LABEL}:</i> «${q.en}»`}));
   const setCheck = () => { const c = $('#check'); if (c) c.disabled = !answered(q, RUN.ans[id]); };
   body.append(widget(q, RUN.ans[id], checked, a => { RUN.ans[id] = a; setCheck(); if (exam) drawNav(); }, {elim: RUN.elim[id] || [], out: RUN.out[id] || []}));
   card.append(body);
@@ -177,7 +177,14 @@ function revealOne(q) {
     const a = (RUN.ans[id] || Array(n).fill('')).slice();
     const g = grade(q, a);
     const it = g.items.find(x => !x.ok);
-    if (it) { const want = q.t === 'unir' ? q.key[it.i] : q.bank.findIndex(w => strip(w) === strip(q.ans[it.i])); const j = a.indexOf(want); if (j >= 0 && j !== it.i) a[j] = ''; a[it.i] = want; }
+    if (it) {
+      // Una palabra puede aparecer varias veces. Conserva las copias ya bien colocadas.
+      const want = q.t === 'unir' ? q.key[it.i] : q.bank.findIndex((w, i) =>
+        strip(w) === strip(q.ans[it.i]) && !g.items[a.indexOf(i)]?.ok);
+      const j = a.indexOf(want);
+      if (j >= 0) a[j] = '';
+      a[it.i] = want;
+    }
     RUN.ans[id] = a;
   }
   route.keep = true; nav('run');
@@ -327,7 +334,9 @@ function widget(q, a, lock, set, ex) {
           matching ? h('span', {class:'grow', html:q.concepts[i]}) : null, mk(i))));
     }
     let diagram = q.t === 'diag' ? figure(q.svg, 'Diagrama') : null;
-    const zones = diagram && !lock && window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1];
+    const zones = diagram && !lock && (window.GUIA_DIAGRAMAS?.[QS.indexOf(q) + 1] ??
+      Array.from(diagram.querySelectorAll('rect[stroke-dasharray]'), rect =>
+        [rect.x, rect.y, rect.width, rect.height].map(attr => attr.baseVal.value)));
     if (zones?.length === n) {
       const canvas = h('div', {class:'g-diagram-canvas'}, h('div', {class:'g-svg', html:q.svg}));
       const {width, height} = canvas.querySelector('svg').viewBox.baseVal;

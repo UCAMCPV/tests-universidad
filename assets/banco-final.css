@@ -87,7 +87,7 @@ main{max-width:var(--banco-width);margin:0 auto;padding:24px 16px 64px}
 .btn.ghost{background:transparent}
 .btn.warn{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
 .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:.78rem;background:var(--surface);white-space:nowrap}
-.chip.cert{border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
+.chip.cert{white-space:normal;overflow-wrap:anywhere;border-color:var(--gold-line);background:var(--gold-soft);color:var(--gold)}
 .chip.F{color:var(--F);border-color:currentColor} .chip.I{color:var(--I);border-color:currentColor} .chip.D{color:var(--D);border-color:currentColor}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;padding:6px 12px;font-size:.88rem}
@@ -110,12 +110,14 @@ main{max-width:var(--banco-width);margin:0 auto;padding:24px 16px 64px}
 .box ul{margin-top:4px}
 
 /* figuras */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px}
+.figc{font-size:.86rem;color:var(--muted);margin-top:6px}
 .fig{background:var(--figbg);border:1px solid var(--line);border-radius:8px;padding:8px;position:relative}
-.fig svg{display:block;width:100%;height:auto}
+.fig svg,.fig img{display:block;width:100%;height:auto}
 .fig .zoom{position:absolute;top:8px;right:8px}
 .lightbox{position:fixed;inset:0;background:rgba(5,12,22,.82);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
 .lightbox .in{background:#fff;border-radius:10px;max-width:min(1500px,96vw);max-height:92vh;overflow:auto;padding:12px;position:relative}
-.lightbox svg{width:min(1450px,92vw);height:auto;display:block}
+.lightbox svg,.lightbox img{width:min(1450px,92vw);height:auto;display:block}
 .lightbox .x{position:sticky;top:0;float:right;z-index:2}
 
 /* tablas */
@@ -246,12 +248,17 @@ body:has(.olist .g-drag-origin) .g-drag-ghost{border:2px dashed var(--accent)}
 .meter .cut{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 
 /* progreso */
-.heat{display:grid;gap:4px}
+.heat{display:grid;overflow-x:auto;gap:4px}
 .heat .h{font-size:.78rem;color:var(--muted);text-align:center}
 .heat .c{border-radius:7px;padding:8px;text-align:center;font:600 .88rem var(--f-mono);border:1px solid var(--line);cursor:pointer;background:var(--surface)}
 .heat .c small{display:block;font:400 .7rem var(--font);color:inherit;opacity:.8}
 .bars .r{display:grid;grid-template-columns:minmax(110px,1.3fr) minmax(70px,1fr) auto;gap:10px;align-items:center;font-size:.88rem}
 .bars .r+.r{margin-top:6px}
+@media(max-width:760px){
+.bars .r.sem{grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow-wrap:anywhere}
+.bars .sem .tn{grid-column:1/-1}
+}
+.row select{max-width:100%}
 .res-hit{background:color-mix(in srgb,var(--gold-line) 35%,transparent);border-radius:3px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:.9rem;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
