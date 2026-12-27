@@ -947,9 +947,11 @@ function widget(q, a, lock, set, ex) {
     }, h('span', {class:'g-choice-text', html: `<b>${UL[i]}${matching ? '' : '.'}</b> ${word}`}),
        h('span', {class:'g-choice-status', hidden:true}))));
     function sync() {
-      if (matching && !lock) controls.forEach((select, i) => {
-        select.replaceChildren(h('option', {value:''}, '— elige —'), ...words.flatMap((_, j) =>
-          !out.includes(j) && (vals[i] === j || !vals.includes(j)) ? [h('option', {value:String(j)}, UL[j])] : []));
+      controls.forEach((select, i) => {
+        select.replaceChildren(h('option', {value:''}, '— elige —'), ...words.flatMap((word, j) => {
+          if (out.includes(j) || (vals[i] !== j && vals.includes(j))) return [];
+          return [h('option', {value:String(j)}, matching ? UL[j] : `${UL[j]}. ${strip(word)}`)];
+        }));
         select.value = vals[i];
       });
       diagramTargets.forEach((target, i) => {
@@ -973,12 +975,8 @@ function widget(q, a, lock, set, ex) {
       selected = null;
       const previous = vals.slice();
       const other = value === '' ? -1 : vals.indexOf(value);
-      if (other !== -1 && other !== i) {
-        vals[other] = '';
-        if (!matching) controls[other].value = '';
-      }
+      if (other !== -1 && other !== i) vals[other] = '';
       vals[i] = value;
-      if (!matching) controls[i].value = value;
       sync();
       if (value !== '' && !previous.includes(value)) {
         const card = bank.closest('.g-q');
@@ -994,11 +992,8 @@ function widget(q, a, lock, set, ex) {
         const given = vals[i] === '' ? '—' : matching ? UL[vals[i]] : words[vals[i]];
         return h('span', {class:'res ' + (result.items[i].ok ? 'ok' : 'bad'), html: result.items[i].ok ? correct : `${given} → <b>${correct}</b>`});
       }
-      const select = h('select', {'aria-label': matching ? `Letra para ${strip(q.concepts[i])}` : `Casilla ${i + 1}`},
-        matching ? null : h('option', {value:''}, '— elige —'),
-        matching ? [] : words.map((word, j) => out.includes(j) ? null : h('option', {value:String(j)}, `${UL[j]}. ${strip(word)}`)));
+      const select = h('select', {'aria-label': matching ? `Letra para ${strip(q.concepts[i])}` : `Casilla ${i + 1}`});
       controls[i] = select;
-      select.value = vals[i];
       select.addEventListener('change', () => place(i, select.value === '' ? '' : +select.value));
       if (matching) return select;
       return h('span', {class:'banco-drop', 'data-bank-drop':i},
