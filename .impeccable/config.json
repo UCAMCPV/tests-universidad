@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-26T08:56:52.926Z",
         "reason": "Agent: Chromium computed styles on Etapa 1 confirm that muted text uses a dark surface in dark mode, instead of the white surface reported by the detector. Minimum contrast for the assessed muted text is 5.31:1 in light mode and 7.14:1 in dark mode."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/banco-final.css"
+        ],
+        "createdAt": "2026-12-27T11:52:28.265Z",
+        "reason": "Agent: .box, .box.ai and .en preserve the ABD study callouts and English quotations from d2b5030 as requested for the shared bank design."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-27T11:52:28.274Z",
+        "reason": "Agent: detector pairs dark-only muted and accent colors with white. Chromium with subjects expanded measured minimum contrast 5.31:1 light and 7.14:1 dark."
       }
     ]
   }
