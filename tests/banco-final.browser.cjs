@@ -32,6 +32,9 @@ const base = process.env.TEST_URL || 'http://127.0.0.1:8000';
         return QS.length;
       });
       assert.equal(count, 300);
+      assert.equal(await page.locator('#retry .kbd').textContent(), 'T');
+      await page.click('#retry .kbd');
+      assert.equal(await page.locator('#check').count(), 1);
       await page.evaluate(() => {
         const {QS, grade, startRun} = window.__banco;
         const q = QS.find(q => q.t === 'diag');
@@ -53,9 +56,10 @@ const base = process.env.TEST_URL || 'http://127.0.0.1:8000';
       assert.equal(await page.locator('#qcard .g-drop:visible').count(), submitted.length);
       assert.equal(await page.locator('#qcard .g-drop.s-ko:disabled').count(), 2);
       assert.equal(await page.locator('#qcard .g-drop.s-ok:disabled').count(), submitted.length - 2);
+      await page.keyboard.press('t');
+      assert.equal(await page.locator('#check:disabled').count(), 1);
+      assert.equal(await page.locator('#retry').count(), 0);
     }
-    await page.click('#retry');
-    assert.equal(await page.locator('#check').count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

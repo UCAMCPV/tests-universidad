@@ -801,7 +801,7 @@ function vMetodo(main) {
       ['7 · Simula el examen', 'Cuando una sección esté en verde, haz un simulacro con cronómetro. El informe por etapa y por referente te dice qué repasar.']].map(([t, d]) => box('hilo', t, P(d))),
     h('div', {class:'stack sm'}, h('h2', {}, 'Plan orientativo'), rows([['Cada día', '«Repaso de hoy» (15–20 min) y una sección nueva: mapa, hoja de ruta, teoría y preguntas.'], ['Cada etapa', 'Tarjetas de la etapa y «Solo pendientes» hasta tenerla en verde.'], ['Cada tema', 'Chuleta del tema y «Practicar el tema mezclado».'], ['Antes del examen', 'Dos simulacros con dos días de separación; entre ambos, repite solo las falladas.']])),
     h('div', {class:'stack sm'}, h('h2', {}, 'Las pistas, sin trampa'), P('Cada pregunta tiene pistas escalonadas: dónde mirar, qué mirar en el enunciado, descartar opciones, tachar las palabras que sobran o colocar una respuesta. Si aciertas con pistas, cuenta como acierto pero la pregunta no sube de caja: volverá pronto para que la hagas sin ayuda. El botón «Resumen y teoría» (R) abre la teoría del bloque sin salir de la pregunta.')),
-    h('div', {class:'stack sm'}, h('h2', {}, 'Atajos de teclado'), rows([['A–E · 1–5', 'Elegir opción (test, multirrespuesta y cálculo)'], ['S · D', 'Marcar «Seguro» o «Dudo»'], ['Enter', 'Comprobar o pasar a la siguiente'], ['P', 'Siguiente pista'], ['R', 'Abrir el resumen y la teoría'], ['F', 'Marcar la pregunta con estrella'], ['← →', 'Anterior y siguiente'], ['Espacio · 1 2', 'Girar tarjeta · No la sabía / La sabía'], ['/', 'Buscar'], ['Esc', 'Cerrar el panel lateral']])),
+    h('div', {class:'stack sm'}, h('h2', {}, 'Atajos de teclado'), rows([['A–E · 1–5', 'Elegir opción (test, multirrespuesta y cálculo)'], ['S · D', 'Marcar «Seguro» o «Dudo»'], ['Enter', 'Comprobar o pasar a la siguiente'], ['P', 'Siguiente pista'], ['R', 'Abrir el resumen y la teoría'], ['T', 'Repetir la pregunta corregida'], ['F', 'Marcar la pregunta con estrella'], ['← →', 'Anterior y siguiente'], ['Espacio · 1 2', 'Girar tarjeta · No la sabía / La sabía'], ['/', 'Buscar'], ['Esc', 'Cerrar el panel lateral']])),
     box('ai', 'Sobre tus datos', P('Todo se guarda en este navegador y nada sale de él. Si borras los datos del navegador o usas una ventana privada, el progreso se pierde: usa la copia de seguridad de «Progreso». Funciona sin conexión: puedes guardar el archivo y abrirlo en cualquier navegador.'))));
 }
 
@@ -821,6 +821,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter') { const b = $(checked ? '#next' : '#check') || $('#next'); if (b && !b.disabled) { b.click(); e.preventDefault(); } return; }
     if (k === 'p') { const b = $('#hbtn'); if (b) b.click(); return; }
     if (k === 'r' && RUN.mode !== 'exam') { openHelp(q); return; }
+    if (k === 't') { const b = $('#retry'); if (b) { e.preventDefault(); b.click(); } return; }
     if (k === 'f') { toggleFlag(id); return; }
     if (e.key === 'ArrowLeft' && RUN.i > 0) { RUN.i--; nav('run'); return; }
     if (e.key === 'ArrowRight' && RUN.i < RUN.ids.length - 1 && (checked || RUN.mode === 'exam')) { RUN.i++; nav('run'); return; }

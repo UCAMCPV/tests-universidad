@@ -74,7 +74,7 @@ function vRun(main) {
     h('div', {class:'row'},
       h('button', {class:'btn', id:'prev', disabled: RUN.i === 0, onclick: () => { RUN.i--; nav('run'); }}, '← Anterior'),
       !exam ? h('button', {class:'btn ghost', id:'sum', onclick: () => openHelp(q)}, 'Resumen y teoría ', h('span', {class:'kbd'}, 'R')) : null,
-      !exam && checked ? h('button', {class:'btn', id:'retry', onclick: retryQuestion}, 'Repetir pregunta') : null),
+      !exam && checked ? h('button', {class:'btn', id:'retry', 'aria-keyshortcuts':'T', onclick: retryQuestion}, 'Repetir pregunta', h('span', {class:'kbd', 'aria-hidden':'true'}, 'T')) : null),
     h('div', {class:'row'}, !checked ? confSeg : null,
       exam ? [h('button', {class:'btn', id:'next', disabled: last, onclick: nextQ}, 'Siguiente →'), h('button', {class:'btn primary', id:'finish', onclick: () => { const left = RUN.ids.length - RUN.ids.filter(x => answered(QBY[x], RUN.ans[x])).length; left ? confirmBox(`Quedan ${left} preguntas sin responder. ¿Entregar igualmente?`, finishExam) : finishExam(); }}, 'Entregar y corregir')]
         : checked ? h('button', {class:'btn primary', id:'next', onclick: nextQ}, last ? 'Ver resultado' : 'Siguiente', h('span', {class:'kbd'}, 'Enter'))
